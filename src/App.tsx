@@ -1,7 +1,7 @@
 import { Canvas } from "./canvas/Canvas.tsx";
 import { KindFilter } from "./canvas/KindFilter.tsx";
 import { useMemo } from "react";
-import { clearFocus, focusCard, showError, showMap, toggleCard, toggleKind, toggleLibraries, useViewer } from "./store/viewerStore.ts";
+import { clearAll, escape, focusCard, setHovered, setMode, showError, showMap, toggleCard, toggleKind, toggleLibraries, togglePin, useViewer } from "./store/viewerStore.ts";
 import { openCodemapFile } from "./tauri/commands.ts";
 
 async function openFile(): Promise<void> {
@@ -11,7 +11,7 @@ async function openFile(): Promise<void> {
 }
 
 function App() {
-  const { map, openCards, kindFilter, focusedCard, includeLibraries, error } = useViewer();
+  const { map, openCards, kindFilter, focusedCard, includeLibraries, selection, mode, error } = useViewer();
   const hasLibraries = useMemo(
     () => map !== null && [...map.nodes.values()].some((node) => node.kind === "external"),
     [map],
@@ -27,6 +27,16 @@ function App() {
             Include Libraries
           </button>
         )}
+        {map && (
+          <fieldset className="mode-switch" aria-label="Highlight mode">
+            {(["direct", "chain"] as const).map((value) => (
+              <label key={value}>
+                <input type="radio" name="mode" checked={mode === value} onChange={() => setMode(value)} />
+                {value === "direct" ? "Direct" : "Chain"}
+              </label>
+            ))}
+          </fieldset>
+        )}
         {map && <KindFilter selected={kindFilter} onToggle={toggleKind} />}
         {map && (
           <span className="info">
@@ -41,8 +51,13 @@ function App() {
           focusedCard={focusedCard}
           includeLibraries={includeLibraries}
           onToggle={toggleCard}
+          selection={selection}
+          mode={mode}
           onFocus={focusCard}
-          onClearFocus={clearFocus}
+          onHover={setHovered}
+          onPin={togglePin}
+          onClearAll={clearAll}
+          onEscape={escape}
          />
       ) : (
         <p className="empty">Open a codemap file to start.</p>

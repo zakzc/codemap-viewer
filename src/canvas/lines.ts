@@ -1,6 +1,7 @@
 import { rowCenter } from "../layout/geometry.ts";
 import type { Box } from "../layout/geometry.ts";
 import type { Confidence, EdgeKind, NodeId } from "../model/types.ts";
+import { lineKey } from "../model/resolve.ts";
 import type { VisibleLine } from "../model/resolve.ts";
 import type { CardModel } from "./cards.ts";
 
@@ -82,7 +83,7 @@ export function lineShapes(
       c2 = x2 + BULGE;
     }
     shapes.push({
-      key: `${line.from}\u0000${line.kind}\u0000${line.to}`,
+      key: lineKey(line),
       d: `M${x1} ${from.y} C${c1} ${from.y} ${c2} ${to.y} ${x2} ${to.y}`,
       kind: line.kind,
       confidence: line.confidence,

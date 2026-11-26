@@ -2,10 +2,13 @@
   --bg: #f6f6f8;
   --card: #ffffff;
   --card-border: #d4d6dd;
+  --header: #e9ecf4;
   --text: #1c1e26;
   --muted: #6b6f7b;
   --line: #9aa0ae;
   --accent: #3a5bd9;
+  --out: #1f5fbf;
+  --in: #b45309;
   --library: #b7791f;
   --library-bg: #fdf6e7;
   color-scheme: light dark;
@@ -16,10 +19,13 @@
     --bg: #15161b;
     --card: #1f2128;
     --card-border: #3a3d48;
+    --header: #2b2e3a;
     --text: #e8e9ee;
     --muted: #9a9eab;
     --line: #6b7080;
     --accent: #8ba2ff;
+    --out: #6ea8ff;
+    --in: #ffa14a;
     --library: #e0b252;
     --library-bg: #272319;
   }
@@ -32,6 +38,7 @@ body {
   font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+.canvas-wrap { position: relative; flex: 1; display: flex; min-height: 0; }
 .canvas-scroll { overflow: auto; flex: 1; }
 
 svg text { dominant-baseline: central; fill: var(--text); }
@@ -47,7 +54,14 @@ svg text { dominant-baseline: central; fill: var(--text); }
 .nesting-lines path { fill: none; stroke: var(--line); stroke-width: 1; }
 
 .relationship-lines path { fill: none; stroke: var(--line); stroke-width: 1.2; opacity: 0.8; }
-.relationship-lines .arrowhead { fill: var(--line); stroke: none; opacity: 1; }
+.relationship-lines .arrowhead { stroke: none; }
+.arrowhead-normal { fill: var(--line); }
+.arrowhead-out { fill: var(--out); }
+.arrowhead-in { fill: var(--in); }
+.line-out path { stroke: var(--out); stroke-width: 1.9; opacity: 1; }
+.line-in path { stroke: var(--in); stroke-width: 1.9; opacity: 1; }
+.line-dim { opacity: 0.08; }
+.line-dim .line-count { display: none; }
 .line-count { fill: var(--muted); font-size: 10px; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
 
 .row-toggle { cursor: pointer; }
@@ -70,6 +84,31 @@ svg text { dominant-baseline: central; fill: var(--text); }
 .card-focused .card-body { stroke: var(--accent); stroke-width: 2; }
 .card-library { cursor: default; }
 .card-library .card-body { fill: var(--library-bg); stroke: var(--library); stroke-dasharray: 5 3; }
+.card-library .card-header-bg { fill: color-mix(in srgb, var(--library) 18%, var(--library-bg)); }
 .card-library .card-divider { stroke: var(--library); stroke-dasharray: 5 3; }
 .card-library .card-title, .card-library .card-icon, .card-library .card-kind { fill: var(--library); }
 .toolbar button[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+.dimmed { opacity: 0.25; }
+.nesting-lines path.dimmed { opacity: 0.25; }
+.card, .row, .nesting-lines path, .relationship-lines g { transition: opacity 120ms; }
+@media (prefers-reduced-motion: reduce) {
+  .card, .row, .nesting-lines path, .relationship-lines g { transition: none; }
+}
+.row { cursor: pointer; outline: none; }
+.row-bg { fill: transparent; }
+.row-selected .row-bg { fill: color-mix(in srgb, var(--accent) 16%, transparent); }
+.row:focus-visible .row-bg, .card-header:focus-visible .card-header-bg { stroke: var(--accent); stroke-width: 1.5; }
+.card-header { cursor: pointer; outline: none; }
+.card-header-bg { fill: var(--header); }
+.card-header:hover .card-header-bg { fill: color-mix(in srgb, var(--accent) 14%, var(--header)); }
+.card-header-selected .card-header-bg { fill: color-mix(in srgb, var(--accent) 24%, var(--header)); }
+.mode-switch { border: 0; margin: 0; padding: 0; display: flex; gap: 8px; font-size: 12px; }
+.mode-switch label { display: inline-flex; gap: 3px; align-items: center; cursor: pointer; }
+.status-pill {
+  position: absolute; left: 12px; bottom: 12px; padding: 6px 12px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--card-border); font-size: 12px; pointer-events: none;
+}
+.status-pill .out { color: var(--out); font-weight: 600; }
+.status-pill .in { color: var(--in); font-weight: 600; }
+@media (prefers-reduced-transparency: reduce) { .status-pill { background: var(--bg); } }

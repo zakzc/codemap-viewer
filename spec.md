@@ -12,7 +12,8 @@ Source: [docs/spec-3-visualiser.md](docs/spec-3-visualiser.md) (v0.2). Input for
 - Cards/rows canvas with `+`/`−` expansion, nesting lines, relationship lines (merged to nearest visible ancestor), kind filter.
 - ELK layered layout (nesting lines only), animated re-layout.
 - Libraries (`external` nodes) as separate cards to the left of the code, behind an **Include Libraries** toggle; relationship lines run from the library into the code that imports it.
-- Focus view: clicking a card shows only that card and what comes after it (to its right); clicking empty canvas (or Esc) restores the full map.
+- Focus view: clicking a card header (or Enter on it) shows only that card and what comes after it (to its right) and pins the card; clicking empty canvas or pressing Esc restores the full map.
+- Card headers are a filled band (rounded top corners) so the title area reads as a header.
 - Composition rows: inside a card, a row that a sibling `renders`/`imports` is placed under it, indented.
 - Highlighting: hover/pin, Direct/Chain (depth 6), card-level selection, status pill, keyboard + a11y.
 - Extras: features mode, load path, tools panel, search, open in editor, details panel (with source preview).
@@ -93,11 +94,14 @@ All other schema defs (`Tool`, `Diagnostic`, `History`) are typed but optional a
 ## Highlight (`highlight/`)
 
 - `selected = hovered ?? pinned`.
-- `computeHighlight(selected, selectionKind: 'row'|'card', mode, visibleKinds, indexes, visibleSet) → { outgoing: Set<EdgeKey>, incoming: Set<EdgeKey>, connected: Set<NodeId>, outCount, inCount }`.
+- `computeHighlight(sel: {id, kind: 'row'|'card'}, mode, lines, indexes, collapsed) → { outgoing: Set<EdgeKey>, incoming: Set<EdgeKey>, connected, emphasised, outCount, inCount, connectedInside }`. `lines` are the already resolved visible lines (`resolveLines`: kind filter + nearest-visible applied by the caller); `EdgeKey` = `lineKey()`; `emphasised` = selection ∪ connected (everything else is dimmed).
 - Card selection = edges of the card node + all descendants (walk `childrenByParent`).
 - Chain: BFS forward for outgoing, backward for incoming, visited set, depth cap const `CHAIN_MAX_DEPTH = 6`.
 - Only edges whose kind is in `kindFilter` participate. Ends resolve via `resolve.ts` first.
-- Closed cards containing connected items get `connectedInside` counts for the header badge.
+- A collapsed row that a highlighted line lands on shows `N linked` (N = underlying edges merged into the line) in its badges, instead of a closed-card header badge, since collapsed items are rows here.
+- Lines inside a card selection (both ends in the card) are not highlighted. In Chain a line can be both outgoing and incoming when a cycle closes; outgoing (blue) wins.
+- Hover = pointer enter or keyboard focus on a row or card header; a row click pins (second click unpins); a code card header click focuses and pins. Libraries' rows and headers can be hovered and pinned too.
+- Rows are focusable buttons (`aria-pressed` = pinned, `aria-label` "name, kind, N outgoing, M incoming"; → expands, ← collapses, Enter/Space pins); the `+`/`−` box is a mouse-only affordance (`aria-hidden`). Status pill is a polite live region at the bottom-left of the canvas. Direct/Chain is a radio group in the toolbar until the M7 floating bar.
 - Press moving > 4 px is a pan, not a click; hover ignored while panning.
 
 ## Extras mapping
@@ -118,7 +122,7 @@ All other schema defs (`Tool`, `Diagnostic`, `History`) are typed but optional a
 - `external` nodes are **libraries**: one library card per `meta.category` (fallback: manifest `tools`, then `other`), stacked in a column at the **left** edge, hidden until **Include Libraries** is on (off by default; disabled when the map has no externals). Library cards look different from code cards: dashed amber border and tinted fill, kind label `library`, version (`meta.version`) at the right of each row, no `+`, not clickable.
 - Relationship lines to a library are drawn **library → code** (arrow ends at the importing row), even though the edge is stored code → library.
 - Composition rows: within a card, a row that a sibling row `renders`/`imports` (an end inside a sibling folder counts for that folder) is placed under that sibling, indented (max 3 levels), muted, with a guide line. One parent per row (the sibling using most siblings); cycles and self-use ignored. Containment (cards, nesting lines) is unchanged.
-- Focus view: clicking a code card (not its `+`/`−`) shows only that card and the cards opened from it; libraries still shown are only those used by the visible code. Click outside any card or press Esc to clear. Closing the focused card clears focus.
+- Focus view: a click on a code card header (or Enter) shows only that card and the cards opened from it and pins the card, so its connections are lit; libraries still shown are only those used by the visible code. Click outside any card clears pin and focus; Esc leaves the focus view (else clears the pin). Closing the focused card clears focus. A library header click pins it (libraries cannot be focused). Row clicks pin the row.
 - Line style: solid = `exact`/`inferred`, dashed = `heuristic`, dotted = `manual`. Neutral colour at rest; blue/orange only for highlight.
 - Default kind filter: `imports`, `renders`, `reads`, `writes`, `requests`.
 - Initial view: project card + `package` cards open.
@@ -142,7 +146,7 @@ Commands return `Result<_, String>`; the frontend turns failures into visible, n
 | EXPLICIT | **Libraries left of the code, toggled by "Include Libraries"; click-to-focus; library lines drawn library → code** (user request, M5.5). No generator change needed: `external` nodes, `meta.category`, `meta.version` and `imports` edges to them are already in the codemap. |
 | INFERRED | **Libraries off by default.** → Evidence: the toggle is named "Include Libraries"; library lines were the main clutter. → Risk: user may expect them on at open; one-line change in `viewerStore.ts`. |
 | INFERRED | **In focus view, show only libraries the visible code uses, regardless of the kind filter.** → Risk: a library listed in `tools` but unused by the focused subtree is hidden. |
-| INFERRED | **Card click = focus.** → Risk: conflicts with M6 card-level selection/pin; see OQ 9. |
+| EXPLICIT | **Click on a card header = focus + pin; click on a row = pin** (user, after M6 moved focus to double-click and it was missed; resolves OQ 9). → Header click-to-pin of Spec 3 §4.1 is merged with focus; unpin by empty click or Esc. |
 | INFERRED | **Hand-roll pan/zoom and fuzzy match** (no new deps). → Evidence: Spec 3 names only Tauri/React/TS/ELK. → Risk: more code than using d3-zoom/fuse.js; needs a dependency decision (OQ 1). |
 | INFERRED | **Hand-written type guards, not a JSON-schema validator.** → Evidence: no validator dep named. → Risk: guards can drift from `codemap.schema.json`. |
 | INFERRED | **Rollups used only for unloaded shards**; otherwise edges are merged client-side. → Evidence: Spec 2 §8.2 (required when sharded, optional otherwise). → Risk: merged counts differ slightly between loaded and unloaded states. |
@@ -181,4 +185,4 @@ Commands return `Result<_, String>`; the frontend turns failures into visible, n
 6. **`changes-with` / history**: confirm ignoring in v1 (proposed), or add a "Co-changes" toggle and use `metrics.commits` for badges?
 7. **Default codemap location**: `~/Codemaps/` (Spec 2 §3) or the generator's `maps/`? Determines the folder picker's start directory.
 8. **State library**: stay dependency-free (React + `useSyncExternalStore`) or allow Zustand?
-9. **Card click** (M5.5): it now focuses the card. For M6 card-level selection/pin, which gesture: click on the header (select) vs. double-click or a pin button for focus?
+9. ~~**Card click**~~ Resolved: header click focuses and pins the card; row click pins the row; empty click or Esc clears.

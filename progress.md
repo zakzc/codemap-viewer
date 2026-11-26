@@ -13,7 +13,7 @@ Spec: [spec.md](spec.md) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visu
 | M4 | Layout: ELK worker, subtree re-layout, animation, reduced motion | **Done** (2026-11-26), with one deviation (see below) |
 | M5 | Relationship lines: styles by confidence, merged counts, kind filter, arrowheads | **Done** (2026-11-26) |
 | M5.5 | Libraries as distinct cards left of the code + "Include Libraries" toggle; click a card to focus its subtree, click empty canvas to restore | **Done** (2026-11-26) |
-| M6 | `highlight/`: hover/pin, Direct/Chain (depth 6), card-level selection, status pill, keyboard + a11y | Todo |
+| M6 | `highlight/`: hover/pin, Direct/Chain (depth 6), card-level selection, status pill, keyboard + a11y | **Done** (2026-11-26) |
 | M7 | Floating bar, pan/zoom/fit, minimap | Todo |
 | M8 | Search, Details panel, source preview, open in editor | Todo |
 | M9 | Features mode, load path, Tools panel | Todo |
@@ -60,6 +60,12 @@ Spec: [spec.md](spec.md) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visu
   - Esc and click clear focus; cards are not keyboard-focusable yet (M6 a11y). Card click vs. M6 pin: spec OQ 9.
   - Not seen in a real window yet.
 - 2026-11-26 — Spec sync: `spec.md` updated for the single-file picker (`open_codemap_file`, async), composition rows, library cards and focus view, layout deviation, store fields, new decisions and OQ 9.
+- 2026-11-26 — M6 highlight: `highlight/selection.ts` (`Sel`, hover/pin, `togglePinned`) and `highlight/traverse.ts` (`computeHighlight`: Direct = one line away, Chain = BFS both ways with visited set and `CHAIN_MAX_DEPTH = 6`; card selection = node + descendants, lines inside the card ignored; `connectedInside` for collapsed rows). Pure, no React. `lineKey` added to `model/resolve.ts`. Store: `selection`, `mode`, `setHovered`, `togglePin`, `clearAll`, `escape`, `setMode`. UI: rows and card headers hover/pin; selected/connected rows and cards stay at full opacity, the rest 0.25; lines blue (out) / orange (in) at 1.9 px, others 0.08, drawn dimmed → normal → highlighted, three arrowhead markers; light/dark colours chosen for ≥ 4.5:1; `StatusPill` (`<name>: N outgoing, M incoming`, 📌 when pinned, idle hint); Direct/Chain radios in the toolbar. Keyboard/a11y: rows and headers are focusable buttons (Tab = hover, Enter/Space pins a row or focuses a card header, →/← expand/collapse a row, Esc leaves the focus view), `aria-label` with counts, `aria-pressed`, `prefers-reduced-motion` stops the opacity transition, `prefers-reduced-transparency` makes the pill opaque. 7 new tests (58 total).
+  - **Gesture change from M5.5 was reverted the same day** (see the 2026-11-26 "Header click" entry below): click on a header focuses and pins.
+  - Deviations: `computeHighlight` takes already resolved lines (not `kinds`/`visible`); the "connected inside" badge is `N linked` on the collapsed row, not on a closed-card header.
+  - Pan-vs-click (4 px) and ignoring hover while panning wait for pan/zoom (M7). Rows and headers do not re-render selectively yet (whole canvas re-renders on hover); revisit with M10 sizes.
+  - Not seen in a real window yet.
+- 2026-11-26 — Header click and header band: M6 had moved focus view to double-click/F, so clicking a card no longer focused it. Now a click (or Enter) on a code card header focuses it **and** pins it (`focusCard` in the store); a library header click pins; row click pins; Esc leaves the focus view (else unpins); empty click clears both. Double-click and F removed. Card headers are now a filled band (`--header`, rounded top corners, hover and selected tints; library headers use the amber tint). Spec synced (focus bullets, decision row, OQ 9).
 
 ## Notes
 

@@ -9,6 +9,11 @@ export interface VisibleLine {
   confidence: Confidence;
 }
 
+/** Identity of a merged line: same two ends and kind. */
+export function lineKey(line: Pick<VisibleLine, "from" | "to" | "kind">): string {
+  return `${line.from}\u0000${line.kind}\u0000${line.to}`;
+}
+
 /** The node itself if visible, else its closest visible ancestor, else null. */
 export function nearestVisible(
   id: NodeId,
