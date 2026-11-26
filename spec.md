@@ -1,0 +1,173 @@
+# Codemap Viewer — v1 spec
+
+Source: [docs/spec-3-visualiser.md](docs/spec-3-visualiser.md) (v0.2). Input format: `codemap/1` from the sibling project `/Users/zakzangrando/Local/LocalCode/codemap-generator` ([Spec 2 v1.1](../codemap-generator/specs/spec-2-codemap-schema.md), [schema](docs/codemap.schema.json)).
+
+# Feature
+
+**Goal:** A Tauri 2 + React + TypeScript desktop app that opens a codemap folder and draws it as expandable cards (folders → files → symbols) with relationship lines. Hovering or pinning an item lights up its incoming/outgoing connections, so a codebase can be understood without reading code.
+
+## Scope
+
+- Open a codemap folder (single `codemap.json` or manifest + `shards/`), validate, build indexes.
+- Cards/rows canvas with `+`/`−` expansion, nesting lines, relationship lines (merged to nearest visible ancestor), kind filter.
+- ELK layered layout (nesting lines only), animated subtree re-layout.
+- Highlighting: hover/pin, Direct/Chain (depth 6), card-level selection, status pill, keyboard + a11y.
+- Extras: features mode, load path, tools panel, search, open in editor, details panel (with source preview).
+- Lazy shard loading; per-machine repo location setting.
+
+## Non-goals
+
+- Generating or refreshing the codemap (generator project owns this). Spec 3 OQ8.
+- Editing notes, manual edges or feature overrides (hand-edit `codemap.config.json`). Spec 3 OQ3.
+- Storing node positions in the codemap. Highlight in exports.
+- Canvas/WebGL rendering, Swift port, `.json.gz` loading.
+- Auto-test creation in this spec.
+
+# Implementation
+
+Greenfield: nothing exists in this repo except `docs/` and `.vscode/`. Layout follows Spec 3 §7.
+
+```
+src/
+  model/       types.ts, loader.ts, shards.ts, indexes.ts, resolve.ts   (pure TS, no UI imports)
+  highlight/   selection.ts, traverse.ts                                (pure TS, no UI imports)
+  layout/      elk.worker.ts, layout.ts
+  store/       viewerStore.ts
+  canvas/      Canvas.tsx, Card.tsx, Row.tsx, Lines.tsx, Arrowheads.tsx, Viewport.tsx
+  panels/      FloatingBar.tsx, StatusPill.tsx, Search.tsx, Features.tsx, Tools.tsx, Details.tsx, Minimap.tsx
+  settings/    repoLocation.ts
+src-tauri/     commands: open_codemap_folder, read_codemap_file, read_source_lines, open_in_editor, get/set repo path
+```
+
+## Key types (`model/types.ts`, mirrors `codemap.schema.json`)
+
+```ts
+export type NodeId = string;
+export type NodeKind = 'project'|'package'|'directory'|'file'|'component'|'hook'|'function'|'class'|'type'|'store'|'route'|'endpoint'|'command'|'external'|'asset';
+export type EdgeKind = 'imports'|'renders'|'calls'|'uses'|'reads'|'writes'|'requests'|'routes'|'extends'|'tests'|'spawns'|'configures'|'changes-with';
+export type Confidence = 'exact'|'inferred'|'heuristic'|'manual';
+
+export interface CodeNode {
+  id: NodeId; kind: NodeKind; name: string; parent: NodeId | null;
+  path?: string; range?: { start: number; end: number };
+  exported?: boolean; doc?: string; note?: string; tags?: string[];
+  metrics?: { loc?: number; fanIn?: number; fanOut?: number; children?: number; hiddenSymbols?: number; commits?: number };
+  meta?: Record<string, unknown>;
+}
+export interface CodeEdge {
+  from: NodeId; to: NodeId; kind: EdgeKind; confidence?: Confidence; count?: number;
+  at?: { path: string; line: number }[]; meta?: Record<string, unknown>;
+}
+export interface Feature { id: string; name: string; description?: string; members: FeatureMember[]; /* … */ }
+export interface FeatureMember { node: NodeId; role: 'entry'|'core'|'support'|'shared'; distance?: number; origin?: 'auto'|'user'|'history' }
+export interface Rollup { from: NodeId; to: NodeId; kind: EdgeKind; count: number }
+export interface ShardRef { id: string; path: string; root: NodeId; nodes?: number; edges?: number }
+
+export interface LoadedMap {            // merged manifest + loaded shards
+  manifest: CodemapDocument;
+  nodes: Map<NodeId, CodeNode>;
+  edges: CodeEdge[];
+  loadedShards: Set<string>;
+}
+export interface MapIndexes {
+  childrenByParent: Map<NodeId, NodeId[]>;
+  outgoing: Map<NodeId, CodeEdge[]>;
+  incoming: Map<NodeId, CodeEdge[]>;
+  ancestors: Map<NodeId, NodeId[]>;      // nearest-visible resolution
+}
+```
+
+All other schema defs (`Tool`, `Diagnostic`, `History`) are typed but optional and ignored by readers when unknown. Readers must ignore unknown fields and apply defaults for omitted ones (`count = 1`, `confidence = 'exact'`, `tags = []`).
+
+## Data flow
+
+1. **Load** — Tauri `open_codemap_folder` → read `codemap.json` → validate shape (hand-written guards in `loader.ts`; reject non-`codemap/1`) → if `shards` present, load shards on demand (`shards.ts`) → `buildIndexes` per loaded shard, merged incrementally.
+2. **Store** (`viewerStore.ts`, single store) holds only: `openCards: Set<NodeId>`, `selection: { hovered: NodeId|null; pinned: NodeId|null }`, `mode: 'direct'|'chain'`, `kindFilter: Set<EdgeKind>`, `activeFeature: string|null`, plus map + `repoPath`. Everything visual is derived.
+3. **Derive** (memoised selectors): visible nodes from `openCards` → visible lines (`resolve.ts`: map each edge end to nearest visible ancestor, merge duplicates by (from,to,kind), sum `count`) → highlight result (`highlight/`) → layout input.
+4. **Layout** — `layout.ts` posts only open cards + nesting lines to the ELK worker; on expand/collapse re-layout only the changed subtree; ~150 ms animation, instant under `prefers-reduced-motion`.
+5. **Render** — SVG. Draw order: dimmed lines → highlighted lines → cards. Components read derived state; they never compute highlight.
+
+## Highlight (`highlight/`)
+
+- `selected = hovered ?? pinned`.
+- `computeHighlight(selected, selectionKind: 'row'|'card', mode, visibleKinds, indexes, visibleSet) → { outgoing: Set<EdgeKey>, incoming: Set<EdgeKey>, connected: Set<NodeId>, outCount, inCount }`.
+- Card selection = edges of the card node + all descendants (walk `childrenByParent`).
+- Chain: BFS forward for outgoing, backward for incoming, visited set, depth cap const `CHAIN_MAX_DEPTH = 6`.
+- Only edges whose kind is in `kindFilter` participate. Ends resolve via `resolve.ts` first.
+- Closed cards containing connected items get `connectedInside` counts for the header badge.
+- Press moving > 4 px is a pan, not a click; hover ignored while panning.
+
+## Extras mapping
+
+| Extra | Where | Note |
+|---|---|---|
+| Features mode | `panels/Features.tsx`, `model/features.ts` | Order members by role (`entry`<`core`<`support`<`shared`), then `distance`; `origin:'history'` members have no `distance` → sort last within role. Opens cards for member paths, loads needed shards. |
+| Load path | `highlight/loadPath.ts` | Reverse walk of `renders` edges from a `component` to a root; read `meta.lazy`/`meta.conditional`. |
+| Tools panel | `panels/Tools.tsx` | Uses `manifest.tools`; highlight = incoming `uses`/`imports` to each tool node. |
+| Search | `panels/Search.tsx`, `model/search.ts` | Fuzzy over `name`, `path`, route/endpoint path; unloaded shards by path only. `/` or ⌘K. |
+| Open in editor | Tauri `open_in_editor` | `path` at `range.start` or edge `at[0].line`; VS Code `code -g` or Xcode `xed -l`. Disabled when repo path unset. |
+| Details panel | `panels/Details.tsx` | `note` first, then `doc`, metrics, badges, grouped in/out lists; second tab: source preview via `read_source_lines`. |
+
+## Row/card rendering rules
+
+- Row: kind icon, `name`, badges (`entry` from tags/`project.entrypoints`, `hub`, `lazy` from `meta.lazy`, `exported`), note marker if `note`, `metrics.loc`.
+- File card with `metrics.hiddenSymbols > 0` gets a final muted row `+N internal`.
+- `external` nodes grouped into one **Tools** card per `meta.category` at the right edge; missing category → `other`.
+- Line style: solid = `exact`/`inferred`, dashed = `heuristic`, dotted = `manual`. Neutral colour at rest; blue/orange only for highlight.
+- Default kind filter: `imports`, `renders`, `reads`, `writes`, `requests`.
+- Initial view: project card + `package` cards open.
+- Over 2,000 visible rows → notice suggesting collapsing.
+
+## Tauri side
+
+Commands return `Result<_, String>`; the frontend turns failures into visible, non-fatal error states. Repo path stored per machine (Tauri store/app data), suggested by matching `project.remote`/`project.name`. Reads are confined to the opened folder and the chosen repo root (reject `..` and absolute paths from the codemap).
+
+# Assumptions & Decisions
+
+| Tag | Item |
+|---|---|
+| EXPLICIT | Stack Tauri 2 + React + TypeScript; SVG rendering; ELK layered layout; Sereia-style highlight; folder layout in the new spec derived from Spec 3. |
+| EXPLICIT | New spec + progress file written from Spec 3, as continuation of the codemap-generator project. |
+| OBSERVED | Repo has no source, no `package.json`, no `docs/ARCHITECTURE.md`; only `docs/spec-3-visualiser.md`, `docs/codemap.schema.json`, `.vscode/`. There are no existing conventions to follow. |
+| OBSERVED | Spec 3 says "aligned with Spec 2 v0.2", but the generator's Spec 2 is **v1.1** (adds `changes-with` edge, `history`, `metrics.commits`, `meta.lastChanged`). `docs/codemap.schema.json` here includes them. |
+| OBSERVED | Generator output goes to `~/Codemaps/<project>/` per Spec 2 §3; generator `progress.md` mentions `maps/<project>` and a `maps/news-hub` folder exists. |
+| OBSERVED | `examples/lettore.codemap.json` exists only in the generator repo (`../codemap-generator/docs/examples`), not here. |
+| INFERRED | **Ignore `changes-with` in the relationship lines in v1.** → Evidence: Spec 3 §3.2 lists 12 kinds without it; it is undirected and `heuristic`, which breaks the in/out blue/orange model. → Risk: users may expect to see co-change; low, can be added as a separate toggle later. |
+| INFERRED | **Hand-roll pan/zoom and fuzzy match** (no new deps). → Evidence: Spec 3 names only Tauri/React/TS/ELK. → Risk: more code than using d3-zoom/fuse.js; needs a dependency decision (OQ 1). |
+| INFERRED | **Hand-written type guards, not a JSON-schema validator.** → Evidence: no validator dep named. → Risk: guards can drift from `codemap.schema.json`. |
+| INFERRED | **Rollups used only for unloaded shards**; otherwise edges are merged client-side. → Evidence: Spec 2 §8.2 (required when sharded, optional otherwise). → Risk: merged counts differ slightly between loaded and unloaded states. |
+| INFERRED | **State lib is whatever the single store needs; default plain React context + `useSyncExternalStore`.** → Evidence: Spec 3 §7 says "one store" without naming a library. → Risk: perf with 2,000 rows; selectors must be narrow. |
+
+# Pitfalls
+
+- **Greenfield**: scaffold choices (bundler, package manager, lint config) set precedent; keep them minimal and standard (Vite + Tauri 2 template).
+- **Layering**: `model/` and `highlight/` must not import React/Tauri (the Swift port mirrors them file by file).
+- **Untrusted input**: codemaps can be malformed or hand-edited. Guard every array/optional field (`?? []`, `?? 1`); skip bad nodes/edges and surface a diagnostic instead of throwing. Dangling `parent` or edge ends must not crash; cyclic `parent` chains need a visited guard in `ancestors`.
+- **Cycles and self-loops** in Chain traversal; visited set plus depth cap.
+- **Edge end inside an unloaded shard** (`to` not in `nodes`): attach to nearest known ancestor or skip; never `undefined` lookups.
+- **Stale async state**: shard loads and ELK layouts are async. Tag each request with a monotonic token and drop results that no longer match `openCards`; cancel/ignore on map switch.
+- **Hover flicker**: hover sets only `selection.hovered`; do not trigger layout or re-derive card geometry from it.
+- **Re-render cost**: lines for 2,000 rows are many SVG nodes; memoise rows and lines by id and highlight state, keep arrowheads as shared `<marker>` defs (three states).
+- **Merged lines**: when merging, take weakest `confidence` for style (dotted `manual` only if all merged are manual).
+- **Feature members** may reference unloaded shards or ids missing from the map; resolve lazily and skip silently with a count.
+- **Source preview/open in editor**: path traversal, missing repo path, file changed since scan (`commit` mismatch) — show a clear fallback, never throw.
+- **Accessibility**: row `aria-label` like "PdfView, component, 4 outgoing, 1 incoming"; honour `prefers-reduced-motion` and `prefers-reduced-transparency`; blue/orange pairs ≥ 4.5:1 per theme.
+- **TypeScript**: `strict` on, no `any`; discriminate on `kind`; `meta` stays `Record<string, unknown>` and is narrowed at the point of use.
+
+# Do NOT
+
+- Do not create tests as part of this spec.
+- Do not nest ternaries; use `if` or a small function (e.g. `edgeStrokeStyle(confidence)`).
+- Do not add dependencies beyond Tauri 2, React, TypeScript, the bundler, and ELK without a decision on OQ 1.
+- Do not write to the codemap folder or the analysed repo.
+
+# Open Questions
+
+1. **Dependencies:** OK to add `elkjs`, and a small pan/zoom + fuzzy-search library (e.g. `d3-zoom`, `fuse.js`), or hand-roll them? (Affects `canvas/Viewport.tsx`, `model/search.ts`.)
+2. **Relationship lines at rest** (Spec 3 OQ1): always visible at ~40% opacity (proposed), or only shown while something is selected?
+3. **Side panel** (Spec 3 OQ2): source preview only (proposed), or also a raw JSON tab?
+4. **Chain depth cap** (Spec 3 OQ4): fixed 6 (proposed) or user-set?
+5. **Card granularity** (Spec 3 OQ5): one card per directory (proposed) or flatten directories under packages?
+6. **`changes-with` / history**: confirm ignoring in v1 (proposed), or add a "Co-changes" toggle and use `metrics.commits` for badges?
+7. **Default codemap location**: `~/Codemaps/` (Spec 2 §3) or the generator's `maps/`? Determines the folder picker's start directory.
+8. **State library**: stay dependency-free (React + `useSyncExternalStore`) or allow Zustand?
