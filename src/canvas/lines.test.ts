@@ -46,3 +46,14 @@ test("dash style follows confidence", () => {
   assert.ok(dashFor("heuristic"));
   assert.notEqual(dashFor("manual"), dashFor("heuristic"));
 });
+
+test("a line to a library is drawn from the library into the code", () => {
+  const withLibrary = [card("A", ["a1"]), { ...card("L", ["lib"]), kind: "tools" as const }];
+  const placed = new Map([
+    ["L", { x: 0, y: 0, width: 300, height: 60 }],
+    ["A", { x: 400, y: 0, width: 300, height: 60 }],
+  ]);
+  const [shape] = lineShapes([line("a1", "lib")], withLibrary, placed);
+  assert.ok(shape?.d.startsWith("M300 "), "starts at the library's right edge");
+  assert.ok(shape?.d.includes(" 400 "), "ends at the code card's left edge");
+});

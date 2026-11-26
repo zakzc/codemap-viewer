@@ -6,6 +6,8 @@
   --muted: #6b6f7b;
   --line: #9aa0ae;
   --accent: #3a5bd9;
+  --library: #b7791f;
+  --library-bg: #fdf6e7;
   color-scheme: light dark;
 }
 
@@ -18,6 +20,8 @@
     --muted: #9a9eab;
     --line: #6b7080;
     --accent: #8ba2ff;
+    --library: #e0b252;
+    --library-bg: #272319;
   }
 }
 
@@ -61,3 +65,11 @@ svg text { dominant-baseline: central; fill: var(--text); }
 .kind-filter { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--muted); }
 .kind-filter label { display: inline-flex; gap: 3px; align-items: center; cursor: pointer; }
 .kind-filter { border: 0; margin: 0; padding: 0; }
+
+.card { cursor: pointer; }
+.card-focused .card-body { stroke: var(--accent); stroke-width: 2; }
+.card-library { cursor: default; }
+.card-library .card-body { fill: var(--library-bg); stroke: var(--library); stroke-dasharray: 5 3; }
+.card-library .card-divider { stroke: var(--library); stroke-dasharray: 5 3; }
+.card-library .card-title, .card-library .card-icon, .card-library .card-kind { fill: var(--library); }
+.toolbar button[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }

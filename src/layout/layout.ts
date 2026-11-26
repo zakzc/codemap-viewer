@@ -53,12 +53,12 @@ export function buildElkGraph(cards: readonly CardModel[]): ElkNode {
   return { id: "root", layoutOptions: ELK_OPTIONS, children, edges };
 }
 
-/** Tools cards (no nesting line) go in one column to the right of everything else. */
-function placeTools(tools: readonly CardModel[], boxes: Map<string, Box>, rightEdge: number): void {
+/** Library cards (no nesting line) stack in one column, to the left of everything else. */
+function placeTools(tools: readonly CardModel[], boxes: Map<string, Box>, x: number): void {
   let y = PADDING;
   for (const card of tools) {
     const height = cardHeight(card);
-    boxes.set(card.id, { x: rightEdge, y, width: CARD_WIDTH, height });
+    boxes.set(card.id, { x, y, width: CARD_WIDTH, height });
     y += height + CARD_GAP;
   }
 }
@@ -78,17 +78,16 @@ export async function computeLayout(cards: readonly CardModel[], runElk: RunElk)
   const tools = cards.filter((card) => card.kind === "tools");
   const boxes = new Map<string, Box>();
 
+  const toolsWidth = tools.length > 0 ? CARD_WIDTH + COLUMN_GAP : 0;
   if (nested.length > 0) {
     const result = await runElk(buildElkGraph(nested));
     for (const node of result.children ?? []) {
       const { x, y, width, height } = node;
       if (x === undefined || y === undefined || width === undefined || height === undefined) continue;
-      boxes.set(node.id, { x: x + PADDING, y: y + PADDING, width, height });
+      boxes.set(node.id, { x: x + PADDING + toolsWidth, y: y + PADDING, width, height });
     }
   }
 
-  let rightEdge = PADDING;
-  for (const box of boxes.values()) rightEdge = Math.max(rightEdge, box.x + box.width + COLUMN_GAP);
-  placeTools(tools, boxes, rightEdge);
+  placeTools(tools, boxes, PADDING);
   return { boxes, ...boundsOf(boxes) };
 }

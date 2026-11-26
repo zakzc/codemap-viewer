@@ -4,13 +4,16 @@ Source: [docs/spec-3-visualiser.md](docs/spec-3-visualiser.md) (v0.2). Input for
 
 # Feature
 
-**Goal:** A Tauri 2 + React + TypeScript desktop app that opens a codemap folder and draws it as expandable cards (folders → files → symbols) with relationship lines. Hovering or pinning an item lights up its incoming/outgoing connections, so a codebase can be understood without reading code.
+**Goal:** A Tauri 2 + React + TypeScript desktop app that opens a codemap file and draws it as expandable cards (folders → files → symbols) with relationship lines. Hovering or pinning an item lights up its incoming/outgoing connections, so a codebase can be understood without reading code.
 
 ## Scope
 
-- Open a codemap folder (single `codemap.json` or manifest + `shards/`), validate, build indexes.
+- Open a codemap `.json` file (a single file, or a manifest with its `shards/` folder next to it), validate, build indexes.
 - Cards/rows canvas with `+`/`−` expansion, nesting lines, relationship lines (merged to nearest visible ancestor), kind filter.
-- ELK layered layout (nesting lines only), animated subtree re-layout.
+- ELK layered layout (nesting lines only), animated re-layout.
+- Libraries (`external` nodes) as separate cards to the left of the code, behind an **Include Libraries** toggle; relationship lines run from the library into the code that imports it.
+- Focus view: clicking a card shows only that card and what comes after it (to its right); clicking empty canvas (or Esc) restores the full map.
+- Composition rows: inside a card, a row that a sibling `renders`/`imports` is placed under it, indented.
 - Highlighting: hover/pin, Direct/Chain (depth 6), card-level selection, status pill, keyboard + a11y.
 - Extras: features mode, load path, tools panel, search, open in editor, details panel (with source preview).
 - Lazy shard loading; per-machine repo location setting.
@@ -36,7 +39,7 @@ src/
   canvas/      Canvas.tsx, Card.tsx, Row.tsx, Lines.tsx, Arrowheads.tsx, Viewport.tsx
   panels/      FloatingBar.tsx, StatusPill.tsx, Search.tsx, Features.tsx, Tools.tsx, Details.tsx, Minimap.tsx
   settings/    repoLocation.ts
-src-tauri/     commands: open_codemap_folder, read_codemap_file, read_source_lines, open_in_editor, get/set repo path
+src-tauri/     commands: open_codemap_file, read_codemap_file, read_source_lines, open_in_editor, get/set repo path
 ```
 
 ## Key types (`model/types.ts`, mirrors `codemap.schema.json`)
@@ -81,10 +84,10 @@ All other schema defs (`Tool`, `Diagnostic`, `History`) are typed but optional a
 
 ## Data flow
 
-1. **Load** — Tauri `open_codemap_folder` → read `codemap.json` → validate shape (hand-written guards in `loader.ts`; reject non-`codemap/1`) → if `shards` present, load shards on demand (`shards.ts`) → `buildIndexes` per loaded shard, merged incrementally.
-2. **Store** (`viewerStore.ts`, single store) holds only: `openCards: Set<NodeId>`, `selection: { hovered: NodeId|null; pinned: NodeId|null }`, `mode: 'direct'|'chain'`, `kindFilter: Set<EdgeKind>`, `activeFeature: string|null`, plus map + `repoPath`. Everything visual is derived.
+1. **Load** — Tauri `open_codemap_file` (async: blocking dialogs deadlock on the macOS main thread; picks a `.json`, remembers its folder, reads are confined there) → read that file → validate shape (hand-written guards in `loader.ts`; reject non-`codemap/1`) → if `shards` present, load shards on demand (`shards.ts`) → `buildIndexes` per loaded shard, merged incrementally.
+2. **Store** (`viewerStore.ts`, single store) holds only: `openCards: Set<NodeId>`, `focusedCard: NodeId|null`, `includeLibraries: boolean`, `selection: { hovered: NodeId|null; pinned: NodeId|null }`, `mode: 'direct'|'chain'`, `kindFilter: Set<EdgeKind>`, `activeFeature: string|null`, plus map + `repoPath`. Everything visual is derived.
 3. **Derive** (memoised selectors): visible nodes from `openCards` → visible lines (`resolve.ts`: map each edge end to nearest visible ancestor, merge duplicates by (from,to,kind), sum `count`) → highlight result (`highlight/`) → layout input.
-4. **Layout** — `layout.ts` posts only open cards + nesting lines to the ELK worker; on expand/collapse re-layout only the changed subtree; ~150 ms animation, instant under `prefers-reduced-motion`.
+4. **Layout** — `layout.ts` posts only open cards + nesting lines to the ELK worker; on expand/collapse all open cards are re-laid out (cost scales with cards, not rows; see progress.md deviation); ~150 ms animation, instant under `prefers-reduced-motion`.
 5. **Render** — SVG. Draw order: dimmed lines → highlighted lines → cards. Components read derived state; they never compute highlight.
 
 ## Highlight (`highlight/`)
@@ -112,7 +115,10 @@ All other schema defs (`Tool`, `Diagnostic`, `History`) are typed but optional a
 
 - Row: kind icon, `name`, badges (`entry` from tags/`project.entrypoints`, `hub`, `lazy` from `meta.lazy`, `exported`), note marker if `note`, `metrics.loc`.
 - File card with `metrics.hiddenSymbols > 0` gets a final muted row `+N internal`.
-- `external` nodes grouped into one **Tools** card per `meta.category` at the right edge; missing category → `other`.
+- `external` nodes are **libraries**: one library card per `meta.category` (fallback: manifest `tools`, then `other`), stacked in a column at the **left** edge, hidden until **Include Libraries** is on (off by default; disabled when the map has no externals). Library cards look different from code cards: dashed amber border and tinted fill, kind label `library`, version (`meta.version`) at the right of each row, no `+`, not clickable.
+- Relationship lines to a library are drawn **library → code** (arrow ends at the importing row), even though the edge is stored code → library.
+- Composition rows: within a card, a row that a sibling row `renders`/`imports` (an end inside a sibling folder counts for that folder) is placed under that sibling, indented (max 3 levels), muted, with a guide line. One parent per row (the sibling using most siblings); cycles and self-use ignored. Containment (cards, nesting lines) is unchanged.
+- Focus view: clicking a code card (not its `+`/`−`) shows only that card and the cards opened from it; libraries still shown are only those used by the visible code. Click outside any card or press Esc to clear. Closing the focused card clears focus.
 - Line style: solid = `exact`/`inferred`, dashed = `heuristic`, dotted = `manual`. Neutral colour at rest; blue/orange only for highlight.
 - Default kind filter: `imports`, `renders`, `reads`, `writes`, `requests`.
 - Initial view: project card + `package` cards open.
@@ -133,6 +139,10 @@ Commands return `Result<_, String>`; the frontend turns failures into visible, n
 | OBSERVED | Generator output goes to `~/Codemaps/<project>/` per Spec 2 §3; generator `progress.md` mentions `maps/<project>` and a `maps/news-hub` folder exists. |
 | OBSERVED | `examples/lettore.codemap.json` exists only in the generator repo (`../codemap-generator/docs/examples`), not here. |
 | INFERRED | **Ignore `changes-with` in the relationship lines in v1.** → Evidence: Spec 3 §3.2 lists 12 kinds without it; it is undirected and `heuristic`, which breaks the in/out blue/orange model. → Risk: users may expect to see co-change; low, can be added as a separate toggle later. |
+| EXPLICIT | **Libraries left of the code, toggled by "Include Libraries"; click-to-focus; library lines drawn library → code** (user request, M5.5). No generator change needed: `external` nodes, `meta.category`, `meta.version` and `imports` edges to them are already in the codemap. |
+| INFERRED | **Libraries off by default.** → Evidence: the toggle is named "Include Libraries"; library lines were the main clutter. → Risk: user may expect them on at open; one-line change in `viewerStore.ts`. |
+| INFERRED | **In focus view, show only libraries the visible code uses, regardless of the kind filter.** → Risk: a library listed in `tools` but unused by the focused subtree is hidden. |
+| INFERRED | **Card click = focus.** → Risk: conflicts with M6 card-level selection/pin; see OQ 9. |
 | INFERRED | **Hand-roll pan/zoom and fuzzy match** (no new deps). → Evidence: Spec 3 names only Tauri/React/TS/ELK. → Risk: more code than using d3-zoom/fuse.js; needs a dependency decision (OQ 1). |
 | INFERRED | **Hand-written type guards, not a JSON-schema validator.** → Evidence: no validator dep named. → Risk: guards can drift from `codemap.schema.json`. |
 | INFERRED | **Rollups used only for unloaded shards**; otherwise edges are merged client-side. → Evidence: Spec 2 §8.2 (required when sharded, optional otherwise). → Risk: merged counts differ slightly between loaded and unloaded states. |
@@ -171,3 +181,4 @@ Commands return `Result<_, String>`; the frontend turns failures into visible, n
 6. **`changes-with` / history**: confirm ignoring in v1 (proposed), or add a "Co-changes" toggle and use `metrics.commits` for badges?
 7. **Default codemap location**: `~/Codemaps/` (Spec 2 §3) or the generator's `maps/`? Determines the folder picker's start directory.
 8. **State library**: stay dependency-free (React + `useSyncExternalStore`) or allow Zustand?
+9. **Card click** (M5.5): it now focuses the card. For M6 card-level selection/pin, which gesture: click on the header (select) vs. double-click or a pin button for focus?

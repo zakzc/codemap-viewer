@@ -42,6 +42,11 @@ export function Row({ row, y, onToggle }: RowProps) {
       <text className="row-badges" x={CARD_WIDTH - 48} y={ROW_HEIGHT / 2} textAnchor="end">
         {marks}
       </text>
+      {row.detail !== undefined && (
+        <text className="row-loc" x={CARD_WIDTH - 12} y={ROW_HEIGHT / 2} textAnchor="end">
+          {row.detail}
+        </text>
+      )}
       {row.loc !== undefined && (
         <text className="row-loc" x={CARD_WIDTH - 30} y={ROW_HEIGHT / 2} textAnchor="end">
           {row.loc}
@@ -54,7 +59,10 @@ export function Row({ row, y, onToggle }: RowProps) {
           tabIndex={0}
           aria-label={`${action} ${row.name}`}
           aria-expanded={row.expanded}
-          onClick={() => onToggle(row.id)}
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggle(row.id);
+          }}
           onKeyDown={(event) => {
             if (event.key !== "Enter" && event.key !== " ") return;
             event.preventDefault();

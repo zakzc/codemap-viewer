@@ -49,7 +49,7 @@ test("cards in one column never overlap", async () => {
   assert.ok(lower.y >= upper.y + upper.height);
 });
 
-test("Tools cards stack in a column right of everything", async () => {
+test("Library cards stack in a column left of everything", async () => {
   const cards = [
     card("root", null, ["a"], { hiddenSymbols: 3 }),
     card("tools:ui", null, ["r"], { kind: "tools" }),
@@ -61,7 +61,7 @@ test("Tools cards stack in a column right of everything", async () => {
   const state = layout.boxes.get("tools:state");
   assert.ok(root && ui && state);
   assert.equal(root.height, HEADER_HEIGHT + 2 * ROW_HEIGHT);
-  assert.ok(ui.x > root.x + root.width);
+  assert.ok(ui.x + ui.width < root.x);
   assert.equal(ui.x, state.x);
   assert.ok(state.y > ui.y);
 });

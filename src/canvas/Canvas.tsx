@@ -1,9 +1,11 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
+import type { MouseEvent } from "react";
 import { nestingLinks } from "../layout/geometry.ts";
 import { resolveLines } from "../model/resolve.ts";
 import type { EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
 import { Card } from "./Card.tsx";
 import { buildCards } from "./cards.ts";
+import { selectCards } from "./view.ts";
 import { dashFor, lineShapes, visibleRowIds } from "./lines.ts";
 import { useAnimatedLayout, useLayout } from "./useLayout.ts";
 import "./canvas.css";
@@ -12,11 +14,19 @@ interface CanvasProps {
   map: LoadedMap;
   openCards: ReadonlySet<NodeId>;
   kinds: ReadonlySet<EdgeKind>;
+  focusedCard: NodeId | null;
+  includeLibraries: boolean;
   onToggle: (id: string) => void;
+  onFocus: (id: string) => void;
+  onClearFocus: () => void;
 }
 
-export function Canvas({ map, openCards, kinds, onToggle }: CanvasProps) {
-  const cards = useMemo(() => buildCards(map, openCards), [map, openCards]);
+export function Canvas({ map, openCards, kinds, focusedCard, includeLibraries, onToggle, onFocus, onClearFocus }: CanvasProps) {
+  const allCards = useMemo(() => buildCards(map, openCards), [map, openCards]);
+  const cards = useMemo(
+    () => selectCards(allCards, map, { focusedCard, includeLibraries }),
+    [allCards, map, focusedCard, includeLibraries],
+  );
   const { layout: target, error } = useLayout(cards);
   const layout = useAnimatedLayout(target);
   const links = useMemo(
@@ -30,8 +40,20 @@ export function Canvas({ map, openCards, kinds, onToggle }: CanvasProps) {
   );
   const shapes = layout ? lineShapes(lines, cards, layout.boxes) : [];
 
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClearFocus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClearFocus]);
+
+  const clearOnEmptyArea = (event: MouseEvent) => {
+    if (event.target instanceof Element && !event.target.closest(".card")) onClearFocus();
+  };
+
   return (
-    <div className="canvas-scroll">
+    <div className="canvas-scroll" onClick={clearOnEmptyArea}>
       {error && <div className="error" role="alert">{error}</div>}
       <svg width={layout?.width ?? 0} height={layout?.height ?? 0} role="group" aria-label="Codemap">
         <defs>
@@ -59,7 +81,7 @@ export function Canvas({ map, openCards, kinds, onToggle }: CanvasProps) {
         </g>
         {cards.map((card) => {
           const box = layout?.boxes.get(card.id);
-          return box ? <Card key={card.id} card={card} box={box} onToggle={onToggle} /> : null;
+          return box ? <Card key={card.id} card={card} box={box} focused={card.id === focusedCard} onToggle={onToggle} onFocus={onFocus} /> : null;
         })}
       </svg>
     </div>

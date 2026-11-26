@@ -26,15 +26,17 @@ export function visibleRowIds(cards: readonly CardModel[]): Set<NodeId> {
 interface Anchor {
   box: Box;
   y: number;
+  cardId: string;
+  library: boolean;
 }
 
-function anchors(cards: readonly CardModel[], boxes: ReadonlyMap<string, Box>): Map<NodeId, Anchor & { cardId: string }> {
-  const found = new Map<NodeId, Anchor & { cardId: string }>();
+function anchors(cards: readonly CardModel[], boxes: ReadonlyMap<string, Box>): Map<NodeId, Anchor> {
+  const found = new Map<NodeId, Anchor>();
   for (const card of cards) {
     const box = boxes.get(card.id);
     if (!box) continue;
     card.rows.forEach((row, index) => {
-      if (!found.has(row.id)) found.set(row.id, { box, y: box.y + rowCenter(index), cardId: card.id });
+      if (!found.has(row.id)) found.set(row.id, { box, y: box.y + rowCenter(index), cardId: card.id, library: card.kind === "tools" });
     });
   }
   return found;
@@ -42,7 +44,8 @@ function anchors(cards: readonly CardModel[], boxes: ReadonlyMap<string, Box>): 
 
 /**
  * Bezier from a row's edge to another row's edge, facing each other when the cards sit side by side,
- * otherwise looping out of the right edges. Lines whose ends are not laid out (yet) are skipped.
+ * otherwise looping out of the right edges. A line to a library is drawn from the library into the code.
+ * Lines whose ends are not laid out (yet) are skipped.
  */
 export function lineShapes(
   lines: readonly VisibleLine[],
@@ -52,9 +55,11 @@ export function lineShapes(
   const at = anchors(cards, boxes);
   const shapes: LineShape[] = [];
   for (const line of lines) {
-    const from = at.get(line.from);
-    const to = at.get(line.to);
-    if (!from || !to) continue;
+    const source = at.get(line.from);
+    const target = at.get(line.to);
+    if (!source || !target) continue;
+    // A library is drawn feeding into the code that imports it, so the line runs library → code.
+    const [from, to] = target.library && !source.library ? [target, source] : [source, target];
     const fromRight = from.box.x + from.box.width;
     const toRight = to.box.x + to.box.width;
 

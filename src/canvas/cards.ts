@@ -8,6 +8,8 @@ export interface RowModel {
   badges: string[];
   hasNote: boolean;
   loc?: number;
+  /** Short text shown at the right of the row instead of `loc` (a library's version). */
+  detail?: string;
   canExpand: boolean;
   expanded: boolean;
   /** 0 = plain row; n = the row is rendered/imported by a row above it (n levels deep). */
@@ -129,6 +131,11 @@ function toolCategory(node: CodeNode, categoryByNode: ReadonlyMap<NodeId, string
   return categoryByNode.get(node.id) ?? DEFAULT_TOOL_CATEGORY;
 }
 
+function libraryVersion(node: CodeNode): string | undefined {
+  const version = node.meta?.version;
+  return typeof version === "string" && version !== "" ? version : undefined;
+}
+
 function toolsCards(map: LoadedMap): CardModel[] {
   const categoryByNode = new Map<NodeId, string>();
   for (const tool of map.manifest.tools) {
@@ -151,6 +158,7 @@ function toolsCards(map: LoadedMap): CardModel[] {
       badges: [],
       hasNote: hasText(node.note),
       loc: undefined,
+      detail: libraryVersion(node),
       canExpand: false,
       expanded: false,
       depth: 0,

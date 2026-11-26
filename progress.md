@@ -11,7 +11,8 @@ Spec: [spec.md](spec.md) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visu
 | M2 | Tauri commands: open folder, read file, repo-path setting | **Done** (2026-11-26) |
 | M3 | Canvas: cards, rows, `+`/`−`, nesting lines, Tools card, initial view | **Done** (2026-11-26) |
 | M4 | Layout: ELK worker, subtree re-layout, animation, reduced motion | **Done** (2026-11-26), with one deviation (see below) |
-| M5 | Relationship lines: styles by confidence, merged counts, kind filter, arrowheads | Done |
+| M5 | Relationship lines: styles by confidence, merged counts, kind filter, arrowheads | **Done** (2026-11-26) |
+| M5.5 | Libraries as distinct cards left of the code + "Include Libraries" toggle; click a card to focus its subtree, click empty canvas to restore | **Done** (2026-11-26) |
 | M6 | `highlight/`: hover/pin, Direct/Chain (depth 6), card-level selection, status pill, keyboard + a11y | Todo |
 | M7 | Floating bar, pan/zoom/fit, minimap | Todo |
 | M8 | Search, Details panel, source preview, open in editor | Todo |
@@ -53,6 +54,12 @@ Spec: [spec.md](spec.md) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visu
   - Cards side by side: line runs edge to edge; same card or overlapping columns: it loops out of the right edges.
   - Lines are straight beziers and may cross cards; no routing. The project root has no row, so edges to it are not drawn.
   - Not seen in a real window yet.
+- 2026-11-26 — M5.5 libraries and focus: `layout.ts` puts library (Tools) cards in a column at the left and shifts the code right; `canvas/view.ts` (`selectCards`, `focusSubtree`) picks the cards to lay out; `lines.ts` draws a line to a library from the library into the code. Library cards: dashed amber border, tinted fill, kind label `library`, version from `meta.version` (`RowModel.detail`), not clickable (`card-library`). Toolbar button "Include Libraries" (`aria-pressed`, disabled with no externals, off by default). Click a code card → `focusedCard` (only it and the cards opened from it; only libraries those use); click outside a card or Esc → cleared; `+`/`−` do not change focus; closing the focused card clears it. Store: `focusedCard`, `includeLibraries`, `focusCard`, `clearFocus`, `toggleLibraries`. 6 new tests (51 total); `layout.test.ts` updated for the left column.
+  - **No generator change needed:** externals, `meta.category`, `meta.version` and `imports` edges to them are already in `codemap/1`.
+  - Libraries are stacked from the top, not aligned with the rows that use them.
+  - Esc and click clear focus; cards are not keyboard-focusable yet (M6 a11y). Card click vs. M6 pin: spec OQ 9.
+  - Not seen in a real window yet.
+- 2026-11-26 — Spec sync: `spec.md` updated for the single-file picker (`open_codemap_file`, async), composition rows, library cards and focus view, layout deviation, store fields, new decisions and OQ 9.
 
 ## Notes
 
@@ -62,4 +69,4 @@ Spec: [spec.md](spec.md) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visu
 
 ## Open questions
 
-See [spec.md](spec.md) §Open Questions (1–8).
+See [spec.md](spec.md) §Open Questions (1–9).

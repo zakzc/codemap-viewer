@@ -1,6 +1,7 @@
 import { Canvas } from "./canvas/Canvas.tsx";
 import { KindFilter } from "./canvas/KindFilter.tsx";
-import { showError, showMap, toggleCard, toggleKind, useViewer } from "./store/viewerStore.ts";
+import { useMemo } from "react";
+import { clearFocus, focusCard, showError, showMap, toggleCard, toggleKind, toggleLibraries, useViewer } from "./store/viewerStore.ts";
 import { openCodemapFile } from "./tauri/commands.ts";
 
 async function openFile(): Promise<void> {
@@ -10,13 +11,22 @@ async function openFile(): Promise<void> {
 }
 
 function App() {
-  const { map, openCards, kindFilter, error } = useViewer();
+  const { map, openCards, kindFilter, focusedCard, includeLibraries, error } = useViewer();
+  const hasLibraries = useMemo(
+    () => map !== null && [...map.nodes.values()].some((node) => node.kind === "external"),
+    [map],
+  );
   const project = map?.manifest.project;
 
   return (
     <div className="app">
       <header className="toolbar">
         <button type="button" onClick={openFile}>Open codemap…</button>
+        {map && (
+          <button type="button" aria-pressed={includeLibraries} disabled={!hasLibraries} onClick={toggleLibraries}>
+            Include Libraries
+          </button>
+        )}
         {map && <KindFilter selected={kindFilter} onToggle={toggleKind} />}
         {map && (
           <span className="info">
@@ -27,7 +37,13 @@ function App() {
       </header>
       {error && <div className="error" role="alert">{error}</div>}
       {map ? (
-        <Canvas map={map} openCards={openCards} kinds={kindFilter} onToggle={toggleCard} />
+        <Canvas map={map} openCards={openCards} kinds={kindFilter}
+          focusedCard={focusedCard}
+          includeLibraries={includeLibraries}
+          onToggle={toggleCard}
+          onFocus={focusCard}
+          onClearFocus={clearFocus}
+         />
       ) : (
         <p className="empty">Open a codemap file to start.</p>
       )}
