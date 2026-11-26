@@ -11,7 +11,7 @@ Spec: [spec.md](spec.md) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visu
 | M2 | Tauri commands: open folder, read file, repo-path setting | **Done** (2026-11-26) |
 | M3 | Canvas: cards, rows, `+`/`−`, nesting lines, Tools card, initial view | **Done** (2026-11-26) |
 | M4 | Layout: ELK worker, subtree re-layout, animation, reduced motion | **Done** (2026-11-26), with one deviation (see below) |
-| M5 | Relationship lines: styles by confidence, merged counts, kind filter, arrowheads | Todo |
+| M5 | Relationship lines: styles by confidence, merged counts, kind filter, arrowheads | Done |
 | M6 | `highlight/`: hover/pin, Direct/Chain (depth 6), card-level selection, status pill, keyboard + a11y | Todo |
 | M7 | Floating bar, pan/zoom/fit, minimap | Todo |
 | M8 | Search, Details panel, source preview, open in editor | Todo |
@@ -49,6 +49,10 @@ Spec: [spec.md](spec.md) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visu
 - 2026-11-26 — Fix: "Open codemap…" froze the app. `open_codemap_file` and `pick_repo_path` were sync commands (main thread), where `blocking_pick_folder` deadlocks on macOS. Now `async`. `cargo check` passes; not confirmed in a real window.
 - 2026-11-26 — Fix: the picker required a folder with a file named `codemap.json`, so single-file maps like `map-news-hub.json` failed. Command renamed `open_codemap_file`: picks a `.json` file, confines reads to its folder (shards still resolve there); `loadCodemap(readFile, manifestPath)`. +1 test.
 - 2026-11-26 — Composition in rows: rows used (`renders`/`imports`) by a sibling row are placed under it, indented with a guide line and muted name (`composeRows` in `cards.ts`, `depth` on `RowModel`). One parent per row (the sibling using most siblings), cycles dropped, depth capped at 3; an edge ending inside a sibling folder counts for that folder. +2 tests. Not seen in a real window.
+- 2026-11-26 — M5 relationship lines: `canvas/lines.ts` (`visibleRowIds`, `lineShapes`, `dashFor`), drawn in `Canvas.tsx` between nesting lines and cards using the animated boxes, via `resolveLines` (merged to the nearest visible row, counts summed → `×N` label, tooltip with kind and confidence). Solid = exact/inferred, dashed = heuristic, dotted = manual; arrowhead marker; neutral colour (blue/orange is M6). `canvas/KindFilter.tsx` in the toolbar (12 kinds, `changes-with` not offered; default = `DEFAULT_KIND_FILTER`); `kindFilter` + `toggleKind` in `viewerStore.ts`. 5 new tests (45 total).
+  - Cards side by side: line runs edge to edge; same card or overlapping columns: it loops out of the right edges.
+  - Lines are straight beziers and may cross cards; no routing. The project root has no row, so edges to it are not drawn.
+  - Not seen in a real window yet.
 
 ## Notes
 

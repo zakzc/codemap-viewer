@@ -1,18 +1,21 @@
 import { useMemo } from "react";
 import { nestingLinks } from "../layout/geometry.ts";
-import type { LoadedMap, NodeId } from "../model/types.ts";
+import { resolveLines } from "../model/resolve.ts";
+import type { EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
 import { Card } from "./Card.tsx";
 import { buildCards } from "./cards.ts";
+import { dashFor, lineShapes, visibleRowIds } from "./lines.ts";
 import { useAnimatedLayout, useLayout } from "./useLayout.ts";
 import "./canvas.css";
 
 interface CanvasProps {
   map: LoadedMap;
   openCards: ReadonlySet<NodeId>;
+  kinds: ReadonlySet<EdgeKind>;
   onToggle: (id: string) => void;
 }
 
-export function Canvas({ map, openCards, onToggle }: CanvasProps) {
+export function Canvas({ map, openCards, kinds, onToggle }: CanvasProps) {
   const cards = useMemo(() => buildCards(map, openCards), [map, openCards]);
   const { layout: target, error } = useLayout(cards);
   const layout = useAnimatedLayout(target);
@@ -21,16 +24,38 @@ export function Canvas({ map, openCards, onToggle }: CanvasProps) {
     [cards, layout],
   );
 
+  const lines = useMemo(
+    () => resolveLines(map.edges, map.indexes, visibleRowIds(cards), kinds),
+    [map, cards, kinds],
+  );
+  const shapes = layout ? lineShapes(lines, cards, layout.boxes) : [];
+
   return (
     <div className="canvas-scroll">
       {error && <div className="error" role="alert">{error}</div>}
       <svg width={layout?.width ?? 0} height={layout?.height ?? 0} role="group" aria-label="Codemap">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 1 L10 5 L0 9 z" className="arrowhead" />
+          </marker>
+        </defs>
         <g className="nesting-lines">
           {links.map((link) => {
             const mid = (link.x1 + link.x2) / 2;
             const d = `M${link.x1} ${link.y1} C${mid} ${link.y1} ${mid} ${link.y2} ${link.x2} ${link.y2}`;
             return <path key={link.toCard} d={d} />;
           })}
+        </g>
+        <g className="relationship-lines">
+          {shapes.map((shape) => (
+            <g key={shape.key}>
+              <title>{`${shape.kind}${shape.count > 1 ? ` ×${shape.count}` : ""} (${shape.confidence})`}</title>
+              <path d={shape.d} strokeDasharray={dashFor(shape.confidence)} markerEnd="url(#arrow)" />
+              {shape.count > 1 && (
+                <text className="line-count" x={shape.labelX} y={shape.labelY} textAnchor="middle">×{shape.count}</text>
+              )}
+            </g>
+          ))}
         </g>
         {cards.map((card) => {
           const box = layout?.boxes.get(card.id);

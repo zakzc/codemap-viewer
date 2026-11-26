@@ -1,14 +1,17 @@
 import { useSyncExternalStore } from "react";
-import type { LoadedMap, NodeId } from "../model/types.ts";
+import { DEFAULT_KIND_FILTER } from "../model/types.ts";
+import type { EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
 import { closeCard, initialOpenCards, openCard } from "./openCards.ts";
 
 export interface ViewerState {
   map: LoadedMap | null;
   openCards: ReadonlySet<NodeId>;
+  /** Edge kinds drawn as relationship lines. */
+  kindFilter: ReadonlySet<EdgeKind>;
   error: string | null;
 }
 
-let state: ViewerState = { map: null, openCards: new Set(), error: null };
+let state: ViewerState = { map: null, openCards: new Set(), kindFilter: DEFAULT_KIND_FILTER, error: null };
 const listeners = new Set<() => void>();
 
 function setState(next: ViewerState): void {
@@ -30,7 +33,7 @@ export function useViewer(): ViewerState {
 }
 
 export function showMap(map: LoadedMap): void {
-  setState({ map, openCards: initialOpenCards(map), error: null });
+  setState({ ...state, map, openCards: initialOpenCards(map), error: null });
 }
 
 export function showError(error: string): void {
@@ -43,4 +46,10 @@ export function toggleCard(id: NodeId): void {
   if (!map) return;
   const next = openCards.has(id) ? closeCard(openCards, id, map.indexes) : openCard(openCards, id, map);
   setState({ ...state, openCards: next });
+}
+
+export function toggleKind(kind: EdgeKind): void {
+  const next = new Set(state.kindFilter);
+  if (!next.delete(kind)) next.add(kind);
+  setState({ ...state, kindFilter: next });
 }

@@ -42,6 +42,10 @@ svg text { dominant-baseline: central; fill: var(--text); }
 .row-icon, .card-icon { font-size: 12px; }
 .nesting-lines path { fill: none; stroke: var(--line); stroke-width: 1; }
 
+.relationship-lines path { fill: none; stroke: var(--line); stroke-width: 1.2; opacity: 0.8; }
+.relationship-lines .arrowhead { fill: var(--line); stroke: none; opacity: 1; }
+.line-count { fill: var(--muted); font-size: 10px; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+
 .row-toggle { cursor: pointer; }
 .row-toggle rect { fill: none; stroke: var(--card-border); }
 .row-toggle:hover rect, .row-toggle:focus rect { stroke: var(--accent); outline: none; }
@@ -53,3 +57,7 @@ svg text { dominant-baseline: central; fill: var(--text); }
 .toolbar .info { color: var(--muted); }
 .error { color: #c0392b; padding: 8px 12px; }
 .empty { margin: auto; color: var(--muted); }
+
+.kind-filter { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--muted); }
+.kind-filter label { display: inline-flex; gap: 3px; align-items: center; cursor: pointer; }
+.kind-filter { border: 0; margin: 0; padding: 0; }
