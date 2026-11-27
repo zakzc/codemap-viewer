@@ -41,3 +41,25 @@ export function getRepoPath(projectKey: string): Promise<Result<string | null>> 
 export function pickRepoPath(projectKey: string): Promise<Result<string | null>> {
   return call<string | null>("pick_repo_path", { projectKey });
 }
+
+export interface SourceSlice {
+  startLine: number;
+  lines: string[];
+}
+
+/** Key the repo path is saved under. */
+export function projectKeyOf(map: LoadedMap): string {
+  const project = map.manifest.project;
+  return project?.remote ?? project?.name ?? "";
+}
+
+/** Lines of a file of the saved repo (with a little context). */
+export function readSourceLines(projectKey: string, relativePath: string, start: number, end: number): Promise<Result<SourceSlice>> {
+  return call<SourceSlice>("read_source_lines", { projectKey, relativePath, start, end });
+}
+
+/** Opens a file of the saved repo in the editor at `line`. */
+export async function openInEditor(projectKey: string, relativePath: string, line: number): Promise<Result<null>> {
+  const result = await call<unknown>("open_in_editor", { projectKey, relativePath, line });
+  return result.ok ? { ok: true, value: null } : result;
+}

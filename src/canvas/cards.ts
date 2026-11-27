@@ -1,3 +1,6 @@
+import { libraryCategories } from "../model/libraries.ts";
+import { partApproaches } from "../model/overview.ts";
+import { APPROACH_COLOURS, languageColour, languageOfPath } from "../model/palette.ts";
 import type { CodeNode, LoadedMap, NodeId, NodeKind } from "../model/types.ts";
 
 export interface RowModel {
@@ -27,10 +30,11 @@ export interface CardModel {
   /** The card holding this card's row; null for roots and Tools cards. */
   parentCardId: string | null;
   hasNote: boolean;
+  /** Colour coding: language for code cards, framework/library/tool for library cards. */
+  accent?: { kind: "language" | "framework" | "library" | "tool"; colour: string; /** Everything in the card is one language: its border takes the colour. */ solo?: boolean };
 }
 
 export const TOOLS_CARD_PREFIX = "tools:";
-const DEFAULT_TOOL_CATEGORY = "other";
 
 function hasText(value: string | undefined): boolean {
   return value !== undefined && value !== "";
@@ -125,28 +129,88 @@ function rowFor(
   };
 }
 
-function toolCategory(node: CodeNode, categoryByNode: ReadonlyMap<NodeId, string>): string {
-  const own = node.meta?.category;
-  if (typeof own === "string" && own !== "") return own;
-  return categoryByNode.get(node.id) ?? DEFAULT_TOOL_CATEGORY;
-}
-
 function libraryVersion(node: CodeNode): string | undefined {
   const version = node.meta?.version;
   return typeof version === "string" && version !== "" ? version : undefined;
 }
 
+const TOOL_CATEGORIES: ReadonlySet<string> = new Set(["build", "testing"]);
+
+type Accent = NonNullable<CardModel["accent"]>;
+
+/** Library card: tool for build/testing categories, framework if any row is one, else library. */
+export function libraryAccent(category: string, names: readonly string[], approaches: ReadonlyMap<string, string>): Accent {
+  if (TOOL_CATEGORIES.has(category)) return { kind: "tool", colour: APPROACH_COLOURS.tool };
+  if (names.some((name) => approaches.get(name.toLowerCase()) === "framework")) {
+    return { kind: "framework", colour: APPROACH_COLOURS.framework };
+  }
+  return { kind: "library", colour: APPROACH_COLOURS.library };
+}
+
+const languageSetsCache = new WeakMap<LoadedMap, Map<NodeId, ReadonlySet<string>>>();
+
+/** The generator writes no per-node language: a file's language comes from its extension. */
+function languageOfNode(node: CodeNode | undefined): string | undefined {
+  return node?.kind === "file" ? languageOfPath(node.path) : undefined;
+}
+
+/** Distinct languages (lower case) of a node and everything below it. */
+function languageSets(map: LoadedMap): Map<NodeId, ReadonlySet<string>> {
+  const cached = languageSetsCache.get(map);
+  if (cached !== undefined) return cached;
+  const sets = new Map<NodeId, ReadonlySet<string>>();
+  const inProgress = new Set<NodeId>();
+  function collect(id: NodeId): ReadonlySet<string> {
+    const known = sets.get(id);
+    if (known !== undefined) return known;
+    if (inProgress.has(id)) return new Set();
+    inProgress.add(id);
+    const found = new Set<string>();
+    const own = languageOfNode(map.nodes.get(id));
+    if (own !== undefined) found.add(own);
+    for (const childId of map.indexes.childrenByParent.get(id) ?? []) {
+      for (const language of collect(childId)) found.add(language);
+    }
+    inProgress.delete(id);
+    sets.set(id, found);
+    return found;
+  }
+  for (const id of map.nodes.keys()) collect(id);
+  languageSetsCache.set(map, sets);
+  return sets;
+}
+
+/**
+ * Language of a code card: the only language below it, else its own file's, else the primary
+ * language of the part that contains it. `solo` when everything in the card is that one language.
+ */
+function codeAccent(node: CodeNode, map: LoadedMap, languageByRoot: ReadonlyMap<NodeId, string>): Accent | undefined {
+  const below = languageSets(map).get(node.id) ?? new Set<string>();
+  const only = below.size === 1 ? [...below][0] : undefined;
+  let language = only ?? languageOfNode(node);
+  if (language === undefined) {
+    for (const id of [node.id, ...(map.indexes.ancestors.get(node.id) ?? [])]) {
+      language = languageByRoot.get(id);
+      if (language !== undefined) break;
+    }
+  }
+  if (language === undefined) return undefined;
+  return { kind: "language", colour: languageColour(language), solo: only !== undefined };
+}
+
+function primaryLanguages(map: LoadedMap): Map<NodeId, string> {
+  const found = new Map<NodeId, string>();
+  for (const part of map.manifest.notes?.parts ?? []) {
+    const language = part.languages[0];
+    if (language === undefined) continue;
+    for (const root of part.packages) found.set(root, language);
+  }
+  return found;
+}
+
 function toolsCards(map: LoadedMap): CardModel[] {
-  const categoryByNode = new Map<NodeId, string>();
-  for (const tool of map.manifest.tools) {
-    for (const id of tool.nodes) categoryByNode.set(id, tool.category);
-  }
-  const byCategory = new Map<string, CodeNode[]>();
-  for (const node of map.nodes.values()) {
-    if (node.kind !== "external") continue;
-    const category = toolCategory(node, categoryByNode);
-    byCategory.set(category, [...(byCategory.get(category) ?? []), node]);
-  }
+  const approaches = partApproaches(map.manifest.notes);
+  const byCategory = libraryCategories(map);
   return [...byCategory.keys()].sort().map((category) => ({
     id: `${TOOLS_CARD_PREFIX}${category}`,
     title: category,
@@ -166,6 +230,7 @@ function toolsCards(map: LoadedMap): CardModel[] {
     hiddenSymbols: 0,
     parentCardId: null,
     hasNote: false,
+    accent: libraryAccent(category, (byCategory.get(category) ?? []).map((node) => node.name), approaches),
   }));
 }
 
@@ -175,6 +240,7 @@ function toolsCards(map: LoadedMap): CardModel[] {
  */
 export function buildCards(map: LoadedMap, openCards: ReadonlySet<NodeId>): CardModel[] {
   const entrypoints = new Set(map.manifest.project?.entrypoints ?? []);
+  const languageByRoot = primaryLanguages(map);
   const cards: CardModel[] = [];
   const visited = new Set<NodeId>();
 
@@ -191,6 +257,7 @@ export function buildCards(map: LoadedMap, openCards: ReadonlySet<NodeId>): Card
       hiddenSymbols: node.metrics?.hiddenSymbols ?? 0,
       parentCardId,
       hasNote: hasText(node.note),
+      accent: codeAccent(node, map, languageByRoot),
     });
     for (const child of children) {
       if (openCards.has(child.id)) visit(child.id, id);

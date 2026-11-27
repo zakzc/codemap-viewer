@@ -101,6 +101,43 @@ export interface ProjectInfo {
   entrypoints?: NodeId[];
 }
 
+/** One commit from the generator's `history`; `files` are node ids of the changed files. */
+export interface Commit {
+  hash: string;
+  date: string;
+  subject: string;
+  files: NodeId[];
+}
+
+export const PART_ROLES = ["frontend", "backend", "api", "desktop", "library", "other"] as const;
+export type PartRole = (typeof PART_ROLES)[number];
+
+export interface LanguageShare {
+  name: string;
+  loc: number;
+  files: number;
+}
+
+/** A main part of the project (frontend, backend…) with its stack. */
+export interface Part {
+  id: string;
+  name: string;
+  role: PartRole;
+  /** `package` nodes of the part, for "Show on map" and card colours. */
+  packages: NodeId[];
+  /** Primary first. */
+  languages: string[];
+  frameworks: string[];
+  libraries: string[];
+  platforms: string[];
+}
+
+/** Project overview computed by the generator. */
+export interface Notes {
+  languages: LanguageShare[];
+  parts: Part[];
+}
+
 /** A manifest, a single-file codemap or a shard. Unknown fields are dropped. */
 export interface CodemapDocument {
   shard?: string;
@@ -111,6 +148,9 @@ export interface CodemapDocument {
   edges: CodeEdge[];
   rollups: Rollup[];
   shards: ShardRef[];
+  /** Only commits are kept (`scanned`/`truncated` are not shown anywhere). */
+  history: Commit[];
+  notes?: Notes;
 }
 
 export interface MapIndexes {

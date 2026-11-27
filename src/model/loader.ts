@@ -1,9 +1,9 @@
 import {
-  CONFIDENCES, EDGE_KINDS, FEATURE_ORIGINS, FEATURE_ROLES, NODE_KINDS,
+  CONFIDENCES, EDGE_KINDS, FEATURE_ORIGINS, FEATURE_ROLES, NODE_KINDS, PART_ROLES,
 } from "./types.ts";
 import type {
-  CodeEdge, CodemapDocument, CodeNode, Feature, FeatureMember, NodeMetrics,
-  ProjectInfo, Result, Rollup, ShardRef, Tool,
+  CodeEdge, CodemapDocument, CodeNode, Commit, Feature, FeatureMember, LanguageShare, NodeMetrics,
+  Notes, Part, ProjectInfo, Result, Rollup, ShardRef, Tool,
 } from "./types.ts";
 
 export const FORMAT = "codemap/1";
@@ -166,6 +166,41 @@ function toShardRef(raw: unknown): ShardRef | null {
   return { id, path, root, nodes: int(raw.nodes, 0), edges: int(raw.edges, 0) };
 }
 
+function toCommit(raw: unknown): Commit | null {
+  if (!isRecord(raw)) return null;
+  const { hash, date, subject } = raw;
+  if (typeof hash !== "string" || typeof date !== "string" || typeof subject !== "string") return null;
+  return { hash, date, subject, files: strings(raw.files) ?? [] };
+}
+
+function toLanguage(raw: unknown): LanguageShare | null {
+  if (!isRecord(raw) || typeof raw.language !== "string" || raw.language === "") return null;
+  return { name: raw.language, loc: int(raw.loc, 0) ?? 0, files: int(raw.files, 0) ?? 0 };
+}
+
+function toPart(raw: unknown): Part | null {
+  if (!isRecord(raw) || typeof raw.name !== "string" || raw.name === "") return null;
+  return {
+    id: typeof raw.id === "string" ? raw.id : raw.name,
+    name: raw.name,
+    role: isOneOf(PART_ROLES, raw.role) ? raw.role : "other",
+    packages: strings(raw.packages) ?? [],
+    languages: strings(raw.languages) ?? [],
+    frameworks: strings(raw.frameworks) ?? [],
+    libraries: strings(raw.libraries) ?? [],
+    platforms: strings(raw.platforms) ?? [],
+  };
+}
+
+/** Missing or malformed `notes` is not an error: the map just has no overview. */
+function toNotes(value: unknown): Notes | undefined {
+  if (!isRecord(value)) return undefined;
+  return {
+    languages: collect(value.languages, toLanguage).values,
+    parts: collect(value.parts, toPart).values,
+  };
+}
+
 function toProject(raw: unknown): ProjectInfo | undefined {
   if (!isRecord(raw) || typeof raw.name !== "string") return undefined;
   return {
@@ -198,10 +233,11 @@ export function parseDocument(raw: unknown): Result<ParsedDocument> {
   const edges = collect(raw.edges, toEdge);
   const features = collect(raw.features, toFeature);
   const tools = collect(raw.tools, toTool);
+  const history = collect(isRecord(raw.history) ? raw.history.commits : undefined, toCommit);
   const shards = collect(raw.shards, toShardRef);
   // Rollups stand in for shards that are not loaded: a map without shards has no use for them.
   const rollups = shards.values.length > 0 ? collect(raw.rollups, toRollup) : { values: [], skipped: 0 };
-  const skipped = [nodes, edges, features, tools, rollups, shards]
+  const skipped = [nodes, edges, features, tools, rollups, shards, history]
     .reduce((total, part) => total + part.skipped, 0);
 
   const doc: CodemapDocument = {
@@ -213,6 +249,8 @@ export function parseDocument(raw: unknown): Result<ParsedDocument> {
     edges: edges.values.filter((edge) => edge.kind !== "changes-with"),
     rollups: rollups.values,
     shards: shards.values,
+    history: history.values,
+    notes: toNotes(raw.notes),
   };
   return { ok: true, value: { doc, skipped } };
 }

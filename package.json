@@ -8,6 +8,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
+    "launcher": "tauri build --bundles app && sh scripts/install-mac.sh",
     "test": "node --test src/**/*.test.ts"
   },
   "dependencies": {

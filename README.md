@@ -2,7 +2,7 @@
 
 Desktop app (Tauri 2 + React + TypeScript) that opens a codemap JSON file and draws it as expandable cards: folders → files → symbols.
 
-Status: in development (M0–M4 done, see [progress.md](progress.md)). Relationship lines and highlighting are not built yet.
+Status: in development (M0–M10 done, see [progress.md](progress.md)). Lazy shard loading is not built yet.
 
 ## Requirements
 
@@ -37,6 +37,14 @@ This starts Vite on `http://localhost:1420` and opens the app window. Do not use
 2. Pick a codemap `.json` file (format `codemap/1`, produced by the codemap generator). Any file name works.
 3. If the map is split into shards, keep the `shards/` folder next to the file you pick.
 
+## Launcher (macOS)
+
+```sh
+npm run launcher
+```
+
+Builds the release app and installs **Codemap Viewer** in `~/Applications`. Open it from Finder, Spotlight or the Dock; re-run the command after changing the code. It is not signed, so the first time use right-click → Open.
+
 ## Build
 
 ```sh
@@ -44,6 +52,10 @@ npm run tauri build
 ```
 
 The app bundle is written to `src-tauri/target/release/bundle/`.
+
+## Overview
+
+If the map has a top-level `notes` object (written by newer generators), the **Overview** button shows the languages as a bar with percentages and each main part with its languages, frameworks, libraries and platforms. Cards are colour-coded by language (code) and by approach (libraries).
 
 ## Test
 

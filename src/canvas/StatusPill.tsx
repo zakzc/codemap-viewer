@@ -5,13 +5,15 @@ interface StatusPillProps {
   name: string | null;
   pinned: boolean;
   result: HighlightResult | null;
+  /** Shown when nothing is selected but a commit is lit. */
+  commitText: string | null;
 }
 
-export function StatusPill({ name, pinned, result }: StatusPillProps) {
+export function StatusPill({ name, pinned, result, commitText }: StatusPillProps) {
   return (
     <div className="status-pill" role="status" aria-live="polite">
       {name === null || result === null ? (
-        "Hover or click to explore"
+        commitText ?? "Hover or click to explore"
       ) : (
         <>
           {pinned && <span aria-label="pinned">📌 </span>}

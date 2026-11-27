@@ -3,7 +3,7 @@ import { CARD_WIDTH, ROW_HEIGHT } from "../layout/geometry.ts";
 import type { NodeKind } from "../model/types.ts";
 import type { RowModel } from "./cards.ts";
 import { isRowDimmed, isSelected } from "./interaction.ts";
-import type { Interaction } from "./interaction.ts";
+import type { Interaction, Side } from "./interaction.ts";
 
 const ICONS: Record<NodeKind, string> = {
   project: "◆", package: "▣", directory: "▭", file: "▤", component: "◫", hook: "↺",
@@ -24,6 +24,14 @@ function shortName(name: string, depth: number): string {
   return `${name.slice(0, max - 1)}…`;
 }
 
+/** Spoken suffix: colour alone must not carry the path. */
+export function sideLabel(side: Side | undefined): string {
+  if (side === "before") return ", before the selection";
+  if (side === "after") return ", after the selection";
+  if (side === "both") return ", before and after the selection";
+  return "";
+}
+
 interface RowProps {
   row: RowModel;
   y: number;
@@ -33,15 +41,18 @@ interface RowProps {
 export function Row({ row, y, ix }: RowProps) {
   const sel = { id: row.id, kind: "row" } as const;
   const inside = ix.connectedInside.get(row.id);
-  const marks = [row.hasNote ? "✎" : "", ...row.badges, inside === undefined ? "" : `${inside} linked`]
+  const position = ix.order.get(row.id);
+  const marks = [position === undefined ? "" : `#${position}`, row.hasNote ? "✎" : "", ...row.badges, inside === undefined ? "" : `${inside} linked`]
     .filter(Boolean)
     .join(" ");
   const action = row.expanded ? "Collapse" : "Expand";
   const indent = row.depth * INDENT;
   const degree = ix.degrees.get(row.id);
-  const label = `${row.name}, ${row.kind}, ${degree?.out ?? 0} outgoing, ${degree?.in ?? 0} incoming`;
+  const side = ix.side.get(row.id);
+  const label = `${row.name}, ${row.kind}, ${degree?.out ?? 0} outgoing, ${degree?.in ?? 0} incoming${sideLabel(side)}`;
   const classes = ["row"];
   if (row.depth > 0) classes.push("row-used");
+  if (side !== undefined) classes.push(`row-${side}`);
   if (isSelected(ix.selected, row.id, "row")) classes.push("row-selected");
   if (isRowDimmed(row.id, ix.emphasised)) classes.push("dimmed");
 
@@ -63,6 +74,7 @@ export function Row({ row, y, ix }: RowProps) {
     <g
       className={classes.join(" ")}
       transform={`translate(0 ${y})`}
+      data-node-id={row.id}
       role="button"
       tabIndex={0}
       aria-label={label}
@@ -77,12 +89,18 @@ export function Row({ row, y, ix }: RowProps) {
     >
       <title>{row.name}</title>
       <rect className="row-bg" width={CARD_WIDTH} height={ROW_HEIGHT} />
+      {side !== undefined && side !== "after" && (
+        <rect className="path-bar path-bar-before" width={3} height={side === "both" ? ROW_HEIGHT / 2 : ROW_HEIGHT} />
+      )}
+      {side !== undefined && side !== "before" && (
+        <rect className="path-bar path-bar-after" y={side === "both" ? ROW_HEIGHT / 2 : 0} width={3} height={side === "both" ? ROW_HEIGHT / 2 : ROW_HEIGHT} />
+      )}
       {row.depth > 0 && (
         <path className="row-used-guide" d={`M${indent + 2} 0 V${ROW_HEIGHT / 2} H${indent + 10}`} />
       )}
       <text className="row-icon" x={14 + indent} y={ROW_HEIGHT / 2}>{kindIcon(row.kind)}</text>
       <text className="row-name" x={28 + indent} y={ROW_HEIGHT / 2}>{shortName(row.name, row.depth)}</text>
-      <text className="row-badges" x={CARD_WIDTH - 48} y={ROW_HEIGHT / 2} textAnchor="end">
+      <text className="row-badges" x={CARD_WIDTH - 51} y={ROW_HEIGHT / 2} textAnchor="end">
         {marks}
       </text>
       {row.detail !== undefined && (
@@ -91,7 +109,7 @@ export function Row({ row, y, ix }: RowProps) {
         </text>
       )}
       {row.loc !== undefined && (
-        <text className="row-loc" x={CARD_WIDTH - 30} y={ROW_HEIGHT / 2} textAnchor="end">
+        <text className="row-loc" x={CARD_WIDTH - 33} y={ROW_HEIGHT / 2} textAnchor="end">
           {row.loc}
         </text>
       )}
@@ -105,8 +123,8 @@ export function Row({ row, y, ix }: RowProps) {
           }}
         >
           <title>{`${action} ${row.name}`}</title>
-          <rect x={CARD_WIDTH - 24} y={4} width={18} height={ROW_HEIGHT - 8} rx={4} />
-          <text x={CARD_WIDTH - 15} y={ROW_HEIGHT / 2} textAnchor="middle">
+          <rect x={CARD_WIDTH - 27} y={2.5} width={21} height={ROW_HEIGHT - 5} rx={4} />
+          <text x={CARD_WIDTH - 16.5} y={ROW_HEIGHT / 2} textAnchor="middle">
             {row.expanded ? "−" : "+"}
           </text>
         </g>

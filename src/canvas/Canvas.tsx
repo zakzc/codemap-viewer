@@ -1,19 +1,26 @@
-import { useEffect, useMemo } from "react";
-import type { MouseEvent } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { sameSel, selectedOf } from "../highlight/selection.ts";
 import type { Selection } from "../highlight/selection.ts";
+import { lensResult } from "../highlight/lens.ts";
+import type { Lens } from "../highlight/lens.ts";
 import { computeHighlight } from "../highlight/traverse.ts";
 import type { HighlightMode } from "../highlight/traverse.ts";
 import { nestingLinks } from "../layout/geometry.ts";
-import { resolveLines } from "../model/resolve.ts";
-import type { EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
+import { commitFiles } from "../model/history.ts";
+import { nearestVisible, resolveLines } from "../model/resolve.ts";
+import type { Commit, EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
 import { Card } from "./Card.tsx";
+import { FloatingBar } from "./FloatingBar.tsx";
+import { Minimap, needsMinimap } from "./Minimap.tsx";
 import { buildCards } from "./cards.ts";
-import { isCardDimmed } from "./interaction.ts";
-import type { Degree, Interaction } from "./interaction.ts";
+import type { CardModel } from "./cards.ts";
+import { isCardDimmed, pathSides } from "./interaction.ts";
+import type { Degree, Interaction, Side } from "./interaction.ts";
 import { dashFor, lineShapes, visibleRowIds } from "./lines.ts";
 import { StatusPill } from "./StatusPill.tsx";
-import { useAnimatedLayout, useLayout } from "./useLayout.ts";
+import { ANIMATION_MS, useAnimatedLayout, useLayout } from "./useLayout.ts";
+import { useViewport } from "./useViewport.ts";
 import { selectCards } from "./view.ts";
 import "./canvas.css";
 
@@ -25,22 +32,44 @@ interface CanvasProps {
   includeLibraries: boolean;
   selection: Selection;
   mode: HighlightMode;
+  /** Commit whose changed files stay lit while the rest dims. */
+  commit: Commit | null;
+  /** Feature, tool or load path whose items stay lit while the rest dims. */
+  lens: Lens | null;
+  reveal: { id: NodeId; token: number } | null;
   onToggle: (id: string) => void;
   onFocus: (id: string) => void;
   onHover: Interaction["onHover"];
   onPin: Interaction["onPin"];
   onClearAll: () => void;
   onEscape: () => void;
+  onCollapseAll: () => void;
+  onExpandRows: (ids: NodeId[]) => void;
+  /** Extra controls shown in the floating bar. */
+  barControls?: ReactNode;
+  /** Panel drawn over the top-right corner of the canvas. */
+  overlay?: ReactNode;
 }
 
 type LineState = "normal" | "out" | "in" | "dim";
 
+/** Rows on screen that can still be opened (library rows cannot). */
+function expandableRows(cards: readonly CardModel[]): NodeId[] {
+  const ids: NodeId[] = [];
+  for (const card of cards) for (const row of card.rows) if (row.canExpand && !row.expanded) ids.push(row.id);
+  return ids;
+}
+
+const NO_SIDE: ReadonlyMap<NodeId, Side> = new Map();
+const NO_ORDER: ReadonlyMap<NodeId, number> = new Map();
+
 const LINE_ORDER: Record<LineState, number> = { dim: 0, normal: 1, out: 2, in: 2 };
 
 export function Canvas({
-  map, openCards, kinds, focusedCard, includeLibraries, selection, mode,
-  onToggle, onFocus, onHover, onPin, onClearAll, onEscape,
+  map, openCards, kinds, focusedCard, includeLibraries, selection, mode, commit, lens, reveal,
+  onToggle, onFocus, onHover, onPin, onClearAll, onEscape, onCollapseAll, onExpandRows, barControls, overlay,
 }: CanvasProps) {
+  const viewport = useViewport();
   const allCards = useMemo(() => buildCards(map, openCards), [map, openCards]);
   const cards = useMemo(
     () => selectCards(allCards, map, { focusedCard, includeLibraries }),
@@ -80,17 +109,75 @@ export function Canvas({
     return computeHighlight(selected, mode, lines, map.indexes, collapsed);
   }, [selected, mode, lines, cards, map.indexes]);
 
+  const commitView = useMemo(() => {
+    if (commit === null) return null;
+    const { present, missing } = commitFiles(commit, map.nodes);
+    const visible = visibleRowIds(cards);
+    const lit = new Set<NodeId>();
+    for (const file of present) {
+      const row = nearestVisible(file, map.indexes, visible);
+      if (row === null) continue;
+      lit.add(row);
+      for (const ancestor of map.indexes.ancestors.get(row) ?? []) lit.add(ancestor);
+    }
+    return { lit, text: `${commit.hash.slice(0, 7)} ${commit.subject}: ${present.length} files${missing.length > 0 ? `, ${missing.length} not in map` : ""}` };
+  }, [commit, map, cards]);
+
+  const sides = useMemo(() => (highlight === null ? NO_SIDE : pathSides(highlight.before, highlight.after)), [highlight]);
+
+  const lensView = useMemo(() => {
+    if (lens === null) return null;
+    const result = lensResult(map, lens);
+    if (result === null) return null;
+    const visible = visibleRowIds(cards);
+    const lit = new Set<NodeId>();
+    const order = new Map<NodeId, number>();
+    for (const item of result.items) {
+      const row = nearestVisible(item.id, map.indexes, visible);
+      if (row === null) continue;
+      lit.add(row);
+      for (const ancestor of map.indexes.ancestors.get(row) ?? []) lit.add(ancestor);
+      if (item.order !== undefined && row === item.id) order.set(row, item.order);
+    }
+    return { lit, order, text: result.text };
+  }, [lens, map, cards]);
+
   const ix: Interaction = {
     selected,
     pinned: selection.pinned,
-    emphasised: highlight?.emphasised ?? null,
+    emphasised: highlight?.emphasised ?? lensView?.lit ?? commitView?.lit ?? null,
+    order: lensView?.order ?? NO_ORDER,
     degrees,
+    side: sides,
     connectedInside: highlight?.connectedInside ?? new Map(),
     onHover,
     onPin,
     onToggle,
     onFocus,
   };
+
+  const { fit, centerElement } = viewport;
+  const wantsFit = useRef(true);
+  useEffect(() => {
+    wantsFit.current = true;
+  }, [map, focusedCard, includeLibraries]);
+  useEffect(() => {
+    if (target === null || !wantsFit.current) return;
+    wantsFit.current = false;
+    fit(target);
+  }, [target, fit]);
+
+  const scrolledTo = useRef(0);
+  useEffect(() => {
+    if (reveal === null || target === null || reveal.token === scrolledTo.current) return;
+    const timer = setTimeout(() => {
+      const row = document.querySelector(`[data-node-id="${CSS.escape(reveal.id)}"]`);
+      if (row === null) return;
+      scrolledTo.current = reveal.token;
+      centerElement(row);
+    }, ANIMATION_MS + 30);
+    return () => clearTimeout(timer);
+  }, [reveal, target, centerElement]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -116,9 +203,14 @@ export function Canvas({
 
   return (
     <div className="canvas-wrap">
-      <div className="canvas-scroll" onClick={clearOnEmptyArea}>
+      <div
+        ref={viewport.ref}
+        className={viewport.panning ? "canvas-view panning" : "canvas-view"}
+        onClick={clearOnEmptyArea}
+        {...viewport.handlers}
+      >
         {error && <div className="error" role="alert">{error}</div>}
-        <svg width={layout?.width ?? 0} height={layout?.height ?? 0} role="group" aria-label="Codemap">
+        <svg width="100%" height="100%" role="group" aria-label="Codemap">
           <defs>
             {(["normal", "out", "in"] as const).map((state) => (
               <marker
@@ -135,6 +227,7 @@ export function Canvas({
               </marker>
             ))}
           </defs>
+          <g transform={`translate(${viewport.transform.x} ${viewport.transform.y}) scale(${viewport.transform.k})`}>
           <g className="nesting-lines">
             {links.map((link) => {
               const child = cardsById.get(link.toCard);
@@ -166,9 +259,25 @@ export function Canvas({
             const box = layout?.boxes.get(card.id);
             return box ? <Card key={card.id} card={card} box={box} focused={card.id === focusedCard} ix={ix} /> : null;
           })}
+          </g>
         </svg>
       </div>
-      <StatusPill name={selectedName} pinned={sameSel(selected, selection.pinned)} result={highlight} />
+      {target !== null && needsMinimap(target, viewport.transform, viewport.size) && (
+        <Minimap layout={target} transform={viewport.transform} view={viewport.size} onCenter={viewport.centerContent} />
+      )}
+      {overlay}
+      <FloatingBar
+        zoom={viewport.transform.k}
+        onFit={() => target && fit(target)}
+        onZoomOut={() => viewport.zoomBy(-1)}
+        onZoomIn={() => viewport.zoomBy(1)}
+        onActualSize={viewport.actualSize}
+        onCollapseAll={onCollapseAll}
+        onExpandLevel={() => onExpandRows(expandableRows(cards))}
+      >
+        {barControls}
+      </FloatingBar>
+      <StatusPill name={selectedName} pinned={sameSel(selected, selection.pinned)} result={highlight} commitText={lensView?.text ?? commitView?.text ?? null} />
     </div>
   );
 }

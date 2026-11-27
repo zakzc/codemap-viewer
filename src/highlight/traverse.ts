@@ -3,9 +3,8 @@ import type { VisibleLine } from "../model/resolve.ts";
 import type { MapIndexes, NodeId } from "../model/types.ts";
 import type { Sel } from "./selection.ts";
 
-export const CHAIN_MAX_DEPTH = 6;
-
-export type HighlightMode = "direct" | "chain";
+/** Path = the whole path before and after the selection; Direct = one line away. */
+export type HighlightMode = "path" | "direct";
 
 export interface HighlightResult {
   /** Keys (`lineKey`) of lines going out of the selection (Chain: further along). */
@@ -14,6 +13,10 @@ export interface HighlightResult {
   incoming: Set<string>;
   /** Visible ends reached by those lines, without the selection itself. */
   connected: Set<NodeId>;
+  /** Ends reached going backwards (upstream of the selection). */
+  before: Set<NodeId>;
+  /** Ends reached going forwards (downstream of the selection). */
+  after: Set<NodeId>;
   /** Selection plus connected: everything not in here is dimmed. */
   emphasised: Set<NodeId>;
   outCount: number;
@@ -37,44 +40,55 @@ export function selectedIds(sel: Sel, indexes: MapIndexes): Set<NodeId> {
   return ids;
 }
 
-/** One direction of a walk: Direct looks one line away, Chain follows lines up to `CHAIN_MAX_DEPTH`. */
+/** Lines grouped by the end a walk starts from: `from` when going forward, `to` when going back. */
+function adjacency(lines: readonly VisibleLine[], forward: boolean): Map<NodeId, VisibleLine[]> {
+  const grouped = new Map<NodeId, VisibleLine[]>();
+  for (const line of lines) {
+    const near = forward ? line.from : line.to;
+    const group = grouped.get(near);
+    if (group === undefined) grouped.set(near, [line]);
+    else group.push(line);
+  }
+  return grouped;
+}
+
+/** One direction of a walk: `depth` 1 looks one line away, Infinity follows lines until nothing new is reached. */
 function walk(
   start: ReadonlySet<NodeId>,
   lines: readonly VisibleLine[],
   forward: boolean,
   depth: number,
 ): { keys: Set<string>; reached: Set<NodeId>; used: VisibleLine[] } {
+  const next = adjacency(lines, forward);
   const keys = new Set<string>();
   const used: VisibleLine[] = [];
   const visited = new Set(start);
-  let frontier = new Set(start);
-  for (let step = 0; step < depth && frontier.size > 0; step++) {
-    const next = new Set<NodeId>();
-    for (const line of lines) {
-      const near = forward ? line.from : line.to;
-      const far = forward ? line.to : line.from;
-      if (!frontier.has(near)) continue;
-      if (start.has(near) && start.has(far)) continue;
-      const key = lineKey(line);
-      if (keys.has(key)) continue;
-      keys.add(key);
-      used.push(line);
-      if (!visited.has(far)) {
-        visited.add(far);
-        next.add(far);
+  let frontier: NodeId[] = [...start];
+  for (let step = 0; step < depth && frontier.length > 0; step++) {
+    const following: NodeId[] = [];
+    for (const near of frontier) {
+      for (const line of next.get(near) ?? []) {
+        const far = forward ? line.to : line.from;
+        if (start.has(near) && start.has(far)) continue;
+        const key = lineKey(line);
+        if (keys.has(key)) continue;
+        keys.add(key);
+        used.push(line);
+        if (!visited.has(far)) {
+          visited.add(far);
+          following.push(far);
+        }
       }
     }
-    frontier = next;
+    frontier = following;
   }
-  visited.forEach((id) => {
-    if (start.has(id)) visited.delete(id);
-  });
+  start.forEach((id) => visited.delete(id));
   return { keys, reached: visited, used };
 }
 
 /**
  * Which of the already resolved visible lines (kind filter and nearest-visible mapping applied)
- * leave and enter the selection. A line can be in both sets in Chain mode when a cycle closes.
+ * leave and enter the selection. A line can be in both sets in Path mode when a cycle closes.
  */
 export function computeHighlight(
   sel: Sel,
@@ -84,7 +98,7 @@ export function computeHighlight(
   collapsed: ReadonlySet<NodeId>,
 ): HighlightResult {
   const start = selectedIds(sel, indexes);
-  const depth = mode === "chain" ? CHAIN_MAX_DEPTH : 1;
+  const depth = mode === "path" ? Number.POSITIVE_INFINITY : 1;
   const out = walk(start, lines, true, depth);
   const into = walk(start, lines, false, depth);
 
@@ -100,6 +114,8 @@ export function computeHighlight(
     outgoing: out.keys,
     incoming: into.keys,
     connected,
+    before: into.reached,
+    after: out.reached,
     emphasised: new Set([...start, ...connected]),
     outCount: out.keys.size,
     inCount: into.keys.size,

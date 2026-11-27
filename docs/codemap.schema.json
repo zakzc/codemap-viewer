@@ -59,6 +59,40 @@
         }
       }
     },
+    "notes": {
+      "type": "object",
+      "properties": {
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["language"],
+            "properties": {
+              "language": { "type": "string" },
+              "loc": { "type": "integer", "minimum": 0 },
+              "files": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "role": { "enum": ["frontend", "backend", "api", "desktop", "library", "other"] },
+              "packages": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+              "languages": { "type": "array", "items": { "type": "string" } },
+              "frameworks": { "type": "array", "items": { "type": "string" } },
+              "libraries": { "type": "array", "items": { "type": "string" } },
+              "platforms": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
     "tools": {
       "type": "array",
       "items": {

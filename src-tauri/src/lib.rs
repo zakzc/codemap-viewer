@@ -1,5 +1,7 @@
+mod editor;
 mod repo_paths;
 mod safe_path;
+mod source;
 
 use std::fs;
 use std::path::PathBuf;
@@ -85,6 +87,35 @@ async fn pick_repo_path(app: AppHandle, project_key: String) -> Result<Option<St
     Ok(Some(path))
 }
 
+/// The saved repo folder for a project, or an error the UI can show.
+fn repo_root(app: &AppHandle, project_key: &str) -> Result<PathBuf, String> {
+    repo_paths::load(&repo_paths_file(app)?)
+        .get(project_key)
+        .map(PathBuf::from)
+        .filter(|path| path.is_dir())
+        .ok_or_else(|| "No repo folder is set for this project".to_string())
+}
+
+/// Lines of a file of the project's repo, with context. `relative_path` comes from the codemap, so it is confined to the repo.
+#[tauri::command]
+fn read_source_lines(
+    app: AppHandle,
+    project_key: String,
+    relative_path: String,
+    start: usize,
+    end: usize,
+) -> Result<source::SourceSlice, String> {
+    let file = safe_path::resolve_inside(&repo_root(&app, &project_key)?, &relative_path)?;
+    source::read_slice(&file, start, end)
+}
+
+/// Opens a file of the project's repo in the editor at a line.
+#[tauri::command]
+fn open_in_editor(app: AppHandle, project_key: String, relative_path: String, line: usize) -> Result<(), String> {
+    let file = safe_path::resolve_inside(&repo_root(&app, &project_key)?, &relative_path)?;
+    editor::open_at(&file, line)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -94,7 +125,9 @@ pub fn run() {
             open_codemap_file,
             read_codemap_file,
             get_repo_path,
-            pick_repo_path
+            pick_repo_path,
+            read_source_lines,
+            open_in_editor
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

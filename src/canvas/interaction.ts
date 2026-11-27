@@ -3,6 +3,8 @@ import { sameSel } from "../highlight/selection.ts";
 import type { NodeId } from "../model/types.ts";
 import type { CardModel } from "./cards.ts";
 
+export type Side = "before" | "after" | "both";
+
 export interface Degree {
   out: number;
   in: number;
@@ -17,6 +19,10 @@ export interface Interaction {
   emphasised: ReadonlySet<NodeId> | null;
   /** Visible lines in and out of each row, for the screen-reader label. */
   degrees: ReadonlyMap<NodeId, Degree>;
+  /** Reading order or path position of lit rows (feature and load-path views). */
+  order: ReadonlyMap<NodeId, number>;
+  /** Rows on the path of the selection: before (upstream), after (downstream) or both (a cycle). */
+  side: ReadonlyMap<NodeId, Side>;
   connectedInside: ReadonlyMap<NodeId, number>;
   onHover: (sel: Sel | null) => void;
   onPin: (sel: Sel) => void;
@@ -36,4 +42,29 @@ export function isCardDimmed(card: CardModel, emphasised: ReadonlySet<NodeId> | 
 
 export function isSelected(sel: Sel | null, id: NodeId, kind: Sel["kind"]): boolean {
   return sameSel(sel, { id, kind });
+}
+
+/** Side of every row the highlight reaches. */
+export function pathSides(before: ReadonlySet<NodeId>, after: ReadonlySet<NodeId>): Map<NodeId, Side> {
+  const sides = new Map<NodeId, Side>();
+  for (const id of before) sides.set(id, after.has(id) ? "both" : "before");
+  for (const id of after) if (!before.has(id)) sides.set(id, "after");
+  return sides;
+}
+
+function mergeSide(found: Side | undefined, add: Side): Side {
+  return found === undefined || found === add ? add : "both";
+}
+
+/** A header takes its own node's side when that node is on the path, else the sides of the path rows it holds. */
+export function cardSide(card: CardModel, side: ReadonlyMap<NodeId, Side>): Side | undefined {
+  const own = side.get(card.id);
+  if (own !== undefined) return own;
+  let found: Side | undefined;
+  for (const row of card.rows) {
+    const rowSide = side.get(row.id);
+    if (rowSide === undefined) continue;
+    found = rowSide === "both" ? "both" : mergeSide(found, rowSide);
+  }
+  return found;
 }

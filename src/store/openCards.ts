@@ -40,3 +40,11 @@ export function closeCard(
   }
   return next;
 }
+
+/** Opens every ancestor of `id` so its row is on screen (not `id` itself). Unknown ids change nothing. */
+export function revealNode(open: ReadonlySet<NodeId>, id: NodeId, map: LoadedMap): Set<NodeId> {
+  const next = new Set(open);
+  if (!map.nodes.has(id)) return next;
+  for (const ancestor of map.indexes.ancestors.get(id) ?? []) next.add(ancestor);
+  return next;
+}

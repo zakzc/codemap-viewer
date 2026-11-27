@@ -4,7 +4,7 @@ import { loadFixture } from "../model/fixtures.ts";
 import { lineKey } from "../model/resolve.ts";
 import type { VisibleLine } from "../model/resolve.ts";
 import { sameSel, selectedOf, togglePinned } from "./selection.ts";
-import { CHAIN_MAX_DEPTH, computeHighlight, selectedIds } from "./traverse.ts";
+import { computeHighlight, selectedIds } from "./traverse.ts";
 
 const ids = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
 const nodes = [
@@ -33,20 +33,20 @@ test("Direct: one line away, outgoing and incoming apart", async () => {
   assert.ok(result.emphasised.has("b"));
 });
 
-test("Chain follows lines both ways and stops on cycles", async () => {
+test("Path follows lines both ways and stops on cycles", async () => {
   const lines = [line("a", "b"), line("b", "c"), line("c", "a"), line("c", "d"), line("x", "a")];
-  const result = computeHighlight({ id: "a", kind: "row" }, "chain", lines, await indexes(), new Set());
+  const result = computeHighlight({ id: "a", kind: "row" }, "path", lines, await indexes(), new Set());
   assert.deepEqual([...result.connected].sort(), ["b", "c", "d", "x"]);
   assert.equal(result.outCount, 4);
   assert.ok(result.incoming.has(k("x", "a")));
 });
 
-test("Chain is capped at the maximum depth", async () => {
-  const path = ids.slice(0, CHAIN_MAX_DEPTH + 3);
-  const lines = path.slice(1).map((id, index) => line(path[index] ?? "", id));
-  const result = computeHighlight({ id: "a", kind: "row" }, "chain", lines, await indexes(), new Set());
-  assert.equal(result.outCount, CHAIN_MAX_DEPTH);
-  assert.ok(!result.connected.has(path[CHAIN_MAX_DEPTH + 1] ?? ""));
+test("Path has no step limit", async () => {
+  const path = ids.slice(0, 8);
+  const lines = path.slice(1).map((to, index) => line(path[index] ?? "", to));
+  const result = computeHighlight({ id: "a", kind: "row" }, "path", lines, await indexes(), new Set());
+  assert.equal(result.outCount, path.length - 1);
+  assert.ok(result.after.has(path[path.length - 1] ?? ""));
 });
 
 test("a card selects its descendants and ignores lines inside itself", async () => {
@@ -66,7 +66,7 @@ test("collapsed ends report how many underlying edges they stand for", async () 
 });
 
 test("an unknown selection highlights nothing", async () => {
-  const result = computeHighlight({ id: "ghost", kind: "row" }, "chain", [line("a", "b")], await indexes(), new Set());
+  const result = computeHighlight({ id: "ghost", kind: "row" }, "path", [line("a", "b")], await indexes(), new Set());
   assert.equal(result.outCount + result.inCount, 0);
   assert.deepEqual([...result.emphasised], ["ghost"]);
 });

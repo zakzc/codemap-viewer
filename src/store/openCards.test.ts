@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadFixture } from "../model/fixtures.ts";
-import { closeCard, initialOpenCards, openCard } from "./openCards.ts";
+import { closeCard, initialOpenCards, openCard, revealNode } from "./openCards.ts";
 
 const nodes = [
   { id: "project:", kind: "project", name: "demo", parent: null },
@@ -32,4 +32,10 @@ test("closeCard closes the card and everything open below it", async () => {
   const open = new Set(["project:", "pkg:app", "dir:src"]);
   assert.deepEqual([...closeCard(open, "pkg:app", map.indexes)], ["project:"]);
   assert.equal(open.size, 3, "input is not mutated");
+});
+
+test("revealNode opens the ancestors but not the node, and ignores unknown ids", async () => {
+  const map = await loadFixture({ nodes, edges: [] });
+  assert.deepEqual([...revealNode(new Set(["project:"]), "file:src/a.ts", map)].sort(), ["dir:src", "pkg:app", "project:"]);
+  assert.deepEqual([...revealNode(new Set(["project:"]), "ghost", map)], ["project:"]);
 });
