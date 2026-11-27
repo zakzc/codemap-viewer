@@ -64,3 +64,50 @@ test("keeps valid feature members only", () => {
   assert.ok(result.ok);
   assert.equal(result.value.doc.features[0]?.members.length, 1);
 });
+
+test("drops data nothing uses at load", () => {
+  const result = parseDocument(doc({
+    generator: { name: "codemap", version: "0.1.0", generatedAt: "2026-11-26T13:19:17Z" },
+    project: { name: "demo", root: ".", remote: "r", commit: "abc", languages: ["typescript"], entrypoints: ["file:a"] },
+    nodes: [{
+      id: "file:a", kind: "file", name: "a", parent: null, lang: "typescript", hash: "sha256:x",
+      tags: ["entry", "other", "hub"],
+      metrics: { loc: 5, fanIn: 1, fanOut: 2, children: 3, commits: 4, hiddenSymbols: 1 },
+      meta: { lazy: true, category: "ui", version: "^1", hooks: ["useState"], props: [], params: [], async: true, entryDepth: 0, ecosystem: "npm", lastChanged: "2026-11-17" },
+    }],
+    edges: [
+      { from: "file:a", to: "file:a", kind: "changes-with", count: 3 },
+      {
+        from: "file:a", to: "file:b", kind: "imports",
+        at: [{ path: "a.ts", line: 1 }, { path: "a.ts", line: 9 }],
+        meta: { names: ["x"], typeOnly: true, conditional: true },
+      },
+    ],
+    features: [{ id: "f", name: "F", source: "config", seeds: ["file:a"], commits: ["abc"], members: [] }],
+    diagnostics: [{ level: "info", code: "skipped-file", message: "Skipped: ignored" }],
+    rollups: [{ from: "dir:a", to: "dir:b", kind: "imports", count: 2 }],
+  }));
+  assert.ok(result.ok);
+  const { doc: parsed, skipped } = result.value;
+  assert.equal(skipped, 0);
+  assert.deepEqual(parsed.edges.map((edge) => edge.kind), ["imports"]);
+  assert.deepEqual(parsed.edges[0]?.at, { path: "a.ts", line: 1 });
+  assert.deepEqual(parsed.edges[0]?.meta, { conditional: true });
+  assert.deepEqual(parsed.nodes[0]?.tags, ["entry", "hub"]);
+  assert.deepEqual(parsed.nodes[0]?.metrics, { loc: 5, fanIn: 1, fanOut: 2, hiddenSymbols: 1 });
+  assert.deepEqual(parsed.nodes[0]?.meta, { lazy: true, category: "ui", version: "^1" });
+  assert.ok(!("lang" in (parsed.nodes[0] ?? {})) && !("hash" in (parsed.nodes[0] ?? {})));
+  assert.deepEqual(parsed.project, { name: "demo", remote: "r", commit: "abc", entrypoints: ["file:a"] });
+  assert.ok(!("source" in (parsed.features[0] ?? {})) && !("seeds" in (parsed.features[0] ?? {})));
+  assert.ok(!("diagnostics" in parsed) && !("generator" in parsed));
+  assert.deepEqual(parsed.rollups, []);
+});
+
+test("keeps rollups when the map has shards", () => {
+  const result = parseDocument(doc({
+    shards: [{ id: "s", path: "shards/s.json", root: "dir:a" }],
+    rollups: [{ from: "dir:a", to: "dir:b", kind: "imports", count: 2 }],
+  }));
+  assert.ok(result.ok);
+  assert.equal(result.value.doc.rollups.length, 1);
+});

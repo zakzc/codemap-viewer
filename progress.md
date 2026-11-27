@@ -15,7 +15,7 @@ Spec: [spec.md](spec.md) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visu
 | M5.5 | Libraries as distinct cards left of the code + "Include Libraries" toggle; click a card to focus its subtree, click empty canvas to restore | **Done** (2026-11-26) |
 | M6 | `highlight/`: hover/pin, Direct/Chain (depth 6), card-level selection, status pill, keyboard + a11y | **Done** (2026-11-26) |
 | M7 | Floating bar, pan/zoom/fit, minimap | Todo |
-| M8 | Search, Details panel, source preview, open in editor | Todo |
+| M8 | Search (code **and commits**: word → commits → changed files, lit on the map), Details panel (with per-file recent commits), source preview, open in editor | Todo |
 | M9 | Features mode, load path, Tools panel | Todo |
 | M10 | Shards: lazy loading, rollups, 2,000-row notice, stale-request guards | Todo |
 
@@ -66,6 +66,9 @@ Spec: [spec.md](spec.md) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visu
   - Pan-vs-click (4 px) and ignoring hover while panning wait for pan/zoom (M7). Rows and headers do not re-render selectively yet (whole canvas re-renders on hover); revisit with M10 sizes.
   - Not seen in a real window yet.
 - 2026-11-26 — Header click and header band: M6 had moved focus view to double-click/F, so clicking a card no longer focused it. Now a click (or Enter) on a code card header focuses it **and** pins it (`focusCard` in the store); a library header click pins; row click pins; Esc leaves the focus view (else unpins); empty click clears both. Double-click and F removed. Card headers are now a filled band (`--header`, rounded top corners, hover and selected tints; library headers use the amber tint). Spec synced (focus bullets, decision row, OQ 9).
+- 2026-11-27 — Spec sync for M8 commit search (no code): `spec.md` Scope, `Commit`/`History` types, Extras row "Commit search", decisions (EXPLICIT request; OBSERVED that `history` is not parsed yet and holds subjects only), OQ 10–12. M8 will add `model/history.ts` (`searchCommits`, `commitFiles`), loader guards for `history`, `activeCommit` in the store, a Commits group in `panels/Search.tsx`, and dimming of everything but the commit's files.
+- 2026-11-27 — No unused data in memory (user rule; spec decision row): the loader now drops `changes-with` edges (also no longer counted in the toolbar's edges or as skipped), `metrics.commits` and `meta.lastChanged`. Spec OQ 10 resolved: commit search is subject-only, no generator change. +1 test (59 total).
+- 2026-11-27 — Full load-time pruning (user approved the audit): the loader now drops `generator`, `project.root`/`languages`, node `lang`/`hash`, `metrics.children`, `meta` keys other than `lazy`/`conditional`/`category`/`version` (nodes and edges), tags other than `entry`/`hub`, `at` beyond the first location (`CodeEdge.at` is now one location), feature `source` (`seeds`/`commits` were never read), `diagnostics` (type, levels and parsing removed) and `rollups` when the map has no shards. test extended and 1 added (60 total). Kept for planned features: `path`, `range`, `doc`, `note`, `fanIn`/`fanOut`, `at[0]` (M8), `features` (M9), `rollups` with shards (M10). `history` will be parsed in M8 with only `hash`, `date`, `subject`, `files`.
 
 ## Notes
 
@@ -75,4 +78,4 @@ Spec: [spec.md](spec.md) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visu
 
 ## Open questions
 
-See [spec.md](spec.md) §Open Questions (1–9).
+See [spec.md](spec.md) §Open Questions (1–12).

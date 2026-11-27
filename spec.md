@@ -17,6 +17,7 @@ Source: [docs/spec-3-visualiser.md](docs/spec-3-visualiser.md) (v0.2). Input for
 - Composition rows: inside a card, a row that a sibling `renders`/`imports` is placed under it, indented.
 - Highlighting: hover/pin, Direct/Chain (depth 6), card-level selection, status pill, keyboard + a11y.
 - Extras: features mode, load path, tools panel, search, open in editor, details panel (with source preview).
+- Commit search (M8): the search box also matches commit subjects from the codemap's `history`; picking a commit lists the files it changed and lights them up on the map.
 - Lazy shard loading; per-machine repo location setting.
 
 ## Non-goals
@@ -55,15 +56,17 @@ export interface CodeNode {
   id: NodeId; kind: NodeKind; name: string; parent: NodeId | null;
   path?: string; range?: { start: number; end: number };
   exported?: boolean; doc?: string; note?: string; tags?: string[];
-  metrics?: { loc?: number; fanIn?: number; fanOut?: number; children?: number; hiddenSymbols?: number; commits?: number };
-  meta?: Record<string, unknown>;
+  metrics?: { loc?: number; fanIn?: number; fanOut?: number; hiddenSymbols?: number };
+  meta?: Record<string, unknown>;   // only lazy, conditional, category, version are kept
 }
 export interface CodeEdge {
   from: NodeId; to: NodeId; kind: EdgeKind; confidence?: Confidence; count?: number;
-  at?: { path: string; line: number }[]; meta?: Record<string, unknown>;
+  at?: { path: string; line: number }; meta?: Record<string, unknown>;   // first location only; meta keys: lazy, conditional
 }
 export interface Feature { id: string; name: string; description?: string; members: FeatureMember[]; /* … */ }
 export interface FeatureMember { node: NodeId; role: 'entry'|'core'|'support'|'shared'; distance?: number; origin?: 'auto'|'user'|'history' }
+export interface Commit { hash: string; date: string; subject: string; files: NodeId[] }   // files = node ids of the changed files
+export interface History { scanned?: number; truncated?: boolean; commits: Commit[] }   // CodemapDocument.history?: History
 export interface Rollup { from: NodeId; to: NodeId; kind: EdgeKind; count: number }
 export interface ShardRef { id: string; path: string; root: NodeId; nodes?: number; edges?: number }
 
@@ -81,7 +84,7 @@ export interface MapIndexes {
 }
 ```
 
-All other schema defs (`Tool`, `Diagnostic`, `History`) are typed but optional and ignored by readers when unknown. Readers must ignore unknown fields and apply defaults for omitted ones (`count = 1`, `confidence = 'exact'`, `tags = []`).
+All other schema defs (`Tool`) are typed but optional and ignored by readers when unknown. Readers must ignore unknown fields and apply defaults for omitted ones (`count = 1`, `confidence = 'exact'`, `tags = []`).
 
 ## Data flow
 
@@ -112,8 +115,9 @@ All other schema defs (`Tool`, `Diagnostic`, `History`) are typed but optional a
 | Load path | `highlight/loadPath.ts` | Reverse walk of `renders` edges from a `component` to a root; read `meta.lazy`/`meta.conditional`. |
 | Tools panel | `panels/Tools.tsx` | Uses `manifest.tools`; highlight = incoming `uses`/`imports` to each tool node. |
 | Search | `panels/Search.tsx`, `model/search.ts` | Fuzzy over `name`, `path`, route/endpoint path; unloaded shards by path only. `/` or ⌘K. |
+| Commit search | `panels/Search.tsx`, `model/history.ts` | `searchCommits(history, query)`: case-insensitive, every word of the query must appear in the **subject** (the codemap holds no message body, author or PR number); newest first; capped list. `commitFiles(commit, nodes)` → files present in the map vs missing (deleted, ignored or in an unloaded shard). Results sit in a "Commits" group under the "Code" group. Picking a commit sets `activeCommit` in the store: the panel lists the changed files (click one to open its cards and pin it; missing ones greyed out), the cards needed to show the files are opened, and the files' rows stay at full opacity while everything else dims (same dimming as highlight; status pill: `<hash> <subject>: N files, M not in map`). Esc or picking another commit/item clears it. |
 | Open in editor | Tauri `open_in_editor` | `path` at `range.start` or edge `at[0].line`; VS Code `code -g` or Xcode `xed -l`. Disabled when repo path unset. |
-| Details panel | `panels/Details.tsx` | `note` first, then `doc`, metrics, badges, grouped in/out lists; second tab: source preview via `read_source_lines`. |
+| Details panel | `panels/Details.tsx` | `note` first, then `doc`, metrics, badges, grouped in/out lists; a "Recent commits" list for a file (reverse lookup in `history`, newest first; click = same as picking that commit); second tab: source preview via `read_source_lines`. |
 
 ## Row/card rendering rules
 
@@ -147,6 +151,10 @@ Commands return `Result<_, String>`; the frontend turns failures into visible, n
 | INFERRED | **Libraries off by default.** → Evidence: the toggle is named "Include Libraries"; library lines were the main clutter. → Risk: user may expect them on at open; one-line change in `viewerStore.ts`. |
 | INFERRED | **In focus view, show only libraries the visible code uses, regardless of the kind filter.** → Risk: a library listed in `tools` but unused by the focused subtree is hidden. |
 | EXPLICIT | **Click on a card header = focus + pin; click on a row = pin** (user, after M6 moved focus to double-click and it was missed; resolves OQ 9). → Header click-to-pin of Spec 3 §4.1 is merged with focus; unpin by empty click or Esc. |
+| EXPLICIT | **Commit search in M8: find commits by a word, then see which files each changed** (user request). Data already in `codemap/1` as `history.commits[].{hash,date,subject,files}`; no generator change for subject search. |
+| OBSERVED | The viewer does **not parse `history` yet**; M8 adds the types and loader guards. `history` holds only what the generator scanned (`scanned`, `truncated`; the news-hub map has 4 commits) and only the subject line, so a word in a commit body, the author or a PR number cannot be found. |
+| EXPLICIT | **No generator change; keep no unused data in memory** (user). The loader keeps only what a shown or planned feature reads and drops the rest at load (the file is untouched). Dropped: `generator`; `project.root`, `project.languages`; node `lang`, `hash`, `metrics.children`, `metrics.commits`, `meta` keys other than `lazy`, `conditional`, `category`, `version`, tags other than `entry`/`hub`; edge `meta` other than `lazy`/`conditional`, `at` beyond the first location, all `changes-with` edges; feature `seeds`, `commits`, `source`; `diagnostics`; `rollups` when the map has no `shards`. Add a field to the loader only together with the feature that uses it. |
+| INFERRED | **Search subject only; open and light the changed files' cards when a commit is picked; add a per-file "Recent commits" list to the Details panel.** → Evidence: only subjects exist in the data; Details panel is already in M8. → Risk: older commits are missing when `truncated`; see OQ 10–12. |
 | INFERRED | **Hand-roll pan/zoom and fuzzy match** (no new deps). → Evidence: Spec 3 names only Tauri/React/TS/ELK. → Risk: more code than using d3-zoom/fuse.js; needs a dependency decision (OQ 1). |
 | INFERRED | **Hand-written type guards, not a JSON-schema validator.** → Evidence: no validator dep named. → Risk: guards can drift from `codemap.schema.json`. |
 | INFERRED | **Rollups used only for unloaded shards**; otherwise edges are merged client-side. → Evidence: Spec 2 §8.2 (required when sharded, optional otherwise). → Risk: merged counts differ slightly between loaded and unloaded states. |
@@ -186,3 +194,6 @@ Commands return `Result<_, String>`; the frontend turns failures into visible, n
 7. **Default codemap location**: `~/Codemaps/` (Spec 2 §3) or the generator's `maps/`? Determines the folder picker's start directory.
 8. **State library**: stay dependency-free (React + `useSyncExternalStore`) or allow Zustand?
 9. ~~**Card click**~~ Resolved: header click focuses and pins the card; row click pins the row; empty click or Esc clears.
+10. ~~**Commit search scope**~~ Resolved: subject only, no generator change.
+11. **Picking a commit**: open the cards of all changed files and dim the rest (proposed), or only light the files that are already visible?
+12. **Details panel**: add the per-file "Recent commits" list (proposed) or keep the panel to note/doc/metrics/connections?

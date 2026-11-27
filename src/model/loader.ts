@@ -1,8 +1,8 @@
 import {
-  CONFIDENCES, DIAGNOSTIC_LEVELS, EDGE_KINDS, FEATURE_ORIGINS, FEATURE_ROLES, NODE_KINDS,
+  CONFIDENCES, EDGE_KINDS, FEATURE_ORIGINS, FEATURE_ROLES, NODE_KINDS,
 } from "./types.ts";
 import type {
-  CodeEdge, CodemapDocument, CodeNode, Diagnostic, Feature, FeatureMember, NodeMetrics,
+  CodeEdge, CodemapDocument, CodeNode, Feature, FeatureMember, NodeMetrics,
   ProjectInfo, Result, Rollup, ShardRef, Tool,
 } from "./types.ts";
 
@@ -47,10 +47,24 @@ function toMetrics(value: unknown): NodeMetrics | undefined {
     loc: int(value.loc, 0),
     fanIn: int(value.fanIn, 0),
     fanOut: int(value.fanOut, 0),
-    children: int(value.children, 0),
     hiddenSymbols: int(value.hiddenSymbols, 0),
-    commits: int(value.commits, 0),
   };
+}
+
+/** The only `meta` keys anything reads; the rest is dropped at load. */
+const KEPT_META = ["lazy", "conditional", "category", "version"] as const;
+
+function toMeta(value: unknown): Record<string, unknown> | undefined {
+  if (!isRecord(value)) return undefined;
+  const kept: Record<string, unknown> = {};
+  for (const key of KEPT_META) if (key in value) kept[key] = value[key];
+  return Object.keys(kept).length > 0 ? kept : undefined;
+}
+
+/** Only the tags that show as badges. */
+function toTags(value: unknown): string[] | undefined {
+  const tags = strings(value)?.filter((tag) => tag === "entry" || tag === "hub");
+  return tags !== undefined && tags.length > 0 ? tags : undefined;
 }
 
 function toRange(value: unknown): CodeNode["range"] {
@@ -76,22 +90,19 @@ function toNode(raw: unknown): CodeNode | null {
     exported: typeof raw.exported === "boolean" ? raw.exported : undefined,
     doc: str(raw.doc),
     note: str(raw.note),
-    tags: strings(raw.tags),
+    tags: toTags(raw.tags),
     metrics: toMetrics(raw.metrics),
-    meta: isRecord(raw.meta) ? raw.meta : undefined,
+    meta: toMeta(raw.meta),
   };
 }
 
-function toLocations(value: unknown): CodeEdge["at"] {
-  if (!Array.isArray(value)) return undefined;
-  const result: NonNullable<CodeEdge["at"]> = [];
-  for (const item of value) {
-    if (!isRecord(item)) continue;
-    const path = str(item.path);
-    const line = int(item.line, 1);
-    if (path !== undefined && line !== undefined) result.push({ path, line });
-  }
-  return result;
+/** Only the first location is used (open in editor). */
+function toLocation(value: unknown): CodeEdge["at"] {
+  const first: unknown = Array.isArray(value) ? value[0] : undefined;
+  if (!isRecord(first)) return undefined;
+  const path = str(first.path);
+  const line = int(first.line, 1);
+  return path !== undefined && line !== undefined ? { path, line } : undefined;
 }
 
 function toEdge(raw: unknown): CodeEdge | null {
@@ -104,8 +115,8 @@ function toEdge(raw: unknown): CodeEdge | null {
     kind,
     confidence: isOneOf(CONFIDENCES, raw.confidence) ? raw.confidence : undefined,
     count: int(raw.count, 1),
-    at: toLocations(raw.at),
-    meta: isRecord(raw.meta) ? raw.meta : undefined,
+    at: toLocation(raw.at),
+    meta: toMeta(raw.meta),
   };
 }
 
@@ -131,7 +142,6 @@ function toFeature(raw: unknown): Feature | null {
     id: raw.id,
     name: raw.name,
     description: str(raw.description),
-    source: str(raw.source),
     members,
   };
 }
@@ -156,20 +166,12 @@ function toShardRef(raw: unknown): ShardRef | null {
   return { id, path, root, nodes: int(raw.nodes, 0), edges: int(raw.edges, 0) };
 }
 
-function toDiagnostic(raw: unknown): Diagnostic | null {
-  if (!isRecord(raw) || !isOneOf(DIAGNOSTIC_LEVELS, raw.level)) return null;
-  if (typeof raw.code !== "string" || typeof raw.message !== "string") return null;
-  return { level: raw.level, code: raw.code, message: raw.message, path: str(raw.path), line: int(raw.line, 1) };
-}
-
 function toProject(raw: unknown): ProjectInfo | undefined {
   if (!isRecord(raw) || typeof raw.name !== "string") return undefined;
   return {
     name: raw.name,
-    root: str(raw.root) ?? ".",
     remote: str(raw.remote),
     commit: raw.commit === null ? null : str(raw.commit),
-    languages: strings(raw.languages),
     entrypoints: strings(raw.entrypoints),
   };
 }
@@ -192,13 +194,14 @@ export function parseDocument(raw: unknown): Result<ParsedDocument> {
   if (raw.format !== FORMAT) return { ok: false, error: `Unsupported format: expected "${FORMAT}"` };
 
   const nodes = collect(raw.nodes, toNode);
+  // `changes-with` edges are not used in v1 (spec OQ 6): not kept in memory, not counted as skipped.
   const edges = collect(raw.edges, toEdge);
   const features = collect(raw.features, toFeature);
   const tools = collect(raw.tools, toTool);
-  const rollups = collect(raw.rollups, toRollup);
   const shards = collect(raw.shards, toShardRef);
-  const diagnostics = collect(raw.diagnostics, toDiagnostic);
-  const skipped = [nodes, edges, features, tools, rollups, shards, diagnostics]
+  // Rollups stand in for shards that are not loaded: a map without shards has no use for them.
+  const rollups = shards.values.length > 0 ? collect(raw.rollups, toRollup) : { values: [], skipped: 0 };
+  const skipped = [nodes, edges, features, tools, rollups, shards]
     .reduce((total, part) => total + part.skipped, 0);
 
   const doc: CodemapDocument = {
@@ -207,10 +210,9 @@ export function parseDocument(raw: unknown): Result<ParsedDocument> {
     tools: tools.values,
     features: features.values,
     nodes: nodes.values,
-    edges: edges.values,
+    edges: edges.values.filter((edge) => edge.kind !== "changes-with"),
     rollups: rollups.values,
     shards: shards.values,
-    diagnostics: diagnostics.values,
   };
   return { ok: true, value: { doc, skipped } };
 }

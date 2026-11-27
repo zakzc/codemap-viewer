@@ -26,16 +26,11 @@ export type FeatureRole = (typeof FEATURE_ROLES)[number];
 export const FEATURE_ORIGINS = ["auto", "user", "history"] as const;
 export type FeatureOrigin = (typeof FEATURE_ORIGINS)[number];
 
-export const DIAGNOSTIC_LEVELS = ["info", "warn", "error"] as const;
-export type DiagnosticLevel = (typeof DIAGNOSTIC_LEVELS)[number];
-
 export interface NodeMetrics {
   loc?: number;
   fanIn?: number;
   fanOut?: number;
-  children?: number;
   hiddenSymbols?: number;
-  commits?: number;
 }
 
 export interface CodeNode {
@@ -50,6 +45,7 @@ export interface CodeNode {
   note?: string;
   tags?: string[];
   metrics?: NodeMetrics;
+  /** Only the keys the viewer reads: `lazy`, `conditional`, `category`, `version`. */
   meta?: Record<string, unknown>;
 }
 
@@ -59,7 +55,8 @@ export interface CodeEdge {
   kind: EdgeKind;
   confidence?: Confidence;
   count?: number;
-  at?: { path: string; line: number }[];
+  /** First place in the source where the relationship appears (open in editor). */
+  at?: { path: string; line: number };
   meta?: Record<string, unknown>;
 }
 
@@ -74,7 +71,6 @@ export interface Feature {
   id: string;
   name: string;
   description?: string;
-  source?: string;
   members: FeatureMember[];
 }
 
@@ -98,20 +94,10 @@ export interface ShardRef {
   edges?: number;
 }
 
-export interface Diagnostic {
-  level: DiagnosticLevel;
-  code: string;
-  message: string;
-  path?: string;
-  line?: number;
-}
-
 export interface ProjectInfo {
   name: string;
-  root: string;
   remote?: string;
   commit?: string | null;
-  languages?: string[];
   entrypoints?: NodeId[];
 }
 
@@ -125,7 +111,6 @@ export interface CodemapDocument {
   edges: CodeEdge[];
   rollups: Rollup[];
   shards: ShardRef[];
-  diagnostics: Diagnostic[];
 }
 
 export interface MapIndexes {
