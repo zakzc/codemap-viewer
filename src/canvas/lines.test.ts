@@ -30,10 +30,8 @@ test("a line between side-by-side cards runs edge to edge", () => {
   assert.ok(shape?.d.endsWith(" 400 " + (100 + 34 + 13)));
 });
 
-test("a line inside one card loops out of the right edge", () => {
-  const [shape] = lineShapes([line("a1", "a2")], cards, boxes);
-  assert.ok(shape?.d.startsWith("M300 "));
-  assert.ok(shape?.d.includes("C340 "));
+test("a line inside one card is not drawn", () => {
+  assert.deepEqual(lineShapes([line("a1", "a2")], cards, boxes), []);
 });
 
 test("lines with an end that is not laid out are skipped", () => {

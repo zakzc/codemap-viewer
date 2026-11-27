@@ -46,7 +46,8 @@ function anchors(cards: readonly CardModel[], boxes: ReadonlyMap<string, Box>): 
 /**
  * Bezier from a row's edge to another row's edge, facing each other when the cards sit side by side,
  * otherwise looping out of the right edges. A line to a library is drawn from the library into the code.
- * Lines whose ends are not laid out (yet) are skipped.
+ * Lines whose ends are not laid out (yet) are skipped, and so are lines between two rows of the same card:
+ * their loops at the card's edge only distract (the indented composition rows and the row tints show them).
  */
 export function lineShapes(
   lines: readonly VisibleLine[],
@@ -58,7 +59,7 @@ export function lineShapes(
   for (const line of lines) {
     const source = at.get(line.from);
     const target = at.get(line.to);
-    if (!source || !target) continue;
+    if (!source || !target || source.cardId === target.cardId) continue;
     // A library is drawn feeding into the code that imports it, so the line runs library → code.
     const [from, to] = target.library && !source.library ? [target, source] : [source, target];
     const fromRight = from.box.x + from.box.width;
@@ -68,11 +69,11 @@ export function lineShapes(
     let x2: number;
     let c1: number;
     let c2: number;
-    if (from.cardId !== to.cardId && to.box.x >= fromRight) {
+    if (to.box.x >= fromRight) {
       x1 = fromRight;
       x2 = to.box.x;
       c1 = c2 = (x1 + x2) / 2;
-    } else if (from.cardId !== to.cardId && toRight <= from.box.x) {
+    } else if (toRight <= from.box.x) {
       x1 = from.box.x;
       x2 = toRight;
       c1 = c2 = (x1 + x2) / 2;

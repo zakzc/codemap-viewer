@@ -17,7 +17,7 @@ export interface HighlightResult {
   before: Set<NodeId>;
   /** Ends reached going forwards (downstream of the selection). */
   after: Set<NodeId>;
-  /** Selection plus connected: everything not in here is dimmed. */
+  /** Selection plus connected plus every ancestor of those (the nesting path back to the first card): everything not in here is dimmed. */
   emphasised: Set<NodeId>;
   outCount: number;
   inCount: number;
@@ -86,6 +86,13 @@ function walk(
   return { keys, reached: visited, used };
 }
 
+/** The ids plus all their ancestors, so every card on the way back to the first one stays lit. */
+function withAncestors(ids: readonly NodeId[], indexes: MapIndexes): Set<NodeId> {
+  const lit = new Set<NodeId>(ids);
+  for (const id of ids) for (const ancestor of indexes.ancestors.get(id) ?? []) lit.add(ancestor);
+  return lit;
+}
+
 /**
  * Which of the already resolved visible lines (kind filter and nearest-visible mapping applied)
  * leave and enter the selection. A line can be in both sets in Path mode when a cycle closes.
@@ -116,7 +123,7 @@ export function computeHighlight(
     connected,
     before: into.reached,
     after: out.reached,
-    emphasised: new Set([...start, ...connected]),
+    emphasised: withAncestors([...start, ...connected], indexes),
     outCount: out.keys.size,
     inCount: into.keys.size,
     connectedInside,
