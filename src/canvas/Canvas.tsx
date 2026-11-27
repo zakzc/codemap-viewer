@@ -9,6 +9,7 @@ import type { HighlightMode } from "../highlight/traverse.ts";
 import { nestingLinks } from "../layout/geometry.ts";
 import { commitFiles } from "../model/history.ts";
 import { nearestVisible, resolveLines } from "../model/resolve.ts";
+import { linkEdges } from "../model/sharding.ts";
 import type { Commit, EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
 import { Card } from "./Card.tsx";
 import { FloatingBar } from "./FloatingBar.tsx";
@@ -21,7 +22,7 @@ import { dashFor, lineShapes, visibleRowIds } from "./lines.ts";
 import { StatusPill } from "./StatusPill.tsx";
 import { ANIMATION_MS, useAnimatedLayout, useLayout } from "./useLayout.ts";
 import { useViewport } from "./useViewport.ts";
-import { selectCards } from "./view.ts";
+import { hasTooManyRows, selectCards } from "./view.ts";
 import "./canvas.css";
 
 interface CanvasProps {
@@ -75,6 +76,7 @@ export function Canvas({
     () => selectCards(allCards, map, { focusedCard, includeLibraries }),
     [allCards, map, focusedCard, includeLibraries],
   );
+  const rowCount = hasTooManyRows(cards);
   const { layout: target, error } = useLayout(cards);
   const layout = useAnimatedLayout(target);
   const links = useMemo(
@@ -82,7 +84,7 @@ export function Canvas({
     [cards, layout],
   );
   const lines = useMemo(
-    () => resolveLines(map.edges, map.indexes, visibleRowIds(cards), kinds),
+    () => resolveLines(linkEdges(map), map.indexes, visibleRowIds(cards), kinds),
     [map, cards, kinds],
   );
   const shapes = layout ? lineShapes(lines, cards, layout.boxes) : [];
@@ -264,6 +266,12 @@ export function Canvas({
       </div>
       {target !== null && needsMinimap(target, viewport.transform, viewport.size) && (
         <Minimap layout={target} transform={viewport.transform} view={viewport.size} onCenter={viewport.centerContent} />
+      )}
+      {rowCount !== null && (
+        <div className="row-notice" role="status">
+          {rowCount.toLocaleString()} rows are open; collapsing some cards keeps panning smooth.
+          <button type="button" onClick={onCollapseAll}>Collapse all</button>
+        </div>
       )}
       {overlay}
       <FloatingBar

@@ -90,6 +90,28 @@ export async function loadCodemap(readFile: ReadFile, manifestPath = MANIFEST_PA
   return { ok: true, value: mergeDocument(emptyMap(parsed.value.doc), parsed.value) };
 }
 
+/** Reads and validates one shard file without touching the map (the caller merges it when it is still wanted). */
+export async function readShard(
+  map: LoadedMap,
+  shardId: string,
+  readFile: ReadFile,
+): Promise<Result<ParsedDocument>> {
+  const ref = map.manifest.shards.find((shard) => shard.id === shardId);
+  if (!ref) return { ok: false, error: `Unknown shard: ${shardId}` };
+  const parsed = await readParsed(readFile, ref.path);
+  if (!parsed.ok) return parsed;
+  if (parsed.value.doc.shard !== undefined && parsed.value.doc.shard !== shardId) {
+    return { ok: false, error: `Shard file ${ref.path} declares "${parsed.value.doc.shard}", expected "${shardId}"` };
+  }
+  return parsed;
+}
+
+/** Merges a shard read with `readShard` into the map as it is now. An already loaded shard returns the same map. */
+export function mergeShard(map: LoadedMap, parsed: ParsedDocument, shardId: string): LoadedMap {
+  if (map.loadedShards.has(shardId)) return map;
+  return mergeDocument(map, parsed, shardId);
+}
+
 /** Loads one shard of a manifest. Already-loaded shards return the same map. */
 export async function loadShard(
   map: LoadedMap,
@@ -97,13 +119,7 @@ export async function loadShard(
   readFile: ReadFile,
 ): Promise<Result<LoadedMap>> {
   if (map.loadedShards.has(shardId)) return { ok: true, value: map };
-  const ref = map.manifest.shards.find((shard) => shard.id === shardId);
-  if (!ref) return { ok: false, error: `Unknown shard: ${shardId}` };
-
-  const parsed = await readParsed(readFile, ref.path);
+  const parsed = await readShard(map, shardId, readFile);
   if (!parsed.ok) return parsed;
-  if (parsed.value.doc.shard !== undefined && parsed.value.doc.shard !== shardId) {
-    return { ok: false, error: `Shard file ${ref.path} declares "${parsed.value.doc.shard}", expected "${shardId}"` };
-  }
-  return { ok: true, value: mergeDocument(map, parsed.value, shardId) };
+  return { ok: true, value: mergeShard(map, parsed.value, shardId) };
 }

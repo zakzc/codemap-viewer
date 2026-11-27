@@ -20,7 +20,7 @@ Spec: [spec.md](spec.md) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visu
 | M9 | Features mode, load path, Tools panel | **Done** (2026-11-27) |
 | M9.5 | Clickable launcher: release `.app` installed in `~/Applications` (macOS) | **Done** (2026-11-27) |
 | M10 | UI improvements: whole-path hover highlight (Sereia's before/after colours on rows, headers and lines), "Color code" legend, "All features" entry; more items after use tests | **Done** (2026-11-27); more items to come from use tests |
-| M11 | Shards: lazy loading, rollups, 2,000-row notice, stale-request guards | Todo |
+| M11 | Shards: lazy loading, rollups, 2,000-row notice, stale-request guards | **Done** (2026-11-27) |
 
 ## Doing
 
@@ -93,6 +93,8 @@ Spec: [spec.md](spec.md) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visu
   - Deviations: spec §4.2/Spec 3's depth 6 is gone from `spec.md`. OQ 22 and 23 built as proposed, to confirm. No new test files.
   - Not seen in a real window; check the header tints next to the language tints, the legend over a small window, and hover speed on frostwire.
 - 2026-11-27 — M10 fixes after use tests (two bugs; spec rules added so a rebuild from the spec does not repeat them). (1) **Nesting path lit:** hovering a row in a nested card lit only its parent card; every ancestor of the selection and of what it connects to is now in `emphasised` (`withAncestors` in `highlight/traverse.ts`), so all cards back to the project, and the nesting lines between them, stay lit. (2) **Same-card lines removed:** the loops at a card's right edge (arrows and `×N` labels) between two rows of one card are no longer drawn (`canvas/lines.ts`); highlighting and the pill counts still include them and the rows are still tinted. One existing test changed (a line inside a card is now skipped). tsc and 74 tests pass. Spec: Highlight and rendering rules plus two pitfalls. Not rebuilt into the launcher yet.
+- 2026-11-27 — M11 shards. `model/shards.ts` split `loadShard` into `readShard` (read + validate, no map change) and `mergeShard` (pure, same map if already loaded); `model/sharding.ts`: `unloadedShardOf`, `needsShard`, `shardsForIds`, `linkEdges` (loaded edges + inferred stand-ins for rollups whose `from` shard is unloaded). Store: `loadingShards`, `epoch`, one in-flight read per shard, `afterShards`; `toggleCard` loads the shard first when a package/directory is in an unloaded shard (its row shows `+` even with no known children), `showCommit` and feature `showLens` load the shards their files/members probably live in. Canvas and the library view use `linkEdges`; 2,000-row notice with **Collapse all** (`hasTooManyRows`); toolbar info shows `loading …`. Checked with a sharded copy of the news-hub map (`myMaps/sharded-news-hub/`: manifest 27 nodes / 11 edges / 11 rollups, shards `client` and `server`): `pkg:client` and `pkg:server` show `+`; 21 lines drawn before loading (11 edges + 10 rollup stand-ins), 53 after loading `client` (real edges only, no double count); `shardsForIds` finds `client` and `server`; re-merge returns the same map; unknown shard → error text. tsc, 74 tests, `vite build` pass.
+  - Deviations: nodes of unloaded shards cannot be searched (nothing in the manifest to search); tool lens, load path and Details links do not load shards. No new test files (your rule). Not seen in a real window.
 
 ## Notes
 

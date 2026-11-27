@@ -21,7 +21,7 @@ async function openFile(): Promise<void> {
 }
 
 function App() {
-  const { map, openCards, kindFilter, focusedCard, includeLibraries, selection, mode, activeCommit, lens, repoPath, reveal, error } = useViewer();
+  const { map, openCards, kindFilter, focusedCard, includeLibraries, selection, mode, activeCommit, lens, loadingShards, repoPath, reveal, error } = useViewer();
   const hasLibraries = useMemo(
     () => map !== null && [...map.nodes.values()].some((node) => node.kind === "external"),
     [map],
@@ -91,6 +91,7 @@ function App() {
           <span className="info">
             {project?.name} · {map.nodes.size} nodes · {map.edges.length} edges
             {map.skipped > 0 && ` · ${map.skipped} entries skipped`}
+            {loadingShards.size > 0 && ` · loading ${[...loadingShards].join(", ")}…`}
           </span>
         )}
       </header>

@@ -6,6 +6,10 @@ import type { Sel, Selection } from "../highlight/selection.ts";
 import type { HighlightMode } from "../highlight/traverse.ts";
 import { lensResult } from "../highlight/lens.ts";
 import type { Lens } from "../highlight/lens.ts";
+import { readCodemapFile } from "../tauri/commands.ts";
+import { mergeShard, readShard } from "../model/shards.ts";
+import { needsShard, shardsForIds } from "../model/sharding.ts";
+import type { ShardRef } from "../model/types.ts";
 import { closeCard, initialOpenCards, openCard, revealNode } from "./openCards.ts";
 
 export interface ViewerState {
@@ -22,6 +26,8 @@ export interface ViewerState {
   activeCommit: string | null;
   /** Feature, tool category or load path being shown: its items stay lit, the rest dims. */
   lens: Lens | null;
+  /** Shards being read right now (lazy loading). */
+  loadingShards: ReadonlySet<string>;
   /** Where the analysed repo is on this machine, for source preview and open in editor. */
   repoPath: string | null;
   /** Set when a search result is picked: the canvas scrolls that row into view. */
@@ -31,8 +37,45 @@ export interface ViewerState {
   error: string | null;
 }
 
-let state: ViewerState = { map: null, openCards: new Set(), focusedCard: null, includeLibraries: false, selection: { hovered: null, pinned: null }, mode: "path", activeCommit: null, lens: null, repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
+let state: ViewerState = { map: null, openCards: new Set(), focusedCard: null, includeLibraries: false, selection: { hovered: null, pinned: null }, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
 const listeners = new Set<() => void>();
+
+/** Bumped whenever another map is shown: shard reads that finish later belong to the old map and are dropped. */
+let epoch = 0;
+const inFlight = new Map<string, Promise<void>>();
+
+function loadShardOnce(ref: ShardRef): Promise<void> {
+  const running = inFlight.get(ref.id);
+  if (running !== undefined) return running;
+  const map = state.map;
+  if (!map || map.loadedShards.has(ref.id)) return Promise.resolve();
+  const started = epoch;
+  setState({ ...state, loadingShards: new Set([...state.loadingShards, ref.id]) });
+  const task = readShard(map, ref.id, readCodemapFile).then((result) => {
+    if (epoch !== started) return;
+    inFlight.delete(ref.id);
+    const loading = new Set(state.loadingShards);
+    loading.delete(ref.id);
+    const current = state.map;
+    if (!result.ok || !current) {
+      setState({ ...state, loadingShards: loading, error: result.ok ? state.error : result.error });
+      return;
+    }
+    setState({ ...state, loadingShards: loading, map: mergeShard(current, result.value, ref.id), error: null });
+  });
+  inFlight.set(ref.id, task);
+  return task;
+}
+
+/** Loads the shards (once each, in parallel), then runs `action` if the same map is still open and all of them arrived. */
+function afterShards(refs: readonly ShardRef[], action: () => void): void {
+  const started = epoch;
+  void Promise.all(refs.map(loadShardOnce)).then(() => {
+    const map = state.map;
+    if (epoch !== started || !map || refs.some((ref) => !map.loadedShards.has(ref.id))) return;
+    action();
+  });
+}
 
 function setState(next: ViewerState): void {
   state = next;
@@ -53,7 +96,9 @@ export function useViewer(): ViewerState {
 }
 
 export function showMap(map: LoadedMap): void {
-  setState({ ...state, map, openCards: initialOpenCards(map), focusedCard: null, selection: { hovered: null, pinned: null }, activeCommit: null, lens: null, repoPath: null, reveal: null, error: null });
+  epoch += 1;
+  inFlight.clear();
+  setState({ ...state, map, openCards: initialOpenCards(map), focusedCard: null, selection: { hovered: null, pinned: null }, activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, error: null });
 }
 
 export function showError(error: string): void {
@@ -64,6 +109,12 @@ export function showError(error: string): void {
 export function toggleCard(id: NodeId): void {
   const { map, openCards } = state;
   if (!map) return;
+  const node = map.nodes.get(id);
+  const shard = node === undefined || openCards.has(id) ? undefined : needsShard(map, node);
+  if (shard !== undefined) {
+    afterShards([shard], () => toggleCard(id));
+    return;
+  }
   const next = openCards.has(id) ? closeCard(openCards, id, map.indexes) : openCard(openCards, id, map);
   const focusedCard = state.focusedCard !== null && next.has(state.focusedCard) ? state.focusedCard : null;
   setState({ ...state, openCards: next, focusedCard });
@@ -173,6 +224,11 @@ export function showCommit(hash: string): void {
   const { map } = state;
   const commit = map?.manifest.history.find((item) => item.hash === hash);
   if (!map || !commit) return;
+  const shards = shardsForIds(map, commit.files);
+  if (shards.length > 0) {
+    afterShards(shards, () => showCommit(hash));
+    return;
+  }
   let openCards = state.openCards;
   for (const file of commit.files) openCards = revealNode(openCards, file, map);
   setState({
@@ -192,6 +248,12 @@ export function closeCommit(): void {
 /** Lights a feature, a tool category or a load path: opens the cards that show its items and dims the rest. */
 export function showLens(lens: Lens): void {
   const { map } = state;
+  const feature = map !== null && lens.type === "feature" ? map.manifest.features.find((item) => item.id === lens.id) : undefined;
+  const shards = map !== null && feature !== undefined ? shardsForIds(map, feature.members.map((member) => member.node)) : [];
+  if (shards.length > 0) {
+    afterShards(shards, () => showLens(lens));
+    return;
+  }
   const result = map ? lensResult(map, lens) : null;
   if (!map || result === null) return;
   let openCards = state.openCards;

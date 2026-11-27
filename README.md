@@ -2,7 +2,7 @@
 
 Desktop app (Tauri 2 + React + TypeScript) that opens a codemap JSON file and draws it as expandable cards: folders → files → symbols.
 
-Status: in development (M0–M10 done, see [progress.md](progress.md)). Lazy shard loading is not built yet.
+Status: in development (M0–M11 done, see [progress.md](progress.md)). 
 
 ## Requirements
 
@@ -35,7 +35,7 @@ This starts Vite on `http://localhost:1420` and opens the app window. Do not use
 
 1. Click **Open codemap…**.
 2. Pick a codemap `.json` file (format `codemap/1`, produced by the codemap generator). Any file name works.
-3. If the map is split into shards, keep the `shards/` folder next to the file you pick.
+3. If the map is split into shards, keep the `shards/` folder next to the file you pick; a shard is read when you open a card inside it.
 
 ## Launcher (macOS)
 

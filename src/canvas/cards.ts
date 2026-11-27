@@ -1,3 +1,4 @@
+import { needsShard } from "../model/sharding.ts";
 import { libraryCategories } from "../model/libraries.ts";
 import { partApproaches } from "../model/overview.ts";
 import { APPROACH_COLOURS, languageColour, languageOfPath } from "../model/palette.ts";
@@ -115,7 +116,7 @@ function rowFor(
   entrypoints: ReadonlySet<NodeId>,
   depth: number,
 ): RowModel {
-  const canExpand = childNodes(map, node.id).length > 0;
+  const canExpand = childNodes(map, node.id).length > 0 || needsShard(map, node) !== undefined;
   return {
     id: node.id,
     kind: node.kind,

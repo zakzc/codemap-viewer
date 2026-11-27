@@ -1,4 +1,5 @@
 import { resolveLines } from "../model/resolve.ts";
+import { linkEdges } from "../model/sharding.ts";
 import { EDGE_KINDS } from "../model/types.ts";
 import type { EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
 import type { CardModel } from "./cards.ts";
@@ -30,7 +31,7 @@ export function focusSubtree(cards: readonly CardModel[], focusedCard: NodeId): 
 function usedLibraries(libraries: readonly CardModel[], code: readonly CardModel[], map: LoadedMap): CardModel[] {
   const visible = visibleRowIds([...code, ...libraries]);
   const ends = new Set<NodeId>();
-  for (const line of resolveLines(map.edges, map.indexes, visible, ALL_KINDS)) {
+  for (const line of resolveLines(linkEdges(map), map.indexes, visible, ALL_KINDS)) {
     ends.add(line.from);
     ends.add(line.to);
   }
@@ -47,4 +48,12 @@ export function selectCards(allCards: readonly CardModel[], map: LoadedMap, opti
   if (!options.includeLibraries) return code;
   if (options.focusedCard === null) return [...code, ...libraries];
   return [...code, ...usedLibraries(libraries, code, map)];
+}
+
+/** Above this many rows on screen, panning and zooming may stutter: the canvas shows a notice. */
+export const ROW_NOTICE_LIMIT = 2000;
+
+export function hasTooManyRows(cards: readonly CardModel[]): number | null {
+  const count = cards.reduce((total, card) => total + card.rows.length, 0);
+  return count > ROW_NOTICE_LIMIT ? count : null;
 }

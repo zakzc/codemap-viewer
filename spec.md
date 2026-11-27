@@ -22,7 +22,7 @@ Source: [docs/spec-3-visualiser.md](docs/spec-3-visualiser.md) (v0.2). Input for
 - Path highlight (M10, UI improvements): hovering or pinning an item lights its whole path, everything **before** it (upstream) in one colour and everything **after** it (downstream) in another, on rows as well as lines.
 - Colour-code legend (M10): a **Color code** toolbar button shows/hides a top-right reference of the colours and languages used on the canvas, taken from the Overview data, so the Overview does not have to be opened and closed.
 - Launcher (M9.5): `npm run launcher` builds the release app and installs `Codemap Viewer.app` in `~/Applications`, so it opens with a click (Finder, Spotlight, Launchpad, Dock) without a terminal. macOS only for now.
-- Lazy shard loading; per-machine repo location setting.
+- Lazy shard loading (M11): opening a card in an unloaded shard loads it; rollups draw lines for unloaded shards; a notice appears above 2,000 rows. Per-machine repo location setting.
 
 ## Non-goals
 
@@ -175,6 +175,15 @@ A **Color code** button (toolbar, `aria-pressed`, after Overview) shows or hides
 
 Finding a path between two chosen items, animating flow along lines, a depth setting, saving the mode between sessions, changing the commit/feature/tool views, Solarized/Sepia palettes. Further UI items will be added after use tests (OQ 21).
 
+## Shards, rollups and the row notice (M11)
+
+- **Opening a card in an unloaded shard** (`model/sharding.ts`): a `package`/`directory` row at or below a shard `root` whose shard is not in `loadedShards` can be opened (`needsShard`); the `+` shows even if the manifest lists no children. Opening it reads the shard (`readShard`), merges it into the map as it is *now* (`mergeShard`, pure; an already loaded shard returns the same map) and then opens the card. The toolbar info shows `loading <shard>…` meanwhile; a failure shows the error and opens nothing.
+- **Also loads shards:** picking a commit whose files are not in the map, or a feature whose members are not, loads the shards that probably hold them (`shardsForIds`: the shard whose root node `path` is the longest prefix of the id's path; ids nothing matches stay "not in map") and then continues.
+- **Stale-request guards** (`viewerStore.ts`): `epoch` is bumped when another map is shown, results of reads started under an older epoch are dropped; one in-flight promise per shard id (`inFlight`) so two clicks read once; concurrent shards merge one after another into the current map (never into a captured old one). The ELK layout keeps its own stale guard.
+- **Rollups** (`linkEdges`): lines are resolved from the loaded edges **plus** one stand-in edge (`confidence: inferred`) per manifest rollup whose `from` end is in an unloaded shard (and both ends are in the manifest), so collapsed packages and directories draw correct arrows and counts without the shard. When the shard loads, its real edges replace the stand-ins (rollups of loaded shards are ignored, so nothing is counted twice). Highlighting uses the same lines; the Details lists use real edges only.
+- **2,000-row notice:** when the cards on screen hold more than `ROW_NOTICE_LIMIT = 2000` rows, a notice at the top says so and offers **Collapse all**. Nothing is blocked.
+- Not done: searching nodes of unloaded shards (their ids and paths are not in the manifest, so there is nothing to search); loading a shard because a tool lens, load path or a Details link points into it.
+
 ## Viewport and controls (`canvas/viewport.ts`, `useViewport.ts`, `FloatingBar.tsx`, `Minimap.tsx`)
 
 - The SVG fills the view; all content is in one `<g transform="translate(x y) scale(k)">`. `Transform` is local to `Canvas` (not in the store). Scale 10%–400%.
@@ -310,7 +319,7 @@ Commands return `Result<_, String>`; the frontend turns failures into visible, n
 - **Untrusted input**: codemaps can be malformed or hand-edited. Guard every array/optional field (`?? []`, `?? 1`); skip bad nodes/edges and surface a diagnostic instead of throwing. Dangling `parent` or edge ends must not crash; cyclic `parent` chains need a visited guard in `ancestors`.
 - **Cycles and self-loops** in Path traversal; visited set (no depth cap since M10).
 - **Edge end inside an unloaded shard** (`to` not in `nodes`): attach to nearest known ancestor or skip; never `undefined` lookups.
-- **Stale async state**: shard loads and ELK layouts are async. Tag each request with a monotonic token and drop results that no longer match `openCards`; cancel/ignore on map switch.
+- **Stale async state**: shard loads and ELK layouts are async (shards: `epoch` + in-flight map, see M11). Tag each request with a monotonic token and drop results that no longer match `openCards`; cancel/ignore on map switch.
 - **Hover flicker**: hover sets only `selection.hovered`; do not trigger layout or re-derive card geometry from it.
 - **Re-render cost**: lines for 2,000 rows are many SVG nodes; memoise rows and lines by id and highlight state, keep arrowheads as shared `<marker>` defs (three states).
 - **Merged lines**: when merging, take weakest `confidence` for style (dotted `manual` only if all merged are manual).
