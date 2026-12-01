@@ -24,6 +24,7 @@ Spec: [spec.md](spec.md) (Spec 4, views; M0–M11 spec in [docs/spec-viewer-v1.m
 | M11.5 | Click-to-highlight: the path lights on click (pin), not on hover (all views) | **Done** (2026-12-01) |
 | M12 | Views foundation: shared `useInteraction`, `view` in the store, top view buttons (Component view unchanged) | **Done** (2026-12-01) |
 | M13 | File tree: pure model with tests (rows, isolation, relations) | **Done** (2026-12-01) |
+| M13.5 | Recent maps: reopen previously opened codemap files from a menu and the start screen | **Done** (2026-12-01), not tried in a real window |
 | M14 | File tree: UI, windowing, keyboard, highlight, collapse/isolate | Not started |
 | M15 | File tree: libraries, lenses, search/commit reveal, docs | Not started |
 | M16 | Render tree (flow chart) | Not started |
@@ -33,7 +34,7 @@ Spec: [spec.md](spec.md) (Spec 4, views; M0–M11 spec in [docs/spec-viewer-v1.m
 
 ## Doing
 
-- Nothing yet (Spec 4 written; M11.5–M13 done, M14–M19 not started). M10 stays open for the UI items you add after use tests (OQ 21).
+- Nothing yet (Spec 4 written; M11.5–M13.5 done, M14–M19 not started). M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -150,6 +151,17 @@ M13 — File tree model (TDD: test, red, green)
 * [x] `relationRows`: before/after groups, merged counts, 8-per-group cap with "+N more", descendants of a file included, dangling ends skipped
 * [x] Libraries group (`libraries` and `tools:<category>`) only with `includeLibraries`
 * [x] Milestone review (tests: 97 pass (17 new: `tree/treeRows.test.ts`, `tree/relations.test.ts`), tsc clean; run on news-hub: 19 initial rows, 28 after revealing `App.tsx`, relations as expected; security: pure functions, no I/O or new dependency)
+
+M13.5 — Recent maps (TDD: Rust and TS tests first)
+
+* [x] Rust test + `recent_maps.rs`: `push` moves to front, dedupes, caps at 10; round trip; missing or corrupt file = empty; non-string entries ignored
+* [x] Rust: `get_recent_maps` (existing files only), `open_recent_map` (only paths in the list, must be a file; sets `OpenedFolder`; moves to front), `clear_recent_maps`; `open_codemap_file` records the picked file; recording errors never fail the open
+* [x] Rust test: `open_recent_map` refuses a path that is not in the list
+* [x] TS test + `recentLabel(path)` (`/` and `\\`, root-level files, empty path)
+* [x] `src/tauri/commands.ts`: `getRecentMaps`, `openRecentMap`, `clearRecentMaps`
+* [x] `panels/RecentMaps.tsx`: toolbar **Recent** menu (file name + folder, Clear recent) and the empty start screen list; reloaded after every open; opening one shows errors like a normal open
+* [~] Check: open a map, restart, it is listed and opens in one click; a deleted file is not listed (covered by Rust tests for the list; the window flow is yours to try in the new build)
+* [x] Milestone review (tests: 99 TS and 16 Rust pass, `tsc` and `cargo clippy` clean; security: the page can only reopen paths already in the saved list, so it cannot choose the read-confinement folder; the list file is parsed tolerantly and capped; no new dependency)
 
 M14 — File tree UI
 

@@ -9,7 +9,7 @@ interface MenuProps {
   children: ReactNode;
 }
 
-function Menu({ label, disabledHint, children }: MenuProps) {
+export function Menu({ label, disabledHint, children }: MenuProps) {
   if (disabledHint !== null) {
     return <button type="button" disabled title={disabledHint}>{label}</button>;
   }

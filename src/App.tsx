@@ -13,12 +13,19 @@ import { FeaturesMenu, ToolsMenu } from "./panels/LensMenus.tsx";
 import { ColourCode } from "./panels/ColourCode.tsx";
 import { Overview } from "./panels/Overview.tsx";
 import { Search } from "./panels/Search.tsx";
-import { getRepoPath, openCodemapFile, projectKeyOf } from "./tauri/commands.ts";
+import { RecentList, RecentMenu } from "./panels/RecentMaps.tsx";
+import { clearRecentMaps, getRecentMaps, getRepoPath, openCodemapFile, openRecentMap, projectKeyOf } from "./tauri/commands.ts";
 
 async function openFile(): Promise<void> {
   const result = await openCodemapFile();
   if (!result.ok) showError(result.error);
   else if (result.value) showMap(result.value);
+}
+
+async function openRecent(path: string): Promise<void> {
+  const result = await openRecentMap(path);
+  if (!result.ok) showError(result.error);
+  else showMap(result.value);
 }
 
 function App() {
@@ -31,6 +38,22 @@ function App() {
   const notes = map?.manifest.notes;
   const [overviewOpen, setOverviewOpen] = useState(false);
   const [colourCodeOpen, setColourCodeOpen] = useState(false);
+  const [recent, setRecent] = useState<string[]>([]);
+  useEffect(() => {
+    let stale = false;
+    getRecentMaps().then((result) => {
+      if (!stale) setRecent(result.ok ? result.value : []);
+    });
+    return () => {
+      stale = true;
+    };
+  }, [map]);
+  const clearRecent = () => {
+    void clearRecentMaps().then((result) => {
+      if (result.ok) setRecent([]);
+      else showError(result.error);
+    });
+  };
   useEffect(() => setOverviewOpen(false), [map]);
 
   useEffect(() => {
@@ -70,6 +93,7 @@ function App() {
     <div className="app">
       <header className="toolbar">
         <button type="button" onClick={openFile}>Open codemap…</button>
+        <RecentMenu entries={recent} onOpen={openRecent} onClear={clearRecent} />
         {map && (
           <div className="view-buttons" role="group" aria-label="View">
             {VIEWS.map((info) => (
@@ -132,7 +156,10 @@ function App() {
         {sidePanel(map, commit ?? null)}
         </div>
       ) : (
-        <p className="empty">Open a codemap file to start.</p>
+        <div className="empty">
+          <p>Open a codemap file to start.</p>
+          <RecentList entries={recent} onOpen={openRecent} />
+        </div>
       )}
     </div>
   );

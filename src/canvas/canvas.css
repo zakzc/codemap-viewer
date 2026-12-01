@@ -234,3 +234,8 @@ svg text { dominant-baseline: central; fill: var(--text); }
 }
 .row-notice button { font: inherit; padding: 2px 10px; }
 @media (prefers-reduced-transparency: reduce) { .row-notice { background: var(--bg); } }
+
+.empty { text-align: center; }
+.recent-list h2 { font-size: 14px; margin: 16px 0 4px; }
+.recent-list ul { list-style: none; margin: 0; padding: 0; }
+.recent-list li { margin: 2px 0; }

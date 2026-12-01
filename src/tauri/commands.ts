@@ -28,6 +28,23 @@ export async function openCodemapFile(): Promise<Result<LoadedMap | null>> {
   return loadCodemap(readCodemapFile, picked.value);
 }
 
+/** Codemap files opened before that still exist, newest first. */
+export function getRecentMaps(): Promise<Result<string[]>> {
+  return call<string[]>("get_recent_maps");
+}
+
+/** Opens a map from the recent list again and loads it. */
+export async function openRecentMap(path: string): Promise<Result<LoadedMap>> {
+  const opened = await call<string>("open_recent_map", { path });
+  if (!opened.ok) return opened;
+  return loadCodemap(readCodemapFile, opened.value);
+}
+
+export async function clearRecentMaps(): Promise<Result<null>> {
+  const result = await call<unknown>("clear_recent_maps");
+  return result.ok ? { ok: true, value: null } : result;
+}
+
 export function loadMapShard(map: LoadedMap, shardId: string): Promise<Result<LoadedMap>> {
   return loadShard(map, shardId, readCodemapFile);
 }

@@ -1,15 +1,17 @@
 mod editor;
+mod recent_maps;
 mod repo_paths;
 mod safe_path;
 mod source;
 
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 
 const REPO_PATHS_FILE: &str = "repo-paths.json";
+const RECENT_MAPS_FILE: &str = "recent-maps.json";
 
 /// The codemap folder the user opened. File reads are confined to it.
 #[derive(Default)]
@@ -33,6 +35,36 @@ fn repo_paths_file(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(dir.join(REPO_PATHS_FILE))
 }
 
+fn recent_maps_file(app: &AppHandle) -> Result<PathBuf, String> {
+    let dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| format!("No app data folder: {error}"))?;
+    Ok(dir.join(RECENT_MAPS_FILE))
+}
+
+/// Remembers the file as the most recent one. A failure to write the list never fails the open.
+fn remember(app: &AppHandle, file: &Path) {
+    let Ok(list_file) = recent_maps_file(app) else {
+        return;
+    };
+    let mut list = recent_maps::load(&list_file);
+    recent_maps::push(&mut list, file.to_string_lossy().into_owned());
+    let _ = recent_maps::save(&list_file, &list);
+}
+
+/// Makes `file` the opened map: reads are confined to its folder. Returns the file name.
+fn set_opened(opened: &State<'_, OpenedFolder>, file: &Path) -> Result<String, String> {
+    let (Some(folder), Some(name)) = (file.parent(), file.file_name()) else {
+        return Err(format!("Invalid file: {}", file.display()));
+    };
+    if !file.is_file() {
+        return Err(format!("Not a file: {}", file.display()));
+    }
+    *opened.0.lock().map_err(|_| "State is poisoned".to_string())? = Some(folder.to_path_buf());
+    Ok(name.to_string_lossy().into_owned())
+}
+
 /// Async so it runs off the main thread: blocking dialogs deadlock there on macOS.
 /// Asks for a codemap `.json` file and remembers its folder (shards are read from there).
 /// Returns the file name, or `None` if cancelled.
@@ -42,15 +74,30 @@ async fn open_codemap_file(app: AppHandle, opened: State<'_, OpenedFolder>) -> R
         return Ok(None);
     };
     let file = picked.into_path().map_err(|error| format!("Invalid file: {error}"))?;
-    let (Some(folder), Some(name)) = (file.parent(), file.file_name()) else {
-        return Err(format!("Invalid file: {}", file.display()));
-    };
-    if !file.is_file() {
-        return Err(format!("Not a file: {}", file.display()));
-    }
-    let name = name.to_string_lossy().into_owned();
-    *opened.0.lock().map_err(|_| "State is poisoned".to_string())? = Some(folder.to_path_buf());
+    let name = set_opened(&opened, &file)?;
+    remember(&app, &file);
     Ok(Some(name))
+}
+
+/// Codemap files opened before that still exist, newest first.
+#[tauri::command]
+fn get_recent_maps(app: AppHandle) -> Result<Vec<String>, String> {
+    Ok(recent_maps::existing(&recent_maps::load(&recent_maps_file(&app)?)))
+}
+
+/// Opens a file from the recent list again (only paths the list holds are accepted). Returns the file name.
+#[tauri::command]
+fn open_recent_map(app: AppHandle, opened: State<'_, OpenedFolder>, path: String) -> Result<String, String> {
+    let file = recent_maps::accept(&recent_maps::load(&recent_maps_file(&app)?), &path)?;
+    let name = set_opened(&opened, &file)?;
+    remember(&app, &file);
+    Ok(name)
+}
+
+/// Empties the recent list.
+#[tauri::command]
+fn clear_recent_maps(app: AppHandle) -> Result<(), String> {
+    recent_maps::save(&recent_maps_file(&app)?, &recent_maps::Recent::new())
 }
 
 /// Reads a file of the opened codemap folder (`codemap.json`, `shards/x.json`).
@@ -123,6 +170,9 @@ pub fn run() {
         .manage(OpenedFolder::default())
         .invoke_handler(tauri::generate_handler![
             open_codemap_file,
+            get_recent_maps,
+            open_recent_map,
+            clear_recent_maps,
             read_codemap_file,
             get_repo_path,
             pick_repo_path,
