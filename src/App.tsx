@@ -6,6 +6,7 @@ import { RenderTree } from "./render/RenderTree.tsx";
 import { NestedView } from "./nested/NestedView.tsx";
 import { TreeView } from "./tree/TreeView.tsx";
 import { ViewControls } from "./canvas/ViewControls.tsx";
+import { ThemeSwitch } from "./sidebar/ThemeSwitch.tsx";
 import { Sidebar } from "./sidebar/Sidebar.tsx";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
@@ -175,6 +176,8 @@ function App() {
     );
   };
 
+  const panel = map ? sidePanel(map, commit ?? null) : null;
+
   return (
     <div className="app">
       <Sidebar
@@ -198,7 +201,8 @@ function App() {
         onToggleColourCode={() => setColourCodeOpen(!colourCodeOpen)}
         loadingShards={loadingShards}
       />
-      <div className="main">
+      <div className={panel === null ? "main" : "main has-panel"}>
+        <ThemeSwitch />
         {map && notes && overviewOpen && (
           <Overview map={map} notes={notes} onShowPart={showPart} onClose={() => setOverviewOpen(false)} />
         )}
@@ -206,7 +210,7 @@ function App() {
         {map ? (
           <div className="workspace">
             {viewElement(map)}
-            {sidePanel(map, commit ?? null)}
+            {panel}
           </div>
         ) : (
           <div className="empty">

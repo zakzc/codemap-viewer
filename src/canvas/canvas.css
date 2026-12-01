@@ -97,7 +97,13 @@ svg text { dominant-baseline: central; fill: var(--text); }
 .row-toggle text { fill: var(--accent); font-size: 16px; }
 
 .app { display: flex; flex-direction: row; height: 100vh; }
-.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+.theme-switch { position: absolute; top: 10px; right: 12px; z-index: 5; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--card-border); border-radius: 10px; background: var(--card); }
+.main.has-panel .theme-switch { right: calc(380px + 12px); }
+.theme-switch button { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+.theme-switch button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: 0 0 0 1px var(--card-border); }
+.theme-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.theme-switch .sb-icon { width: 16px; height: 16px; }
 .error { color: #c0392b; padding: 8px 12px; }
 .empty { margin: auto; color: var(--muted); }
 
@@ -207,7 +213,7 @@ svg text { dominant-baseline: central; fill: var(--text); }
 .card-path-after { fill: var(--out); }
 
 .colour-code {
-  position: absolute; top: 12px; right: 12px; z-index: 2; width: 210px; max-height: calc(100% - 140px); overflow: auto;
+  position: absolute; top: 56px; right: 12px; z-index: 2; width: 210px; max-height: calc(100% - 190px); overflow: auto;
   padding: 8px 12px; font-size: 12px; background: var(--card); border: 1px solid var(--card-border); border-radius: 8px;
 }
 .colour-code h3 { margin: 8px 0 4px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
@@ -227,3 +233,9 @@ svg text { dominant-baseline: central; fill: var(--text); }
 .recent-list h2 { font-size: 14px; margin: 16px 0 4px; }
 .recent-list ul { list-style: none; margin: 0; padding: 0; }
 .recent-list li { margin: 2px 0; }
+
+.insight-list { margin: 0; padding-left: 18px; }
+.insight-list li { margin: 4px 0; }
+.insight-source { display: flex; gap: 6px; align-items: center; margin: 6px 0; font-size: 0.95em; }
+.insight-source input:disabled + * { opacity: 0.6; }
+textarea.brief { width: 100%; box-sizing: border-box; font: 12px ui-monospace, Menlo, monospace; resize: vertical; background: var(--card); color: var(--text); border: 1px solid var(--card-border); border-radius: 6px; padding: 8px; }

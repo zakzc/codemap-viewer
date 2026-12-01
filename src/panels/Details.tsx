@@ -2,6 +2,7 @@ import { useState } from "react";
 import { commitsTouching } from "../model/history.ts";
 import type { CodeEdge, CodeNode, LoadedMap, NodeId } from "../model/types.ts";
 import { openInEditor, projectKeyOf } from "../tauri/commands.ts";
+import { Insights } from "./Insights.tsx";
 import { SourcePreview } from "./SourcePreview.tsx";
 
 const MAX_PER_GROUP = 8;
@@ -159,6 +160,7 @@ export function Details({ map, node, repoPath, onSelect, onCommit, onLoadPath, o
             onSelect={onSelect}
             onOpenAt={openAt}
           />
+          <Insights map={map} node={node} repoPath={repoPath} />
           {commits.length > 0 && (
             <section>
               <h3>Recent commits</h3>

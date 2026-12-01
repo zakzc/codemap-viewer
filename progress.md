@@ -33,11 +33,11 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 | M18 | Dependencies (arc diagram, hubs, cycles) | **Built** (2026-12-01); not seen in a real window |
 | M19 | Treemap (size, language/changes) | **Built** (2026-12-01); not seen in a real window |
 | M20 | Layers | **Built** (2026-12-01); not seen in a real window |
-| M21 | Insights (no AI) in Details + a copy-paste brief for Claude | Not started |
+| M21 | Insights (no AI) in Details + a copy-paste brief for Claude | **Built** (2026-12-01); not seen in a real window |
 
 ## Doing
 
-- Nothing yet (Spec 4 written; M11.5–M13.5 done, M14, M15, M15.5, M16–M18–M20 built (need your check), M21 not started). M10 stays open for the UI items you add after use tests (OQ 21).
+- Nothing yet (Spec 4 written; M11.5–M13.5 done, M14, M15, M15.5, M16–M18–M21 built (need your check)). M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -261,20 +261,22 @@ M20 — Layers
 
 Notes: files are the items (symbols decide the band); no pan/zoom (fixed drawing scaled by the SVG); real maps by script: news-hub 24 items (ui 4, logic 13, libraries 7), diagramma 120, frostwire 12 (no UI).
 
-M21 — Insights and the Claude brief (TDD; after the views, or earlier if you prefer)
+M21 — Insights and the Claude brief (TDD)
 
-* [ ] Test + `insightsFor`: composition (files, counts by kind, `loc`, language shares, `hiddenSymbols`); node with no children; unknown id gives nothing
-* [ ] Test: `usedBy` / `uses` grouped by the nearest `directory`/`package` of the other end, subtree edges excluded, edge kinds counted, top 8, dangling ends skipped; libraries listed by name
-* [ ] Test: `twoWay` / `oneWay` between sibling folders (`controllers → data`, never back; two-way pair)
-* [ ] Test: signals (`entry` tag or entrypoint, `hub` tag, nothing uses it, fan-in rank among siblings) and history (`commitsTouching`, 3 recent subjects, most changed files)
-* [ ] Test: `partial` is true when the subtree belongs to an unloaded shard
-* [ ] Test + `insightLines`: one sentence per non-empty fact, no sentence for empty ones, singular/plural
-* [ ] Test + `claudeBrief`: contains item, children, connections, history and the questions; cuts lists with "+N more"; stays under the size cap; fences codemap strings as data; has no repo path and no file contents unless a source block is passed in; says when counts are partial
-* [ ] `panels/Insights.tsx`: **Insights** section and **Ask Claude** section (read-only text box, **Copy**, clipboard failure falls back to selecting the text with a message); placed in `Details.tsx` after the connection lists; memoised per `(map, id)`
-* [ ] Works from every view (it hangs off the pinned item); check on news-hub (a folder, a file, a symbol, a library) and on a sharded map
-* [ ] **Include source preview** checkbox in Ask Claude (off by default; only for a file or symbol with a repo folder set; 60 lines via `read_source_lines`; failure shows a message and the brief stays valid; test that `claudeBrief` adds a fenced source block only when given one)
-* [ ] README, update `spec.md`
-* [ ] Milestone review (tests, security: no network, nothing sent, strings fenced)
+* [x] Test + `insightsFor`: composition (files, counts by kind, `loc`, language shares, `hiddenSymbols`); node with no children; unknown id gives nothing
+* [x] Test: `usedBy` / `uses` grouped by the nearest `directory`/`package` of the other end, subtree edges excluded, edge records counted, top 8, dangling ends skipped; libraries listed by name
+* [x] Test: `twoWay` / `oneWay` between sibling folders (`controllers → data`, never back; two-way pair)
+* [x] Test: signals (`entry`/`hub` tags, nothing uses it, fan-in rank among siblings) and history (commits touching it, 3 recent subjects, most changed files)
+* [x] Test: `partial` is true when the subtree belongs to an unloaded shard
+* [x] Test + `insightLines`: one sentence per non-empty fact, none for empty ones, singular/plural
+* [x] Test + `claudeBrief`: item, contents, facts, history and the four questions; cuts lists with "+N more"; stays under the cap; fences codemap strings as data; no absolute path and no file contents unless a source block is passed in; says when counts are partial
+* [x] `panels/Insights.tsx`: **Insights** and **Ask Claude** sections (read-only text box, **Copy**, clipboard failure selects the text and says so), placed in `Details.tsx` after the connection lists; memoised per `(map, id)`
+* [x] Works from every view (it hangs off the pinned item); checked by script on news-hub (packages, directories) (a symbol, a library and a sharded map are covered by unit tests, not on screen)
+* [x] **Include source preview** checkbox in Ask Claude (off by default; only for a file or symbol with a repo folder set; 60 lines via `read_source_lines`; failure shows a message and the brief stays valid; the source block is added only when given)
+* [x] README, `spec.md`
+* [x] Milestone review (tests: 183 pass (11 new); security: no network, nothing sent, codemap and source strings fenced so they cannot close the block, no repo path in the text, no new command or dependency)
+
+Notes: "used by / uses" count edge records (not `count`); the fan-in rank counts edges entering each sibling's subtree from outside; sentences are mechanical by design; a symbol's history comes from its file; the 6,000-character cap leaves out the source block.
 
 Use-test fixes (2026-12-01)
 

@@ -11,7 +11,6 @@ import { SidebarGroup } from "./SidebarGroup.tsx";
 import { SidebarItem } from "./SidebarItem.tsx";
 import { SidebarMenu } from "./SidebarMenu.tsx";
 import { useSidebarCollapsed } from "./useSidebarCollapsed.ts";
-import { useTheme } from "./useTheme.ts";
 import "./sidebar.css";
 
 interface SidebarProps {
@@ -48,7 +47,6 @@ export function Sidebar(props: SidebarProps) {
   const { map } = props;
   const [collapsed, setCollapsed] = useSidebarCollapsed();
   const [searchToken, setSearchToken] = useState(0);
-  const { theme, choose } = useTheme();
   const states = controlStates(map);
   const requestSearch = useCallback(() => {
     setCollapsed(false);
@@ -118,14 +116,6 @@ export function Sidebar(props: SidebarProps) {
           <button type="button" className="sb-item" aria-label={`${projectName}: ${infoText}`} data-tip={`${projectName}: ${infoText}`}>
             <Icon name="info" />
           </button>
-        )}
-        {collapsed ? (
-          <SidebarItem icon={theme === "dark" ? "sun" : "moon"} label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} collapsed onClick={() => choose(theme === "dark" ? "light" : "dark")} />
-        ) : (
-          <div className="sb-theme" role="group" aria-label="Theme">
-            <button type="button" aria-pressed={theme === "light"} onClick={() => choose("light")}><Icon name="sun" />Light</button>
-            <button type="button" aria-pressed={theme === "dark"} onClick={() => choose("dark")}><Icon name="moon" />Dark</button>
-          </div>
         )}
       </div>
     </nav>

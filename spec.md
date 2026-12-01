@@ -24,7 +24,7 @@ A Tauri 2 + React + TypeScript desktop app that opens a codemap file and lets yo
 | Click-to-highlight (no hover), views foundation, recent maps | M11.5, M12, M13.5 | Built |
 | File tree (model, UI, integration), Nested view | M13–M15, M15.5 | Built, needs your check in the app |
 | Sidebar (with Light/Dark switch), Render tree, Dependencies, Treemap, Layers | M16–M20 | Built, needs your check in the app |
-| Insights + Claude brief | M21 | Planned |
+| Insights + Claude brief | M21 | Built, needs your check in the app |
 
 ## Scope
 
@@ -57,10 +57,10 @@ The top toolbar becomes a left sidebar like `docs/Refs/SideBarLayout.png`: **exp
 - **View:** one item per view, the current one highlighted (`aria-current`).
 - **Explore:** Search (field; collapsed icon expands and focuses it; `/` and ⌘K work), Overview, Features, Tools (inline when expanded, flyout when collapsed; disabled with a hint when the map has none).
 - **Display:** Include Libraries, Color code (toggles).
-- **Footer:** map info (project, nodes, edges, skipped, `loading <shard>…`) and a **Light | Dark** switch (collapsed: one sun/moon button). The theme follows the system until you pick one; the choice is remembered, set on `<html data-theme>` before the first paint.
+- **Footer:** map info (project, nodes, edges, skipped, `loading <shard>…`). The **Light | Dark** switch sits at the top right of the canvas (moves left of the side panel when one is open; the colour-code panel sits under it), not in the sidebar. The theme follows the system until you pick one; the choice is remembered, set on `<html data-theme>` before the first paint.
 Path/Direct and Kinds stay in each view's floating bar. Icons are hand-written inline SVG.
 
-### Insights (M21, planned, no AI)
+### Insights (M21, built, no AI)
 
 Two new sections in Details, below the connection lists, for the pinned item in any view:
 - **Insights:** templated sentences from the data: composition (counts by kind, files, `loc`, language shares), who uses it and what it uses grouped by folder/package (libraries by name), direction between sibling folders ("`controllers` → `data`, never the reverse"), role signals (`entry`, `hub`, nothing uses it, fan-in rank among siblings), history (commits, last 3 subjects, most changed files); says when counts are partial (unloaded shards).

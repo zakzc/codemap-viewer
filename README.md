@@ -55,7 +55,7 @@ The app bundle is written to `src-tauri/target/release/bundle/`.
 
 ## Sidebar
 
-All commands are in the left sidebar, in groups: **Maps** (Open codemap…, Open recent: the last 10 maps), **View**, **Explore** (Search, Overview, Features, Tools), **Display** (Include Libraries, Color code), with the map info and a **Light | Dark** switch at the foot. The toggle at the top collapses it to icons only (names show as tooltips); the choice is remembered.
+All commands are in the left sidebar, in groups: **Maps** (Open codemap…, Open recent: the last 10 maps), **View**, **Explore** (Search, Overview, Features, Tools), **Display** (Include Libraries, Color code), with the map info at the foot. The **Light | Dark** switch is at the top right of the canvas (it moves left when the side panel is open). The toggle at the top collapses it to icons only (names show as tooltips); the choice is remembered.
 
 ## Views
 
@@ -68,6 +68,7 @@ The **View** group of the sidebar switches how the same map is shown; the pinned
 - **Dependencies**: an arc diagram; items in tree order on one axis (level: Package, Directory, File), one arc per dependency, circle size = used by, cycles in a separate colour. The **Imports** button hides or shows the imports.
 - **Treemap**: area = lines of code, folders hold their files (three levels at a time); colour by Language or Changes (commits in `history`). Double-click a folder to open it, breadcrumb to go back.
 - **Layers**: bands UI / Logic / Server / Libraries from the kind of each file's symbols; files as chips grouped by package; arrows between layers with counts, against-the-flow in a separate colour.
+- **Insights and Ask Claude** (Details panel, every view): facts about the clicked item (what it holds, who uses it and what it uses by folder, direction between sibling folders, role signals, history), and a ready-to-paste text for Claude with a Copy button and an optional source preview. Nothing is sent from the app.
 - **Nested**: containment as boxes inside boxes (project ⊃ package ⊃ folder ⊃ file ⊃ symbols), the label on each box's border and a darker fill per level, so the depth of the nesting reads at a glance. It has its own open/closed state, so it can differ from the File tree.
 
 Click an item to light its path; hovering lights nothing. **Recent** (next to *Open codemap…*) reopens maps opened before.
