@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { ViewMode } from "../model/views.ts";
 
 export type IconName =
-  | "panel" | "open" | "recent" | "boxes" | "tree" | "nested" | "flow" | "arcs" | "treemap" | "layers" | "search" | "overview"
+  | "panel" | "open" | "recent" | "boxes" | "tree" | "nested" | "flow" | "arcs" | "treemap" | "layers" | "orgchart" | "search" | "overview"
   | "features" | "tools" | "library" | "palette" | "info" | "sun" | "moon" | "chevron-right" | "chevron-down";
 
 /** Hand-written 24×24 line icons (no icon dependency). Decorative: the control carries the name. */
@@ -17,6 +17,7 @@ const PATHS: Record<IconName, ReactNode> = {
   arcs: <><path d="M3 18h18" /><path d="M5 18a7 7 0 0 1 14 0" /><path d="M8 18a4 4 0 0 1 8 0" /></>,
   treemap: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M13 4v16M13 11h8M8 4v0M3 12h10" /></>,
   layers: <><path d="M12 4l9 5-9 5-9-5z" /><path d="M3 14l9 5 9-5" /></>,
+  orgchart: <><rect x="8" y="3" width="8" height="5" rx="1" /><rect x="2" y="16" width="6" height="5" rx="1" /><rect x="9" y="16" width="6" height="5" rx="1" /><rect x="16" y="16" width="6" height="5" rx="1" /><path d="M12 8v4M5 16v-4h14v4M12 12v4" /></>,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="M16 16l5 5" /></>,
   overview: <path d="M5 20V10M12 20V4M19 20v-8" />,
   features: <path d="M5 6h2M5 12h2M5 18h2M10 6h10M10 12h10M10 18h10" />,
@@ -47,4 +48,5 @@ export const VIEW_ICONS: Record<ViewMode, IconName> = {
   deps: "arcs",
   treemap: "treemap",
   layers: "layers",
+  chart: "orgchart",
 };

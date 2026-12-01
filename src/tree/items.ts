@@ -2,7 +2,7 @@ import type { NodeId } from "../model/types.ts";
 import type { RelationRow, Relations } from "./relations.ts";
 import type { TreeRow } from "./treeRows.ts";
 
-export const ROW_HEIGHT = 28;
+export const ROW_HEIGHT = 32;
 export const RELATION_LIMIT = 8;
 
 /** Everything the tree list draws, one fixed-height line each (so index × ROW_HEIGHT is the position). */

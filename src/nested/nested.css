@@ -27,3 +27,7 @@
 .nest-box.row-after { --fill: color-mix(in srgb, var(--out) 14%, var(--base)); border-color: var(--out); }
 .nest-box.row-both { --fill: color-mix(in srgb, var(--in) 7%, color-mix(in srgb, var(--out) 7%, var(--base))); border-color: var(--in) var(--out) var(--out) var(--in); }
 .nest-box.dimmed { opacity: 0.3; }
+
+.nest-back-bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--card-border); font-size: 13px; }
+.nest-back { padding: 5px 14px; border: 1px solid var(--accent); border-radius: 999px; background: color-mix(in srgb, var(--accent) 12%, var(--card)); color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.nest-back:hover { background: var(--accent); color: var(--card); }

@@ -16,11 +16,14 @@ import { Breadcrumb } from "../tree/Breadcrumb.tsx";
 import { keyAction } from "../tree/keys.ts";
 import { litLibraryGroups, treeEdges } from "../tree/libraryLinks.ts";
 import { buildTreeRows, selectionKindOf } from "../tree/treeRows.ts";
-import { buildNestedBoxes } from "./nestedBoxes.ts";
+import type { TreeRowKind } from "../tree/treeRows.ts";
+import { buildNestedBoxes, clickAction } from "./nestedBoxes.ts";
 import type { NestedBox } from "./nestedBoxes.ts";
 import "./nested.css";
 
 const NO_HANDLER = () => {};
+/** The part shown alone is drawn this much bigger. */
+const FOCUS_ZOOM = 1.35;
 const BOX_KINDS: ReadonlySet<string> = new Set(["project", "package", "directory", "file", "libraries", "library-group"]);
 const ISOLATABLE: ReadonlySet<string> = new Set(["project", "package", "directory", "file"]);
 
@@ -51,7 +54,8 @@ interface BoxContext {
   pinnedId: NodeId | null;
   tabKey: string | null;
   childCount: (id: NodeId) => number;
-  onPin: (id: string, kind: Sel["kind"]) => void;
+  /** A click: pins the box and shows only it. */
+  onClickBox: (id: string, kind: TreeRowKind) => void;
   onToggle: (id: NodeId) => void;
   onIsolate: (id: NodeId) => void;
 }
@@ -73,13 +77,13 @@ function BoxView({ box, ctx }: { box: NestedBox; ctx: BoxContext }) {
   const marks = [order === undefined ? "" : `#${order}`, row.hasNote ? "✎" : "", ...row.badges, linked === undefined ? "" : `${linked} linked`].filter(Boolean).join(" ");
   const pin = (event: MouseEvent) => {
     event.stopPropagation();
-    ctx.onPin(row.id, selectionKindOf(row.kind));
+    ctx.onClickBox(row.id, row.kind);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      ctx.onPin(row.id, selectionKindOf(row.kind));
+      ctx.onClickBox(row.id, row.kind);
     }
   };
   const closedCount = row.canExpand && !row.expanded ? ctx.childCount(row.id) : 0;
@@ -205,7 +209,11 @@ export function NestedView({
   const ctx: BoxContext = {
     ix, pinnedId, tabKey,
     childCount: (id) => childNodes(map, id).length,
-    onPin: (id, kind) => onPin({ id, kind }),
+    onClickBox: (id, kind) => {
+      const action = clickAction(pinnedId, isolated, id, kind);
+      if (action.pin) onPin({ id, kind: selectionKindOf(kind) });
+      if (action.isolate) onIsolate(id);
+    },
     onToggle,
     onIsolate,
   };
@@ -215,6 +223,12 @@ export function NestedView({
   return (
     <div className="canvas-wrap tree-wrap">
       <div className="tree-view">
+        {isolated !== null && (
+          <div className="nest-back-bar">
+            <button type="button" className="nest-back" onClick={() => onIsolate(null)} title="Back to the full view (Esc)">← Back</button>
+            <span className="muted">Showing only this part. Click a box inside to go deeper.</span>
+          </div>
+        )}
         <Breadcrumb map={map} isolated={isolated} onIsolate={onIsolate} />
         {rows.length > ROW_NOTICE_LIMIT && (
           <div className="row-notice" role="status">
@@ -222,7 +236,7 @@ export function NestedView({
             <button type="button" onClick={onCollapseAll}>Collapse all</button>
           </div>
         )}
-        <div ref={scroller} className="nested-scroll" role="tree" aria-label="Nested view" onKeyDown={onKeyDown} onClick={clearOnEmptyArea}>
+        <div ref={scroller} className="nested-scroll" style={isolated === null ? undefined : { zoom: FOCUS_ZOOM }} role="tree" aria-label="Nested view" onKeyDown={onKeyDown} onClick={clearOnEmptyArea}>
           {rows.length === 0 && <p className="empty">Nothing to show.</p>}
           <div className="nest-roots">
             {boxes.map((box) => <BoxView key={box.row.id} box={box} ctx={ctx} />)}

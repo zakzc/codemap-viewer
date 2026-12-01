@@ -1,0 +1,34 @@
+.ch-view { background-image: radial-gradient(color-mix(in srgb, var(--muted) 35%, transparent) 1px, transparent 1.2px); background-size: 22px 22px; }
+.ch-tier { font: 11px ui-monospace, Menlo, monospace; letter-spacing: 0.12em; fill: var(--muted); dominant-baseline: central; pointer-events: none; }
+.ch-links path { fill: none; stroke: color-mix(in srgb, var(--text) 55%, var(--card)); stroke-width: 1.6; }
+.ch-node { cursor: pointer; transition: opacity 120ms; }
+.ch-box { fill: var(--card); stroke: var(--text); stroke-width: 1.5; }
+.ch-root .ch-box { fill: color-mix(in srgb, var(--root) 14%, var(--card)); stroke: var(--root); }
+.ch-leaf .ch-box { fill: color-mix(in srgb, var(--text) 8%, var(--card)); stroke: color-mix(in srgb, var(--text) 40%, var(--card)); }
+.ch-tag { fill: var(--card); stroke: color-mix(in srgb, var(--text) 45%, var(--card)); stroke-width: 1; }
+.ch-root .ch-tag { stroke: var(--root); }
+.ch-tag-text { font: 600 9.5px ui-monospace, Menlo, monospace; letter-spacing: 0.1em; fill: var(--muted); dominant-baseline: central; pointer-events: none; }
+.ch-root .ch-tag-text { fill: var(--root); }
+.ch-name { font: 600 14px system-ui, sans-serif; fill: var(--text); pointer-events: none; }
+.ch-sub { font: 11px ui-monospace, Menlo, monospace; fill: var(--muted); pointer-events: none; }
+.ch-counts { font: 11px ui-monospace, Menlo, monospace; pointer-events: none; }
+.ch-counts .in { fill: var(--in); }
+.ch-counts .out { fill: var(--out); }
+.ch-toggle circle { fill: var(--card); stroke: var(--muted); stroke-width: 1.3; }
+.ch-toggle text { font: 600 11px system-ui, sans-serif; fill: var(--text); dominant-baseline: central; pointer-events: none; }
+.ch-toggle:hover circle { stroke: var(--accent); }
+.ch-node:hover .ch-box { stroke: var(--accent); }
+.ch-node:focus-visible { outline: none; }
+.ch-node:focus-visible .ch-box { stroke: var(--accent); stroke-width: 3; }
+.ch-node.row-selected .ch-box { stroke: var(--accent); stroke-width: 3; }
+.ch-node.row-before .ch-box { stroke: var(--in); stroke-width: 2.5; fill: color-mix(in srgb, var(--in) 14%, var(--card)); }
+.ch-node.row-after .ch-box { stroke: var(--out); stroke-width: 2.5; fill: color-mix(in srgb, var(--out) 14%, var(--card)); }
+.ch-node.row-both .ch-box { stroke: var(--in); stroke-dasharray: 5 3; stroke-width: 2.5; }
+.ch-node.dimmed { opacity: 0.25; }
+.ch-legend line { stroke: var(--card-border); }
+.ch-legend text:not(.ch-tier) { font: 12px system-ui, sans-serif; fill: var(--muted); dominant-baseline: central; }
+.ch-swatch { stroke-width: 1.5; }
+.ch-swatch.ch-root { fill: color-mix(in srgb, var(--root) 14%, var(--card)); stroke: var(--root); }
+.ch-swatch.ch-folder { fill: var(--card); stroke: var(--text); }
+.ch-swatch.ch-leaf { fill: color-mix(in srgb, var(--text) 8%, var(--card)); stroke: color-mix(in srgb, var(--text) 40%, var(--card)); }
+@media (prefers-reduced-motion: reduce) { .ch-node { transition: none; } }

@@ -1,6 +1,6 @@
 # Codemap Viewer — spec (v2, consolidated 2026-12-01)
 
-The current spec: everything built in M0–M15.5 plus what is planned (M16–M21), in one place. Progress is tracked in [progress.md](progress.md). Format: `codemap/1` ([schema](docs/codemap.schema.json)), unchanged.
+The current spec: everything built in M0–M22 in one place. Progress is tracked in [progress.md](progress.md). Format: `codemap/1` ([schema](docs/codemap.schema.json)), unchanged.
 
 **Archive** (kept as written, not updated any more):
 - [docs/spec-3-visualiser.md](docs/spec-3-visualiser.md): the original visualiser spec (Spec 3 v0.2, from the generator project).
@@ -11,7 +11,7 @@ The current spec: everything built in M0–M15.5 plus what is planned (M16–M21
 
 ## The goal
 
-A Tauri 2 + React + TypeScript desktop app that opens a codemap file and lets you understand a codebase without reading code: the same map can be read as expandable cards, a file tree, nested boxes and (planned) a render flow chart, a dependency arc diagram, a treemap and layers. Clicking an item lights everything before and after it; a sidebar holds the commands; Insights explain what each part is and how it connects.
+A Tauri 2 + React + TypeScript desktop app that opens a codemap file and lets you understand a codebase without reading code: the same map can be read as expandable cards, a file tree, a tree diagram, nested boxes, a render flow chart, a dependency arc diagram, a treemap and layers. Clicking an item lights everything before and after it; a sidebar holds the commands; Insights explain what each part is and how it connects.
 
 ## Status
 
@@ -25,6 +25,7 @@ A Tauri 2 + React + TypeScript desktop app that opens a codemap file and lets yo
 | File tree (model, UI, integration), Nested view | M13–M15, M15.5 | Built, needs your check in the app |
 | Sidebar (with Light/Dark switch), Render tree, Dependencies, Treemap, Layers | M16–M20 | Built, needs your check in the app |
 | Insights + Claude brief | M21 | Built, needs your check in the app |
+| UI improvements: richer File tree, Nested click-to-focus, Tree diagram view | M22 | Built, needs your check in the app |
 
 ## Scope
 
@@ -39,14 +40,15 @@ A Tauri 2 + React + TypeScript desktop app that opens a codemap file and lets yo
 - **Shards:** opening a card or folder in an unloaded shard loads it; rollup stand-ins draw lines for unloaded shards; 2,000-row notice with Collapse all.
 - **Launcher:** `npm run launcher` builds the release app and installs `Codemap Viewer.app` in `~/Applications` (macOS). Copy it to `/Applications` too if you open it from there.
 
-### Views (M12–M20)
+### Views (M12–M22)
 
 A view is one entry in the `VIEWS` registry and one component; the pinned item, Path/Direct, Kinds, Include Libraries, lenses, commit, search and the side panels are shared, and switching view keeps the pin and reveals it. An item appears in the sidebar only once its view is built.
 
-- **File tree** (built): virtualised `role="tree"` of project → package → directory → file → symbol, in the style of the `tree` command (monospace, ├── └── │ connectors, no kind icons; `docs/Refs/FiletreeSample.png`). Row: chevron (16 px), name, language dot, badges, note marker, `loc`, `↓N ↑M` (rolled up for collapsed folders), size bar (not for folders). Every level collapses on its own; **◎ Show only this** isolates a subtree behind a breadcrumb (✕ or Esc leaves). The pinned row gets relation rows ("Imported / used by", "Imports / uses", 8 per group, click = pin, ↗ editor). Libraries group at the top with Include Libraries.
-- **Nested** (built): containment as boxes inside boxes (diagram-design's `nested`): label tag on each box's top border, darker fill per level (capped), file icon bottom-right, symbols as chips, accent border only on the pinned box; built from `buildTreeRows` but with its **own expansion and isolation**; first view opens project, packages and directories. No lines, no callouts.
+- **File tree** (built): virtualised `role="tree"` of project → package → directory → file → symbol, in the style of the `tree` command (monospace, ├── └── │ connectors, no kind icons; `docs/Refs/FiletreeSample.png`). Rows are 32 px: ROOT/PKG/DIR tags on folders, the symbol kind coloured by layer (UI / logic / server), a language-coloured extension badge on files, tinted project and package rows, `↓N` / `↑M` as pills, a language-coloured size bar. Row: chevron (16 px), name, language dot, badges, note marker, `loc`, `↓N ↑M` (rolled up for collapsed folders), size bar (not for folders). Every level collapses on its own; **◎ Show only this** isolates a subtree behind a breadcrumb (✕ or Esc leaves). The pinned row gets relation rows ("Imported / used by", "Imports / uses", 8 per group, click = pin, ↗ editor). Libraries group at the top with Include Libraries.
+- **Nested** (built): containment as boxes inside boxes (diagram-design's `nested`): label tag on each box's top border, darker fill per level (capped), file icon bottom-right, symbols as chips, accent border only on the pinned box; built from `buildTreeRows` but with its **own expansion and isolation**; **a click on a box pins it and shows only it, drawn 35 % bigger, with a ← Back button at the top (and Esc) back to the full view; a symbol chip only pins**; first view opens project, packages and directories. No lines, no callouts.
 - **Render tree** (built, M17): top-down ELK flow chart of what renders what. Nodes are `component`, `hook`, `store`, `function` (and libraries with Include Libraries); edges are the kinds on in **Kinds** between them (default shows `renders` and `reads`; turn on `calls` or `uses` for more). Roots = nodes that render something and are rendered by nothing, entries first (a cycle nothing enters gets a root too); shared nodes are drawn once with several incoming edges. Nodes are coloured by role (`entry`, `provider` by a `Provider`/`Context` name suffix, `component`, `hook`, `store`, `function`, `library`), edges carry `lazy` / `if` labels from `meta` and `×N`. The first view shows the roots and two more levels; `+N` / `−` on a node opens and closes it, **Expand all** and **Collapse all** in the bar. Click highlights the path through the whole chart, also through collapsed nodes; pan, zoom and fit as in Component view.
 - **Dependencies** (built, M18): arc diagram. Items sit on one axis in tree order at a level chosen in the bar (Package / Directory / **File, the default**): a directory is an item when it has files of its own (nested ones too), and a file or directory with no item above it stays an item. Libraries come first when Include Libraries is on. One arc per merged line (arrow at the used item, thickness = number of links, taller for farther items, capped); circle size = used by (fan-in). **Cycles** (strongly connected groups of two or more over the visible `imports`/`renders` lines) use the single accent colour (`--cycle`) on circles and arcs. A click on an item lights its path (before orange, blue after) and dims the rest. **Kinds**, a one-click **Imports** button (it flips `imports` in the same `kindFilter`) and **Include Libraries** show or hide dependencies. Pan, zoom and fit as in Component view; ←/→ move between items.
+- **Tree diagram** (built, M22): the containment tree as a top-down diagram like diagram-design's `tree.png`: a box per project/package/directory/file/symbol, **orthogonal connectors**, tiers labelled on the left (`TIER 1 · PACKAGE`), a corner tag (ROOT, PKG, DIR, FILE…), bold name, a sub-line (`loc`, version, badges), `↓ used by ↑ uses`, a round **+N / −** button on each box, a legend under the diagram. The first tier is coral (`--root`), folders white, files and symbols grey; dotted background. Leaves sit side by side and each parent is centred over its children (`chart/chartLayout.ts`, pure). It **shares the File tree's expansion and isolation** (open a folder in one, it is open in the other); double-click a folder to show only it (breadcrumb ✕ or Esc to leave). Click pins and lights the path; pan, zoom and fit as in Component view.
 - **Treemap** (built, M19): squarified; area = `loc` (folders add up their files; a file without `loc` gets a minimum cell, "no size" in its tooltip). Three levels are drawn at once, folders as a header over their children; labels only where they fit. **Colour by** Language (file extension) or Changes (commits in `history` touching the file, stronger accent = more; disabled without `history`). Click pins and lights the path (cells below the depth shown stand in for what they hold); **double-click** a folder (or Shift+Enter) draws it full size, with the breadcrumb to go back (a folder in an unloaded shard loads first). The layout is a fixed 1200×720 box scaled to the window, so there is no pan/zoom.
 - **Layers** (built, M20): horizontal bands UI / Logic / Server / Libraries (top to bottom). Items are files (and libraries with Include Libraries), each placed by the kind of its symbols: `component`/`hook` = UI; `function`/`class`/`type`/`store` = Logic; `route`/`endpoint`/`command` = Server; `external` = Libraries; the majority wins, a tie goes to the upper layer, a file with no layered symbol counts as Logic. Inside a band files are chips grouped by package. Arrows in the right gutter add up the lines between two layers (×N, respecting Kinds); **against the flow** (a lower layer using a higher one) uses the accent colour `--cycle`. Click on a chip lights its path and the arrows that carry it. Fixed 1000+170 px drawing scaled to the window; no pan/zoom.
 
@@ -86,17 +88,20 @@ src/
   model/      types, loader (guards, pruning), indexes, resolve (nearest visible, merged lines), shards, sharding,
               history, search, features, libraries, overview, palette, recent, views            (pure TS, no UI imports)
   highlight/  selection (pinned only), traverse (Path/Direct, before/after, ancestors), lens, loadPath    (pure)
-  layout/     elk.worker, elkClient, layout (direction parameter planned for M17), geometry
+  layout/     elk.worker, elkClient, layout, geometry (the Render tree has its own ELK graph in `render/`)
   store/      viewerStore (one store, useSyncExternalStore), openCards
   canvas/     Canvas, Card, Row, cards (build + accent), lines, view, interaction (+ rowClasses), derive,
               useInteraction (shared by every view), useViewport, FloatingBar, ViewControls, Minimap, StatusPill, legend
   tree/       treeRows, relations, items, guides, keys, libraryLinks (pure); TreeView, TreeRowView, RelationRows, Breadcrumb
-  nested/     nestedBoxes (pure), NestedView
+  nested/     nestedBoxes (+ clickAction, pure), NestedView
+  chart/      chartLayout (pure), TreeChart                                                  (M22)
   panels/     Search, Details, SourcePreview, CommitPanel, LensPanel, LensMenus, Overview, ColourCode, RecentMaps
-  sidebar/    Sidebar, SidebarGroup, SidebarItem, SidebarMenu, icons, layout + theme (pure), useSidebarCollapsed, useTheme
+  sidebar/    Sidebar, SidebarGroup, SidebarItem, SidebarMenu, ThemeSwitch, icons, layout + theme (pure), useSidebarCollapsed, useTheme
   render/     renderGraph, renderLayout, roles (pure); RenderTree, useRenderLayout           (M17)
   graph/      arcs, scc (pure); Dependencies                                                  (M18)
-  treemap/, layers/, insights/   (M19–M21, pure builders + views)
+  treemap/  squarify, treemap (pure); Treemap                                              (M19)
+  layers/   layers (pure); Layers                                                         (M20)
+  insights/ insights, brief (pure); the panel is panels/Insights.tsx                       (M21)
   tauri/      commands (wrappers)
 src-tauri/    open_codemap_file, read_codemap_file, get/pick_repo_path, read_source_lines, open_in_editor,
               get_recent_maps, open_recent_map, clear_recent_maps; safe_path, source, editor, repo_paths, recent_maps
@@ -107,7 +112,7 @@ src-tauri/    open_codemap_file, read_codemap_file, get/pick_repo_path, read_sou
 `CodeNode`, `CodeEdge`, `Feature`, `Commit`/`History`, `Rollup`, `ShardRef`, `LoadedMap`, `MapIndexes`, `Notes` mirror `docs/codemap.schema.json` (see the v1 spec for the full definitions; unknown fields are ignored, defaults `count = 1`, `confidence = 'exact'`, `tags = []`). Added since v1:
 
 ```ts
-export type ViewMode = "component" | "tree" | "nested" | "render" | "deps" | "treemap" | "layers"; // built: component, tree, nested, render
+export type ViewMode = "component" | "tree" | "nested" | "render" | "deps" | "treemap" | "layers" | "chart"; // all built; "chart" is shown as "Tree diagram"
 export interface Selection { pinned: Sel | null }                       // no hovered since M11.5
 export type TreeRowKind = NodeKind | "libraries" | "library-group";
 export interface TreeRow { id: string; kind: TreeRowKind; name: string; depth: number; canExpand: boolean; expanded: boolean;
@@ -116,12 +121,15 @@ export interface Guide { verticals: boolean[]; branch: "tee" | "elbow" | null }
 export interface RelationRow { id: NodeId; name: string; kind: NodeKind; edgeKind: EdgeKind; count: number; at?: { path: string; line: number }; confidence: Confidence }
 export interface NestedBox { row: TreeRow; level: number; children: NestedBox[] }
 export type RenderRole = "entry" | "provider" | "component" | "hook" | "store" | "function" | "library";
+export type TreemapColour = "language" | "changes";
+export type LayerId = "ui" | "logic" | "server" | "libraries";
+export interface ChartNode { id: string; row: TreeRow; depth: number; x: number; y: number }
 export type DepLevel = "package" | "directory" | "file";
 export interface ArcItem { id: NodeId; name: string; kind: NodeKind; fanIn: number; fanOut: number; inCycle: boolean }
-// treemap: TreemapCell/PlacedCell/TreemapColour (src/treemap/treemap.ts); layers: LayerId/LayerBand/LayerEdge (src/layers/layers.ts); planned: Insights/GroupCount (see the Spec 4 archive)
+// treemap: TreemapCell/PlacedCell/TreemapColour (src/treemap/treemap.ts); layers: LayerId/LayerBand/LayerEdge (src/layers/layers.ts); insights: Insights/GroupCount (src/insights/insights.ts); chart: ChartLayout/ChartLink/ChartTier (src/chart/chartLayout.ts)
 ```
 
-Store fields: `map`, `view`, `openCards`, `treeExpanded`, `treeIsolated`, `nestedExpanded`, `nestedIsolated`, `renderExpanded`, `depLevel`, `focusedCard`, `includeLibraries`, `selection`, `mode`, `activeCommit`, `lens`, `loadingShards`, `repoPath`, `reveal`, `kindFilter`, `error`. Per-view state is session only; planned views add their own fields.
+Store fields: `map`, `view`, `openCards`, `treeExpanded`, `treeIsolated`, `nestedExpanded`, `nestedIsolated`, `renderExpanded`, `depLevel`, `treemapRoot`, `treemapColour`, `focusedCard`, `includeLibraries`, `selection`, `mode`, `activeCommit`, `lens`, `loadingShards`, `repoPath`, `reveal`, `kindFilter`, `error`. Per-view state is session only; the Tree diagram reuses `treeExpanded`/`treeIsolated`.
 
 ## Data flow (every view)
 
@@ -129,7 +137,7 @@ Store fields: `map`, `view`, `openCards`, `treeExpanded`, `treeIsolated`, `neste
 2. **Derive:** a view's builder gives its visible items → `useInteraction` resolves lines (`resolveLines(linkEdges(map), indexes, visibleIds, kinds)`: nearest visible ancestor, merged counts, rollup stand-ins) → `computeHighlight` (adjacency, before/after, ancestors) → `pathSides`. The tree views pass their own edges (`treeEdges`: library ends move to the library row, its group or the Libraries row).
 3. **Render:** views read the interaction only; they never compute highlight.
 4. **Switch view:** selection, lens, commit and filters stay; the pinned item is revealed in the target view (`setView`); search, lenses, commits and Overview reveal in both tree states (`hierarchyReveal`).
-5. **Esc order:** commit → lens → tree/nested isolation → focus view → pin.
+5. **Esc order:** commit → lens → tree/tree diagram/nested isolation → focus view → pin.
 
 ## Highlight rules
 
@@ -145,11 +153,13 @@ A `package`/`directory` at or below a shard root whose shard is unloaded can be 
 
 ## Views: implementation notes
 
-- **Tree:** `buildTreeRows(map, expanded, { isolated, includeLibraries })` → `treeGuides(rows)` → `treeItems(rows, relations)` (relation rows are fixed-height items under the pinned row) → windowed list (28 px rows, overscan 10). Selection kind: folders/files `card`, symbols/libraries `row` (`selectionKindOf`). Keys via `keyAction` (shared with Nested).
+- **Tree:** `buildTreeRows(map, expanded, { isolated, includeLibraries })` → `treeGuides(rows)` → `treeItems(rows, relations)` (relation rows are fixed-height items under the pinned row) → windowed list (32 px rows, overscan 10). Selection kind: folders/files `card`, symbols/libraries `row` (`selectionKindOf`). Keys via `keyAction` (shared with Nested).
 - **Nested:** `buildNestedBoxes(rows)` (iterative) → nested DOM, CSS flex-wrap, shade per level (max 6); every visible box is in the DOM, so the 2,000-row notice matters.
 - **Render tree:** `buildRenderGraph(map, expanded | "all", kinds, includeLibraries)`, `renderRole`, `initialRenderExpanded`, `revealInRender`, `allExpanders`; `layoutRender` builds its own ELK graph (direction DOWN, fixed-size nodes, orthogonal routes, a straight line when ELK gives none) and reuses the worker, so `layout/layout.ts` and Component view are untouched. Highlight runs on the full chart (`"all"`) and is drawn on what is open. Store: `renderExpanded` (`null` = first view), `toggleRenderNode`, `expandRenderLevel`, `expandRenderAll`, `collapseRender`; reveals open the way from a root to the node.
 - **Dependencies:** `arcNodeIds(map, level, includeLibraries)` → `arcEdges` (library ends stay only if on the axis) → `useInteraction` resolves the lines → `arcItems` (fan-in/out, `inCycle`) and `arcLayout` (positions, arcs, thickness). `stronglyConnected` is an iterative Tarjan (20,000-node chain tested). Store: `depLevel` (default `file`), `setDepLevel`. `FloatingBar` leaves out Collapse/Expand when a view passes none.
-- **Treemap, Layers (planned):** pure builders (`squarify`, `buildTreemap`, `layerOf`, `layerEdges`) + a view each, all through `useInteraction`.
+- **Treemap, Layers:** pure builders (`squarify`, `buildTreemap`, `layoutTreemap`, `commitCounts`; `layerOf`, `fileLayers`, `layerGroups`, `layerEdges`, `layoutLayers`) + a view each, all through `useInteraction`. Treemap state: `treemapRoot`, `treemapColour`, `drillTreemap` (loads an unloaded shard first). Both draw in a fixed box scaled by the SVG (no pan/zoom).
+- **Tree diagram:** `buildTreeRows` → `buildNestedBoxes` → `layoutChart` (iterative: leaves in slots, parents centred, orthogonal links, tiers); pan/zoom via `useViewport`; expansion and isolation are the tree's.
+- **Nested click:** `clickAction(pinnedId, isolatedId, id, kind)` decides pin and isolate; the isolated part is drawn with CSS `zoom` 1.35 and a Back bar.
 
 ## Sidebar notes (M16)
 
@@ -181,16 +191,16 @@ Full history with evidence is in the archived specs; this is the current set.
 | EXPLICIT | Overview and colour coding from the generator's `notes` (languages, parts); Color code legend; features menu with "All features"; Sereia's exact colours, no path step limit, headers tinted. |
 | EXPLICIT | Highlight on a simple **click**, not hover (M11.5); Component view stays as it is and is called "Component"; File tree like the `tree` command; arrows 20 % bigger. |
 | EXPLICIT | Views: Component, File tree, Nested (diagram-design), Render tree (flow chart like `docs/Refs/treeViewSample.png`), Dependencies, Treemap, Layers, all progressively; Layers by `kind`; Render tree coloured by kind and role if possible; Dependencies default level `file`, with Kinds/Imports/Include Libraries to show or hide dependencies; tree and Nested may differ in what is expanded; folders have no size bar; tree opens with project and packages. |
-| EXPLICIT | A **Light/Dark switch** in the sidebar like the sample; sidebar grouping Maps / View / Explore / Display as proposed (user, answers to OQ 1 and 2); the remaining defaults are proposals the user will test and may change. |
+| EXPLICIT | A **Light/Dark switch** (first in the sidebar; moved to the top right of the canvas on request); sidebar grouping Maps / View / Explore / Display as proposed (user, answers to OQ 1 and 2); the remaining defaults are proposals the user will test and may change. |
 | EXPLICIT | Recent maps (last 10); sidebar like `docs/Refs/SideBarLayout.png` with grouped controls (Maps, View, …) and a collapsed icon-only state; Insights with no AI plus a paste-ready brief with an optional source preview; no generator-written explanations. |
 | OBSERVED | The codemap has structure (`kind`, `parent`, edges, `metrics`), `note`/`doc`, tags `entry`/`hub`, `meta.lazy`/`conditional`/`category`/`version`, `history`, `notes`; no per-node language (derived from the extension), no layer or role data, no "why". |
-| OBSERVED | `docs/ARCHITECTURE.md` never existed; architecture lives in this spec, the archives and `progress.md`. The generator's Spec 2 is v1.3 (`notes`). |
+| OBSERVED | The architecture overview is `docs/architecture.md` (written after M22); detail lives in this spec, the archives and `progress.md`. The generator's Spec 2 is v1.3 (`notes`). |
 | INFERRED | **Libraries off by default; in focus view only the libraries the visible code uses.** → Risk: a library not used by the focused subtree is hidden. |
 | INFERRED | **`changes-with` edges are ignored.** → Evidence: undirected, heuristic, breaks before/after. → Risk: no co-change view. |
 | INFERRED | **Hand-rolled pan/zoom, fuzzy search, windowing, squarify, SCC, icons.** → Evidence: no new dependencies. → Risk: more code to maintain; all pure parts are unit-tested. |
 | INFERRED | **Path is the default mode.** → Risk: a hub lights most of the map; Direct and the kind filter are the escape hatches. |
 | INFERRED | **Hover selection removed entirely; keyboard focus lights nothing.** → Risk: no quick preview; a toggle could return. |
-| INFERRED | **Tree and Nested expansion, isolation and per-view state are separate from `openCards` and session only.** → Risk: views drift; mitigated by reveal-on-switch. |
+| INFERRED | **Tree diagram = the File tree's expansion and isolation; Nested keeps its own; both are separate from `openCards` and session only.** → Risk: views drift; mitigated by reveal-on-switch. |
 | INFERRED | **Tree isolation ("Show only this") is separate from collapse.** → Risk: may be more than wanted (small). |
 | INFERRED | **Recent list stores paths only, accepts only listed paths, shows file name + folder, no auto-reopen.** → Risk: moved files drop out of the list. |
 | INFERRED | **Render tree provider role from the name suffix; edges = `renders` (calls/uses by filter); roots = nothing renders them.** → Risk: name rule can be wrong; dense with `calls`. |
@@ -206,7 +216,7 @@ Full history with evidence is in the archived specs; this is the current set.
 - **Nearest-visible everywhere**, never `undefined` lookups; libraries have no place in the node tree (`treeEdges`); self and ancestor edges do not count; same-card lines are not drawn in Component view; library lines are drawn library → code but decided by data direction.
 - **Stale async:** shard reads (`epoch`, `inFlight`), ELK layouts (stale guard), reveal tokens consumed once and cleared on map change; a stale reveal must not scroll a freshly mounted view.
 - **Large maps:** 2,000-item notice; windowed tree; Nested holds every box in the DOM (iterative build, capped shade); memoise items; no per-item closures that defeat `React.memo`.
-- **Tree:** relation rows are fixed-height items so index × 28 is the position and sit under the pinned row only; scroll from the index; isolation must be left (visibly) when a reveal targets a node outside it.
+- **Tree:** relation rows are fixed-height items so index × `ROW_HEIGHT` (32) is the position and sit under the pinned row only; scroll from the index; isolation must be left (visibly) when a reveal targets a node outside it.
 - **Nested:** opaque label tags, nesting conveyed by borders not only shade, accent only for the pinned box, long names truncate with a title.
 - **Dependencies:** an arc diagram of hundreds of items overlaps (arcs are normal at rest, dimmed only while something is lit; height is capped at 320 px; unloaded shards have no items and no "N not loaded" note yet); the `directory` level only lists directories that have files of their own, so a directory that only holds sub-directories is not an item; a map whose files have only `calls` edges (frostwire) shows no arcs until `calls` is turned on in Kinds; fit never zooms above 100%, so a wide axis opens small: zoom in or pick a coarser level; the cycle colour is a CSS variable (`--cycle`) in both themes.
 - **Render tree:** cycle- and self-render-safe builder (visited sets, a root for a cycle nothing enters), shared nodes once; the loader already drops duplicate edges (same from, to, kind), so merging is only a safeguard; a lens or commit lights only code nodes that are in the chart, so it can dim everything; a very `calls`-heavy chart is wide (diagramma with `calls`: 171 roots, 263 nodes at first), use Collapse all and the kind filter. **Dependencies:** iterative Tarjan, memoised, arcs dimmed at rest. **Treemap:** no division by zero, folder `loc` computed once, drill into an unloaded shard via the store. **Layers:** exhaustive `layerOf`.
@@ -215,7 +225,7 @@ Full history with evidence is in the archived specs; this is the current set.
 - **Sidebar:** names and focus tooltips on icon-only controls; flyouts close on Esc and outside click, not when the bar expands; Search results must not be clipped by the bar; `/` and ⌘K while collapsed expand first, then focus; no old control may lose its place; the sidebar must not swallow Esc unless a flyout is open; the main area keeps `min-width: 0`; storage may throw.
 - **Insights/brief:** never throw on unknown ids; partial counts are labelled partial; cap sizes; clipboard may be unavailable (select the text and say so); no network; never the repo path.
 - **Overview/Esc:** the dialog must stop Esc from reaching the views (it would clear the pin); close nothing else when the map changes.
-- **Legend drift:** colours only from the palette functions (`languageColour`, `APPROACH_COLOURS`, the planned render-role table); the legend describes the current view; contrast ≥ 3:1 stripes/bars, ≥ 4.5:1 text, both themes.
+- **Legend drift:** colours only from the palette functions (`languageColour`, `APPROACH_COLOURS`, `ROLE_COLOURS`); the legend describes the current view; contrast ≥ 3:1 stripes/bars, ≥ 4.5:1 text, both themes.
 - **Source preview/open in editor:** path traversal, missing repo path, file changed since the scan: confined to the saved repo folder, clear fallback, never throw.
 - **TypeScript/React:** `strict`, no `any`, exhaustive unions, `meta` narrowed at use; `model/`, `highlight/` and the pure view folders import no React/Tauri; local state only, no effects for derived data, one store.
 - **Tauri/WebView:** commands return `Result`; async commands for dialogs (blocking dialogs deadlock on the macOS main thread); scroll views use plain `overflow: auto`.

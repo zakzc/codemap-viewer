@@ -3,7 +3,7 @@
 .tree-crumbs { padding: 6px 12px; border-bottom: 1px solid var(--card-border); font-size: 13px; }
 .tree-scroll { flex: 1; min-height: 0; overflow: auto; padding-bottom: 72px; }
 .tree-row, .tree-relation {
-  position: absolute; left: 0; right: 0; height: 28px; box-sizing: border-box;
+  position: absolute; left: 0; right: 0; height: 32px; box-sizing: border-box;
   display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 14px; padding-right: 12px;
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
@@ -15,7 +15,7 @@
 .tree-row.row-after { background: color-mix(in srgb, var(--out) 14%, transparent); border-left-color: var(--out); }
 .tree-row.row-both { background: color-mix(in srgb, var(--in) 7%, color-mix(in srgb, var(--out) 7%, transparent)); border-left-color: var(--in); }
 .tree-row.dimmed, .tree-row.dimmed .tree-size { opacity: 0.25; }
-.tree-size { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--muted); opacity: 0.35; pointer-events: none; }
+.tree-size { position: absolute; left: 0; bottom: 1px; height: 3px; border-radius: 0 2px 2px 0; background: var(--muted); opacity: 0.55; pointer-events: none; }
 .tree-chevron { width: 22px; flex: none; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 16px; line-height: 1; cursor: pointer; text-align: center; }
 .tree-chevron:hover { color: var(--accent); }
 .tree-lang { width: 8px; height: 8px; border-radius: 50%; flex: none; }
@@ -41,3 +41,21 @@
 .g-leaf { width: 30px; }
 .tree-relation { border-left: 3px solid transparent; }
 .nest-label .tree-chevron { font-size: 15px; width: 18px; }
+
+/* richer rows: tags, extension badges, count pills, tinted top levels */
+.tree-top { background: color-mix(in srgb, var(--accent) 9%, transparent); font-weight: 600; border-bottom: 1px solid var(--card-border); }
+.tree-top .tree-name { font-size: 15px; }
+.kind-directory .tree-name { font-weight: 600; }
+.kind-file .tree-name { font-weight: 400; }
+.tree-row[class*="kind-"]:not(.kind-file):not(.kind-directory):not(.kind-project):not(.kind-package):not(.kind-libraries):not(.kind-library-group) .tree-name { color: var(--muted); }
+.tree-tag { flex: none; padding: 0 6px; border: 1px solid color-mix(in srgb, var(--text) 30%, var(--card)); border-radius: 4px; font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em; line-height: 16px; color: var(--muted); text-transform: uppercase; background: var(--card); }
+.tree-tag.tag-folder { color: var(--text); }
+.kind-project .tree-tag { color: var(--root); border-color: var(--root); }
+.tree-tag.tag-ui { color: var(--accent); border-color: var(--accent); }
+.tree-tag.tag-server { color: var(--cycle); border-color: var(--cycle); }
+.tree-tag.tag-libraries { color: #b7791f; border-color: #b7791f; }
+.tree-ext { flex: none; min-width: 26px; padding: 0 5px; border-radius: 4px; text-align: center; font-size: 10px; font-weight: 700; line-height: 16px; text-transform: uppercase; color: var(--text); background: color-mix(in srgb, var(--lang, var(--muted)) 24%, var(--card)); border: 1px solid color-mix(in srgb, var(--lang, var(--muted)) 60%, var(--card)); }
+.pill { padding: 0 7px; border-radius: 999px; font-size: 11px; line-height: 17px; border: 1px solid transparent; }
+.pill.in { color: var(--in); border-color: color-mix(in srgb, var(--in) 45%, var(--card)); background: color-mix(in srgb, var(--in) 10%, var(--card)); }
+.pill.out { color: var(--out); border-color: color-mix(in srgb, var(--out) 45%, var(--card)); background: color-mix(in srgb, var(--out) 10%, var(--card)); }
+.tree-counts { display: flex; gap: 4px; }

@@ -34,10 +34,11 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 | M19 | Treemap (size, language/changes) | **Built** (2026-12-01); not seen in a real window |
 | M20 | Layers | **Built** (2026-12-01); not seen in a real window |
 | M21 | Insights (no AI) in Details + a copy-paste brief for Claude | **Built** (2026-12-01); not seen in a real window |
+| M22 | UI improvements: richer File tree, Nested click-to-focus, Tree diagram view | **Built** (2026-12-01); not seen in a real window |
 
 ## Doing
 
-- Nothing yet (Spec 4 written; M11.5–M13.5 done, M14, M15, M15.5, M16–M18–M21 built (need your check)). M10 stays open for the UI items you add after use tests (OQ 21).
+- Nothing in progress. M0–M13.5 are done; M14–M22 are built and need your check in the real app. M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -111,13 +112,13 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 
 ## Notes
 
-- Repo is greenfield: no source, no `docs/ARCHITECTURE.md`.
+- The architecture overview is `docs/architecture.md` (keep it in sync with `spec.md`).
 - Spec 3 targets Spec 2 v0.2; generator is at v1.1 (`changes-with`, `history`, `metrics.commits`). Handling decided in spec OQ 6.
 - Sample codemap to test against: `../codemap-generator/docs/examples/lettore.codemap.json`.
 
 ## Open questions
 
-See [spec.md](spec.md) §Open Questions (1–12).
+See [spec.md](spec.md) §Open Questions (1).
 
 ## Spec 4 — view modes
 
@@ -169,7 +170,7 @@ M13.5 — Recent maps (TDD: Rust and TS tests first)
 M14 — File tree UI
 
 * [x] Store (also `view` gains `"tree"`, `setView` reveals the pinned item in the target view, Esc leaves the isolation before the focus view, `revealAndPin` expands the tree): `treeExpanded`, `treeIsolated`, `toggleTreeNode`, `isolateTree`, `collapseTree`, `expandTreeLevel`
-* [x] `TreeView.tsx` + `tree.css`: windowed list (28 px rows, overscan), `role="tree"`, roving tabindex
+* [x] `TreeView.tsx` + `tree.css`: windowed list (28 px rows, overscan; 32 px since M22), `role="tree"`, roving tabindex
 * [x] `TreeRowView.tsx`: chevron on every expandable level, icon, name, language dot, badges, note marker, `loc`, size bar, `↓N ↑M`; memoised
 * [x] **Show only this** on folder rows + breadcrumb with ✕; Esc leaves the isolation
 * [x] Hover/pin, before/after tints, left bar, ancestors lit, dimming, `aria-label` suffix (shared `rowClasses`)
@@ -278,8 +279,21 @@ M21 — Insights and the Claude brief (TDD)
 
 Notes: "used by / uses" count edge records (not `count`); the fan-in rank counts edges entering each sibling's subtree from outside; sentences are mechanical by design; a symbol's history comes from its file; the 6,000-character cap leaves out the source block.
 
+M22 — UI improvements (TDD for the pure parts)
+
+* [x] File tree: richer rows (tags ROOT/PKG/DIR, symbol kind coloured by layer, extension badge in the language colour, tinted top levels, `↓`/`↑` pills, language-coloured size bar, 32 px rows)
+* [x] Test + `clickAction(pinnedId, isolatedId, id, kind)`: pin unless already pinned, isolate unless already isolated or a symbol chip
+* [x] Nested: a click pins and shows only that box, drawn bigger (`zoom` 1.35), **← Back** bar at the top to the full view (Esc and the breadcrumb still work)
+* [x] Test + `layoutChart`: leaves side by side, parent centred over children, tiers, orthogonal links, several roots, empty input, 3,000-node chain
+* [x] `chart/TreeChart.tsx` + `chart.css`: top-down diagram after `tree.png` (corner tags, coral root, tiers, legend, dotted background, +N/− buttons, double-click to isolate); shares the File tree's expansion/isolation (reveal, search, lenses, Esc work); sidebar icon, Color code entry, `--root` colour
+* [x] README, `spec.md`, this file
+* [x] Milestone review (tests: 189 pass (6 new); security: no new input, command or dependency; all text rendered as text)
+
+Notes: interpretation of the request: items 1 and 3 became two things — the File tree list got richer rows, and the diagram-design `tree.png` look is a new view, **Tree diagram**. Not seen on screen.
+
 Use-test fixes (2026-12-01)
 
 * [x] File tree: chevrons and the ◎ button 20 % larger (16 px, 22 px hit area)
 * [x] File tree: `tree`-command look from `docs/Refs/FiletreeSample.png`: monospace, connector lines (`tree/guides.ts` `treeGuides`, 5 tests), no kind icons (symbols show the kind as text), lines continue through the pinned row's relation rows
 * [ ] Check the look in the real app (not seen on screen: no browser available here)
+* [x] M22 later made the rows richer (tags, extension badges, pills; symbols show the kind in a coloured tag)

@@ -1,0 +1,118 @@
+# Codemap Viewer — architecture
+
+A desktop app (Tauri 2 + React 19 + TypeScript 6, Vite 8) that opens a `codemap/1` JSON file (produced by the separate codemap generator) and lets you understand a codebase without reading code. The same map is shown in several views; clicking an item lights everything before and after it.
+
+Repo: `github.com/zakzc/codemap-viewer`, branch `main`. macOS is the target (the launcher script is macOS-only; Tauri itself builds elsewhere).
+
+## Documents
+
+| File | What it is |
+|---|---|
+| `spec.md` | The current spec (v2): features, scope, decisions, pitfalls, open questions |
+| `progress.md` | Milestones M0–M22 with task checklists and a dated log |
+| `README.md` | How to run, test and build; what each view does |
+| `docs/codemap.schema.json` | The `codemap/1` format |
+| `docs/spec-1-viewer-v1.md`, `spec-3-visualiser.md`, `spec-4-views-and-sidebar.md` | Archived earlier specs (kept as written) |
+| `docs/Refs/` | Reference images the design follows (tree, sidebar) |
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `npm run dev` / `npm run tauri dev` | Vite dev server / the app in dev mode |
+| `npm test` | `node --test src/**/*.test.ts` (Node's test runner on `.ts` files; pure logic only, no DOM) |
+| `npx tsc --noEmit` | Type check (strict) |
+| `npm run build` | `tsc && vite build` |
+| `npm run launcher` | `tauri build --bundles app`, then `scripts/install-mac.sh` copies `Codemap Viewer.app` to `~/Applications`. Copy it to `/Applications` too if you open it from there |
+| `cargo test` (in `src-tauri`) | Rust tests (recent maps, safe paths, repo paths, source slices) |
+
+The app is unsigned: the first launch needs right-click → Open.
+
+## Dependencies
+
+Runtime: `react`, `react-dom`, `@tauri-apps/api`, `elkjs` (graph layout, in a web worker). Rust: `tauri`, `tauri-plugin-dialog`, `serde`, `serde_json`. Everything else is hand-written: pan/zoom, windowing, fuzzy search, Tarjan, squarified treemap, tree layout, icons. Adding a dependency needs a decision.
+
+## Layers
+
+```
+ ┌──────────── React UI (src/) ────────────┐        ┌──── Rust (src-tauri/src) ────┐
+ │ App → Sidebar + one view + side panel   │ invoke │ file dialog, confined reads, │
+ │ views read a shared store and `Interaction` ─────▶ recent maps, repo paths,       │
+ │ pure builders do the work (tested)      │        │ source slices, open in editor│
+ └─────────────────────────────────────────┘        └──────────────────────────────┘
+```
+
+Principle: **logic is pure and tested** (builders, layouts, highlight, insights); components only draw. Everything visual is derived from the loaded map plus a small store.
+
+## Data model (`src/model/`)
+
+- `types.ts`: `CodeNode`, `CodeEdge`, `NodeKind`/`EdgeKind` (const arrays), `CodemapDocument`, `LoadedMap` (`manifest`, `nodes`, `edges`, `indexes`, `loadedShards`, `skipped`), `Result<T>`.
+- `loader.ts`: hand-written guards (`parseDocument`, `parseCodemapText`). Malformed entries are skipped and counted, never thrown. Only data a shipped feature uses is kept (the rest is dropped at load); `changes-with` edges are dropped.
+- `indexes.ts`: `childrenByParent`, `outgoing`, `incoming`, `ancestors` (stops at a missing parent or a cycle).
+- `shards.ts`, `sharding.ts`: a map can be a manifest plus `shards/`. `loadCodemap(readFile)`, `readShard`, `mergeShard` (immutable), `needsShard`, `unloadedShardOf`, `linkEdges` (loaded edges plus rollup stand-ins for unloaded shards).
+- `resolve.ts`: `nearestVisible`, `resolveLines` (merge edges to the nearest visible item, sum counts, drop self-loops), `lineKey`.
+- Also: `history.ts` (commit search, `commitsTouching`), `search.ts` (fuzzy), `features.ts`, `libraries.ts`, `overview.ts`, `palette.ts` (language and role colours), `recent.ts`, `views.ts` (`ViewMode`, `VIEWS` registry).
+
+## State (`src/store/`)
+
+`viewerStore.ts` is one module-level state read with `useSyncExternalStore` (`useViewer()`); actions are plain exported functions. Fields: `map`, `view`, per-view state (`openCards`, `treeExpanded`/`treeIsolated`, `nestedExpanded`/`nestedIsolated`, `renderExpanded`, `depLevel`, `treemapRoot`/`treemapColour`), `selection` (`{ pinned }`), `mode` (path/direct), `kindFilter`, `includeLibraries`, `activeCommit`, `lens`, `focusedCard`, `loadingShards`, `repoPath`, `reveal`, `error`.
+
+- **Click-to-highlight:** a click pins (`togglePin`); hover only changes CSS. Esc order: commit → lens → tree/nested isolation → focus view → pin.
+- **Switching view** keeps the pin and reveals it in the target view (`setView`, `hierarchyReveal`, `renderReveal`). The File tree and the Tree diagram share `treeExpanded`/`treeIsolated`; Nested has its own.
+- **Shards:** actions that open a folder in an unloaded shard load it first (`afterShards`; stale-request guards with an epoch).
+
+## The highlight pipeline (shared by every view)
+
+`canvas/useInteraction.ts` → `resolveLines(edges, indexes, visibleIds, kinds)` → `highlight/traverse.ts` `computeHighlight` (Path: whole chain before and after, cycle-safe; Direct: one line away; a folder or file selects with its descendants) → `canvas/interaction.ts` `pathSides`/`rowClasses`. Views never compute highlight themselves. Colours: before = orange (`--in`), after = blue (`--out`); ancestors of lit items stay lit; the rest dims. A view may pass its own `edges` (tree views use `tree/libraryLinks.ts` `treeEdges`, so library lines land on rows and groups).
+
+Lenses (`highlight/lens.ts`: feature, tool, load path) and the commit view dim everything but their items, in every view.
+
+## Views
+
+One registry entry (`model/views.ts`), one component, one sidebar icon (`sidebar/icons.tsx` `VIEW_ICONS`, exhaustive).
+
+| View | Folder | How |
+|---|---|---|
+| Component (default) | `canvas/`, `layout/` | Expandable cards with rows; ELK layered layout in a worker (`layout/elk.worker.ts`), animated re-layout, minimap, nesting and relationship lines |
+| File tree | `tree/` | Virtualised `role="tree"` list in the `tree` command style plus tags, extension badges, size bars, relation rows under the pinned row, isolation with breadcrumb |
+| Tree diagram | `chart/` | Top-down boxes with orthogonal connectors and tiers (after diagram-design `tree.png`); `layoutChart` is pure and iterative |
+| Nested | `nested/` | Boxes inside boxes; a click pins and shows only that box, bigger, with a Back bar |
+| Render tree | `render/` | ELK top-down flow chart of what renders what, nodes coloured by role (`roles.ts`) |
+| Dependencies | `graph/` | Arc diagram on one axis (package/directory/file), fan-in sizes, cycles by iterative Tarjan (`scc.ts`) |
+| Treemap | `treemap/` | Squarified, area = `loc`, colour by language or commit count, drill-down |
+| Layers | `layers/` | UI / Logic / Server / Libraries bands by symbol kind, aggregated arrows, against-the-flow in the accent |
+
+Common building blocks: `canvas/useViewport.ts` + `viewport.ts` (pan, wheel, pinch, fit, centre), `canvas/FloatingBar.tsx` (Fit, zoom, view-specific buttons), `canvas/ViewControls.tsx` (Path/Direct, Kinds), `canvas/StatusPill.tsx`, `panels/ColourCode.tsx` (legend per view), `tree/treeRows.ts` (`buildTreeRows`, used by tree, Nested and Tree diagram).
+
+## Panels and chrome
+
+- `sidebar/`: expanded and icon-only layout, groups Maps / View / Explore / Display, recent maps, footer info. State in `localStorage`: `codemap-viewer.sidebar-collapsed`. `ThemeSwitch.tsx` (top right of the canvas) + `useTheme.ts` set `<html data-theme>` before first paint; key `codemap-viewer.theme`; follows the system until a choice is made.
+- `panels/`: `Details` (pinned item; tabs Details/Source), `Insights` (facts + "Ask Claude" brief), `CommitPanel`, `LensPanel`, `Overview` (language bar and parts from `notes`), `Search` (code and commits, `/` or ⌘K), `SourcePreview`, `RecentMaps`, `LensMenus`.
+- `insights/insights.ts` (`insightsFor`, `insightLines`) and `insights/brief.ts` (`claudeBrief`): pure; nothing is sent anywhere; map strings are fenced as data; no absolute paths; source only if the box is ticked.
+
+## Rust side (`src-tauri/src/`)
+
+`src/settings/` is an empty placeholder. Commands (registered in `lib.rs`): `open_codemap_file` (native picker, async), `get_recent_maps`, `open_recent_map`, `clear_recent_maps`, `read_codemap_file`, `get_repo_path`, `pick_repo_path`, `read_source_lines`, `open_in_editor`. TS wrappers: `src/tauri/commands.ts`.
+
+- **Read confinement:** reads are limited to the folder of the opened file (`safe_path.rs`: no absolute paths, no `..`, no escaping symlinks). `open_recent_map` only accepts paths already in the saved list.
+- Per-machine files in the app data dir: `recent-maps.json` (last 10, `recent_maps.rs`), `repo-paths.json` (project key → repo folder, `repo_paths.rs`). Corrupt files read as empty.
+- `source.rs`: 2 MB cap, UTF-8 only, 400-line cap; `editor.rs`: `code -g`, then `xed -l`. Both are confined to the saved repo folder.
+- Window 1280×800, `csp: null`, bundle id `com.codemap.viewer`.
+
+## Conventions
+
+- TypeScript strict; no `any`; no nested ternaries (use a function or `if`); no new dependency without a decision.
+- TDD for spec work: test first, then code. Never delete or weaken a test to pass.
+- Keep only data a shipped feature uses.
+- Update `spec.md` and `progress.md` whenever behaviour or design changes; close each milestone with a test and security review.
+- Commit and push only when asked; commit messages trace back to the spec/milestone.
+- Tests run with Node's runner on pure modules; React components are checked by `tsc`, `vite build`, data-driven scripts on real maps, and by use (no browser is available for automated visual checks, so recent views are marked "not seen in a real window" in `progress.md`).
+
+## Where to start for common changes
+
+| Change | Touch |
+|---|---|
+| New view | pure builder + test, component, `model/views.ts`, `VIEW_ICONS`, `App.tsx` `viewElement`, `ColourCode.tsx`, store fields if it has state, `setView` reveal |
+| New edge/node kind | `model/types.ts` arrays, loader guard, palette/legend, any exhaustive record (`layerOf`, `VIEW_ICONS`) |
+| New command | Rust fn + `generate_handler!`, wrapper in `src/tauri/commands.ts`, confinement via `safe_path` |
+| Colour or theme | CSS variables in `src/canvas/canvas.css` (light `:root`, dark `:root[data-theme="dark"]`) |

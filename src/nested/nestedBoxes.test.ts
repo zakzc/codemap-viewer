@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { loadFixture } from "../model/fixtures.ts";
 import { LIBRARIES_ID, buildTreeRows } from "../tree/treeRows.ts";
 import type { TreeRow } from "../tree/treeRows.ts";
-import { MAX_SHADE, buildNestedBoxes, initialNestedExpanded, shadeLevel } from "./nestedBoxes.ts";
+import { MAX_SHADE, buildNestedBoxes, clickAction, initialNestedExpanded, shadeLevel } from "./nestedBoxes.ts";
 
 const row = (id: string, depth: number): TreeRow => ({ id, kind: "directory", name: id, depth, canExpand: false, expanded: false, badges: [], hasNote: false });
 
@@ -62,4 +62,12 @@ test("the first nested view opens project, packages and directories but not file
   const ids = buildTreeRows(map, open, {}).map((r) => r.id);
   assert.deepEqual(ids, ["project:", "pkg:app", "dir:src", "file:a", "dir:empty"]);
   assert.ok(!open.has(LIBRARIES_ID));
+});
+
+test("click on a box: pin it (unless it is already pinned) and show only it (unless it already is)", () => {
+  assert.deepEqual(clickAction(null, null, "dir:a", "directory"), { pin: true, isolate: true });
+  assert.deepEqual(clickAction("dir:a", null, "dir:a", "directory"), { pin: false, isolate: true });
+  assert.deepEqual(clickAction("dir:a", "dir:a", "dir:a", "directory"), { pin: false, isolate: false });
+  assert.deepEqual(clickAction(null, "dir:a", "dir:a", "directory"), { pin: true, isolate: false });
+  assert.deepEqual(clickAction(null, null, "sym:x", "function"), { pin: true, isolate: false }, "a symbol chip cannot be shown alone");
 });

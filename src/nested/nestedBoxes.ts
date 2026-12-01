@@ -41,3 +41,10 @@ export function initialNestedExpanded(map: LoadedMap): Set<NodeId> {
   }
   return open;
 }
+
+const ISOLATABLE_KINDS: ReadonlySet<string> = new Set(["project", "package", "directory", "file"]);
+
+/** What a click on a box does: pin it (unless it is already pinned) and show only it (unless it already is, or it is a symbol chip). */
+export function clickAction(pinnedId: NodeId | null, isolatedId: NodeId | null, id: NodeId, kind: string): { pin: boolean; isolate: boolean } {
+  return { pin: pinnedId !== id, isolate: ISOLATABLE_KINDS.has(kind) && isolatedId !== id };
+}

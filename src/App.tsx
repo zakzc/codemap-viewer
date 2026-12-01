@@ -1,4 +1,5 @@
 import { Canvas } from "./canvas/Canvas.tsx";
+import { TreeChart } from "./chart/TreeChart.tsx";
 import { Layers } from "./layers/Layers.tsx";
 import { Treemap } from "./treemap/Treemap.tsx";
 import { Dependencies } from "./graph/Dependencies.tsx";
@@ -90,6 +91,17 @@ function App() {
   };
 
   const viewElement = (loaded: LoadedMap): ReactNode => {
+    if (view === "chart") {
+      return (
+        <TreeChart map={loaded} kinds={kindFilter} selection={selection} mode={mode} commit={commit ?? null} lens={lens}
+          includeLibraries={includeLibraries} expanded={treeExpanded} isolated={treeIsolated} reveal={reveal}
+          onToggle={toggleTreeNode} onIsolate={isolateTree} onPin={togglePin}
+          onClearAll={clearAll} onEscape={escape} onCollapseAll={collapseTree} onExpandLevel={expandTreeLevel}
+          overlay={colourCodeOpen ? <ColourCode map={loaded} view={view} /> : undefined}
+          barControls={<ViewControls mode={mode} onMode={setMode} kindFilter={kindFilter} onToggleKind={toggleKind} />}
+        />
+      );
+    }
     if (view === "layers") {
       return (
         <Layers map={loaded} kinds={kindFilter} selection={selection} mode={mode} commit={commit ?? null} lens={lens}

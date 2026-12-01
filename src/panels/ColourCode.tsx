@@ -23,6 +23,19 @@ function legendGroup(view: ViewMode) {
       </>
     );
   }
+  if (view === "chart") {
+    return (
+      <>
+        <h3>Tree diagram</h3>
+        <ul>
+          <li><span className="dot" style={{ background: "var(--root)" }} aria-hidden="true" />Root (first tier)</li>
+          <li>White box: a folder or package; grey box: a file, symbol or library</li>
+          <li>Tag in the corner: what it is; ↓ used by · ↑ uses</li>
+          <li>Round button: open or close; double-click shows only that part</li>
+        </ul>
+      </>
+    );
+  }
   if (view === "layers") {
     return (
       <>

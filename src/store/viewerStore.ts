@@ -156,7 +156,7 @@ export function setView(view: ViewMode): void {
   }
   revealToken += 1;
   const reveal = { id: pinned.id, token: revealToken };
-  if (view === "tree" || view === "nested") {
+  if (view === "tree" || view === "nested" || view === "chart") {
     setState({ ...state, view, ...hierarchyReveal([pinned.id], map), reveal });
     return;
   }
@@ -366,7 +366,7 @@ export function clearAll(): void {
 export function escape(): void {
   if (state.activeCommit !== null) setState({ ...state, activeCommit: null });
   else if (state.lens !== null) setState({ ...state, lens: null });
-  else if (state.view === "tree" && state.treeIsolated !== null) setState({ ...state, treeIsolated: null });
+  else if ((state.view === "tree" || state.view === "chart") && state.treeIsolated !== null) setState({ ...state, treeIsolated: null });
   else if (state.view === "nested" && state.nestedIsolated !== null) setState({ ...state, nestedIsolated: null });
   else if (state.focusedCard !== null) clearAll();
   else if (state.selection.pinned !== null) setState({ ...state, selection: { ...state.selection, pinned: null } });
@@ -395,7 +395,7 @@ function hierarchyReveal(ids: readonly NodeId[], map: LoadedMap): HierarchyState
 /** The tree and nested views must scroll to the first of the ids; the canvas keeps its view. */
 function treeScroll(ids: readonly NodeId[]): Pick<ViewerState, "reveal"> | Record<string, never> {
   const first = ids[0];
-  if ((state.view !== "tree" && state.view !== "nested") || first === undefined) return {};
+  if ((state.view !== "tree" && state.view !== "nested" && state.view !== "chart") || first === undefined) return {};
   revealToken += 1;
   return { reveal: { id: first, token: revealToken } };
 }
@@ -486,5 +486,5 @@ export function setRepoPath(repoPath: string | null): void {
 export function scrollToNode(id: NodeId): void {
   if (!state.map?.nodes.has(id)) return;
   revealToken += 1;
-  setState({ ...state, ...(state.view === "tree" || state.view === "nested" ? hierarchyReveal([id], state.map) : {}), ...(state.view === "render" ? renderReveal(id, state.map) : {}), reveal: { id, token: revealToken } });
+  setState({ ...state, ...(state.view === "tree" || state.view === "nested" || state.view === "chart" ? hierarchyReveal([id], state.map) : {}), ...(state.view === "render" ? renderReveal(id, state.map) : {}), reveal: { id, token: revealToken } });
 }

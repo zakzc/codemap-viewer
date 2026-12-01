@@ -62,14 +62,15 @@ All commands are in the left sidebar, in groups: **Maps** (Open codemap…, Open
 The **View** group of the sidebar switches how the same map is shown; the pinned item, Path/Direct, the Kinds filter, Include Libraries, search, features, tools and commits are shared.
 
 - **Component view**: expandable cards with relationship lines.
-- **File tree**: the repo as an indented tree (folders, files, symbols). Each row shows its language dot, size bar and `↓ used by ↑ uses` counts; every folder collapses on its own, and **◎ Show only this** isolates a subtree (breadcrumb ✕ or Esc leaves it). Click a row to light its whole path (orange before, blue after); the pinned row lists what uses it and what it uses right under it.
+- **File tree**: the repo as an indented tree (folders, files, symbols). Each row shows tags (ROOT, PKG, DIR; symbols by layer), an extension badge in the language colour, a size bar and `↓ used by ↑ uses` pills; every folder collapses on its own, and **◎ Show only this** isolates a subtree (breadcrumb ✕ or Esc leaves it). Click a row to light its whole path (orange before, blue after); the pinned row lists what uses it and what it uses right under it.
 
 - **Render tree**: a top-down flow chart of what renders what (components, hooks, stores; turn on `calls` or `uses` in Kinds for more), coloured by role, with `lazy` / `if` labels on the edges. `+N` / `−` opens and closes a node.
 - **Dependencies**: an arc diagram; items in tree order on one axis (level: Package, Directory, File), one arc per dependency, circle size = used by, cycles in a separate colour. The **Imports** button hides or shows the imports.
 - **Treemap**: area = lines of code, folders hold their files (three levels at a time); colour by Language or Changes (commits in `history`). Double-click a folder to open it, breadcrumb to go back.
+- **Tree diagram**: the folders, files and symbols as a top-down diagram with connector lines, tiers and a legend (after diagram-design's `tree`); it shares the File tree's open/closed state.
 - **Layers**: bands UI / Logic / Server / Libraries from the kind of each file's symbols; files as chips grouped by package; arrows between layers with counts, against-the-flow in a separate colour.
 - **Insights and Ask Claude** (Details panel, every view): facts about the clicked item (what it holds, who uses it and what it uses by folder, direction between sibling folders, role signals, history), and a ready-to-paste text for Claude with a Copy button and an optional source preview. Nothing is sent from the app.
-- **Nested**: containment as boxes inside boxes (project ⊃ package ⊃ folder ⊃ file ⊃ symbols), the label on each box's border and a darker fill per level, so the depth of the nesting reads at a glance. It has its own open/closed state, so it can differ from the File tree.
+- **Nested**: containment as boxes inside boxes (project ⊃ package ⊃ folder ⊃ file ⊃ symbols), the label on each box's border and a darker fill per level, so the depth of the nesting reads at a glance. It has its own open/closed state, so it can differ from the File tree. A click on a box shows only that box, bigger, with a **← Back** button (or Esc) to the full view.
 
 Click an item to light its path; hovering lights nothing. **Recent** (next to *Open codemap…*) reopens maps opened before.
 
