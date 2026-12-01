@@ -1,10 +1,11 @@
 import { Canvas } from "./canvas/Canvas.tsx";
+import { TreeView } from "./tree/TreeView.tsx";
 import { ViewControls } from "./canvas/ViewControls.tsx";
 import { VIEWS } from "./model/views.ts";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { Commit, LoadedMap } from "./model/types.ts";
-import { clearAll, closeCommit, escape, focusCard, revealAndPin, scrollToNode, setMode, setRepoPath, setView, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, expandRows, toggleCard, toggleKind, toggleLibraries, togglePin, useViewer } from "./store/viewerStore.ts";
+import { clearAll, closeCommit, escape, focusCard, revealAndPin, scrollToNode, setMode, setRepoPath, setView, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, collapseTree, expandRows, expandTreeLevel, isolateTree, toggleCard, toggleTreeNode, toggleKind, toggleLibraries, togglePin, useViewer } from "./store/viewerStore.ts";
 import { findCommit } from "./model/history.ts";
 import { CommitPanel } from "./panels/CommitPanel.tsx";
 import { Details } from "./panels/Details.tsx";
@@ -29,7 +30,7 @@ async function openRecent(path: string): Promise<void> {
 }
 
 function App() {
-  const { map, view, openCards, kindFilter, focusedCard, includeLibraries, selection, mode, activeCommit, lens, loadingShards, repoPath, reveal, error } = useViewer();
+  const { map, view, openCards, treeExpanded, treeIsolated, kindFilter, focusedCard, includeLibraries, selection, mode, activeCommit, lens, loadingShards, repoPath, reveal, error } = useViewer();
   const hasLibraries = useMemo(
     () => map !== null && [...map.nodes.values()].some((node) => node.kind === "external"),
     [map],
@@ -135,6 +136,15 @@ function App() {
       {error && <div className="error" role="alert">{error}</div>}
       {map ? (
         <div className="workspace">
+        {view === "tree" ? (
+        <TreeView map={map} kinds={kindFilter} selection={selection} mode={mode} commit={commit ?? null} lens={lens}
+          includeLibraries={includeLibraries} expanded={treeExpanded} isolated={treeIsolated} reveal={reveal} repoPath={repoPath}
+          onToggle={toggleTreeNode} onIsolate={isolateTree} onPin={togglePin} onSelectNode={revealAndPin}
+          onClearAll={clearAll} onEscape={escape} onCollapseAll={collapseTree} onExpandLevel={expandTreeLevel} onError={showError}
+          overlay={colourCodeOpen ? <ColourCode map={map} /> : undefined}
+          barControls={<ViewControls mode={mode} onMode={setMode} kindFilter={kindFilter} onToggleKind={toggleKind} />}
+        />
+        ) : (
         <Canvas map={map} openCards={openCards} kinds={kindFilter}
           focusedCard={focusedCard}
           includeLibraries={includeLibraries}
@@ -153,6 +163,7 @@ function App() {
           overlay={colourCodeOpen ? <ColourCode map={map} /> : undefined}
           barControls={<ViewControls mode={mode} onMode={setMode} kindFilter={kindFilter} onToggleKind={toggleKind} />}
          />
+        )}
         {sidePanel(map, commit ?? null)}
         </div>
       ) : (

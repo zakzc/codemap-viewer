@@ -36,6 +36,12 @@ export interface TreeOptions {
   includeLibraries?: boolean;
 }
 
+/** Folders and files select with everything below them (like a card header); symbols and libraries select alone. */
+export function selectionKindOf(kind: TreeRowKind): "row" | "card" {
+  if (kind === "project" || kind === "package" || kind === "directory" || kind === "file") return "card";
+  return "row";
+}
+
 const FOLDER_KINDS: ReadonlySet<NodeKind> = new Set(["project", "package", "directory"]);
 
 /** Same first view as the cards: the project and its packages open. */

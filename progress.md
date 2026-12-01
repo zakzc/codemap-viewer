@@ -25,16 +25,17 @@ Spec: [spec.md](spec.md) (Spec 4, views; M0–M11 spec in [docs/spec-viewer-v1.m
 | M12 | Views foundation: shared `useInteraction`, `view` in the store, top view buttons (Component view unchanged) | **Done** (2026-12-01) |
 | M13 | File tree: pure model with tests (rows, isolation, relations) | **Done** (2026-12-01) |
 | M13.5 | Recent maps: reopen previously opened codemap files from a menu and the start screen | **Done** (2026-12-01), not tried in a real window |
-| M14 | File tree: UI, windowing, keyboard, highlight, collapse/isolate | Not started |
+| M14 | File tree: UI, windowing, keyboard, highlight, collapse/isolate | **Built** (2026-12-01); not seen in a real window |
 | M15 | File tree: libraries, lenses, search/commit reveal, docs | Not started |
 | M16 | Render tree (flow chart) | Not started |
 | M17 | Dependencies (arc diagram, hubs, cycles) | Not started |
 | M18 | Treemap (size, language/changes) | Not started |
 | M19 | Layers | Not started |
+| M20 | Insights (no AI) in Details + a copy-paste brief for Claude | Not started |
 
 ## Doing
 
-- Nothing yet (Spec 4 written; M11.5–M13.5 done, M14–M19 not started). M10 stays open for the UI items you add after use tests (OQ 21).
+- Nothing yet (Spec 4 written; M11.5–M13.5 done, M14 built (needs your check in the app), M15–M19 not started). M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -165,21 +166,21 @@ M13.5 — Recent maps (TDD: Rust and TS tests first)
 
 M14 — File tree UI
 
-* [ ] Store: `treeExpanded`, `treeIsolated`, `toggleTreeNode`, `isolateTree`, `collapseTree`, `expandTreeLevel`
-* [ ] `TreeView.tsx` + `tree.css`: windowed list (28 px rows, overscan), `role="tree"`, roving tabindex
-* [ ] `TreeRowView.tsx`: chevron on every expandable level, icon, name, language dot, badges, note marker, `loc`, size bar, `↓N ↑M`; memoised
-* [ ] **Show only this** on folder rows + breadcrumb with ✕; Esc leaves the isolation
-* [ ] Hover/pin, before/after tints, left bar, ancestors lit, dimming, `aria-label` suffix (shared `rowClasses`)
-* [ ] `RelationRows.tsx` under the pinned row (click reveals and pins; ↗ opens the editor at `at`)
-* [ ] Keyboard: ↑/↓/←/→/Home/End/Enter/Space/Esc
-* [ ] Tree bar: Collapse all, Expand one level, Path/Direct, Kinds; 2,000-row notice
-* [ ] Expanding a folder in an unloaded shard loads it through the store (no duplicated loader code)
-* [ ] Check on news-hub and frostwire: switching view keeps the pin; hover speed on the large map
-* [ ] Milestone review
+* [x] Store (also `view` gains `"tree"`, `setView` reveals the pinned item in the target view, Esc leaves the isolation before the focus view, `revealAndPin` expands the tree): `treeExpanded`, `treeIsolated`, `toggleTreeNode`, `isolateTree`, `collapseTree`, `expandTreeLevel`
+* [x] `TreeView.tsx` + `tree.css`: windowed list (28 px rows, overscan), `role="tree"`, roving tabindex
+* [x] `TreeRowView.tsx`: chevron on every expandable level, icon, name, language dot, badges, note marker, `loc`, size bar, `↓N ↑M`; memoised
+* [x] **Show only this** on folder rows + breadcrumb with ✕; Esc leaves the isolation
+* [x] Hover/pin, before/after tints, left bar, ancestors lit, dimming, `aria-label` suffix (shared `rowClasses`)
+* [x] `RelationRows.tsx` under the pinned row (click reveals and pins; ↗ opens the editor at `at`)
+* [x] Keyboard: ↑/↓/←/→/Home/End/Enter/Space/Esc
+* [x] Tree bar: Collapse all, Expand one level, Path/Direct, Kinds; 2,000-row notice
+* [x] Expanding a folder in an unloaded shard loads it through the store (no duplicated loader code) (no per-row spinner; the toolbar shows `loading …`)
+* [ ] Check on news-hub and frostwire in the real app: switching view keeps the pin; scrolling and click speed on the large map (not done: no browser is installed here for an automated check, and it was not opened in the app)
+* [~] Milestone review (tests: 108 pass (9 new for items, library links, selection kind), tsc and `vite build` clean; security: all text is rendered as text, no new commands or dependencies; open in editor reuses the confined `open_in_editor`; closes after your check in the app)
 
 M15 — File tree integration
 
-* [ ] Libraries group in the tree, versions, pin only
+* [x] Libraries group in the tree, versions, pin only (built in M14: group per category, lines land on the library, its group or the Libraries row; `tree/libraryLinks.ts`)
 * [ ] Lenses (feature, tool, load path) and commit view in the tree: lit rows, ancestors expanded, `#n` markers
 * [ ] Search result, commit file and Overview "Show on map" reveal in the tree (and still work in Component view after switching back)
 * [ ] Color code panel: "dot = language, bar = size"
@@ -219,3 +220,18 @@ M19 — Layers
 * [ ] Hover/pin tints; 2,000-item notice
 * [ ] README; `npm run launcher`
 * [ ] Milestone review
+
+M20 — Insights and the Claude brief (TDD; after the views, or earlier if you prefer)
+
+* [ ] Test + `insightsFor`: composition (files, counts by kind, `loc`, language shares, `hiddenSymbols`); node with no children; unknown id gives nothing
+* [ ] Test: `usedBy` / `uses` grouped by the nearest `directory`/`package` of the other end, subtree edges excluded, edge kinds counted, top 8, dangling ends skipped; libraries listed by name
+* [ ] Test: `twoWay` / `oneWay` between sibling folders (`controllers → data`, never back; two-way pair)
+* [ ] Test: signals (`entry` tag or entrypoint, `hub` tag, nothing uses it, fan-in rank among siblings) and history (`commitsTouching`, 3 recent subjects, most changed files)
+* [ ] Test: `partial` is true when the subtree belongs to an unloaded shard
+* [ ] Test + `insightLines`: one sentence per non-empty fact, no sentence for empty ones, singular/plural
+* [ ] Test + `claudeBrief`: contains item, children, connections, history and the questions; cuts lists with "+N more"; stays under the size cap; fences codemap strings as data; has no repo path and no file contents unless a source block is passed in; says when counts are partial
+* [ ] `panels/Insights.tsx`: **Insights** section and **Ask Claude** section (read-only text box, **Copy**, clipboard failure falls back to selecting the text with a message); placed in `Details.tsx` after the connection lists; memoised per `(map, id)`
+* [ ] Works from every view (it hangs off the pinned item); check on news-hub (a folder, a file, a symbol, a library) and on a sharded map
+* [ ] **Include source preview** checkbox in Ask Claude (off by default; only for a file or symbol with a repo folder set; 60 lines via `read_source_lines`; failure shows a message and the brief stays valid; test that `claudeBrief` adds a fenced source block only when given one)
+* [ ] README, update `spec.md`
+* [ ] Milestone review (tests, security: no network, nothing sent, strings fenced)

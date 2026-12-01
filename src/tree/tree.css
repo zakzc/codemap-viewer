@@ -1,0 +1,31 @@
+.tree-wrap { flex-direction: column; }
+.tree-view { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.tree-crumbs { padding: 6px 12px; border-bottom: 1px solid var(--card-border); font-size: 13px; }
+.tree-scroll { flex: 1; min-height: 0; overflow: auto; padding-bottom: 72px; }
+.tree-row, .tree-relation {
+  position: absolute; left: 0; right: 0; height: 28px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 13px; padding-right: 12px;
+}
+.tree-row { cursor: pointer; border-left: 3px solid transparent; }
+.tree-row:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.tree-row:focus-visible { outline: 1.5px solid var(--accent); outline-offset: -1.5px; }
+.tree-row.row-selected { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.tree-row.row-before { background: color-mix(in srgb, var(--in) 14%, transparent); border-left-color: var(--in); }
+.tree-row.row-after { background: color-mix(in srgb, var(--out) 14%, transparent); border-left-color: var(--out); }
+.tree-row.row-both { background: color-mix(in srgb, var(--in) 7%, color-mix(in srgb, var(--out) 7%, transparent)); border-left-color: var(--in); }
+.tree-row.dimmed, .tree-row.dimmed .tree-size { opacity: 0.25; }
+.tree-size { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--muted); opacity: 0.35; pointer-events: none; }
+.tree-chevron { width: 18px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; text-align: center; }
+.tree-icon { width: 16px; text-align: center; color: var(--muted); }
+.tree-lang { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.tree-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tree-marks, .tree-meta { color: var(--muted); font-size: 11px; }
+.tree-fill { flex: 1; }
+.tree-counts { font-size: 11px; }
+.tree-isolate { visibility: hidden; padding: 0 4px; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.tree-row:hover .tree-isolate, .tree-row:focus-visible .tree-isolate { visibility: visible; }
+.tree-relation { color: var(--muted); font-size: 12px; background: color-mix(in srgb, var(--muted) 6%, transparent); }
+.tree-relation-title { font-weight: 600; text-transform: none; }
+.tree-relation-before .link { color: var(--in); }
+.tree-relation-after .link { color: var(--out); }
+@media (prefers-reduced-motion: reduce) { .tree-row { transition: none; } }

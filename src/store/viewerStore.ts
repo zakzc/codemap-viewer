@@ -12,6 +12,7 @@ import { needsShard, shardsForIds } from "../model/sharding.ts";
 import type { ShardRef } from "../model/types.ts";
 import { DEFAULT_VIEW } from "../model/views.ts";
 import type { ViewMode } from "../model/views.ts";
+import { initialTreeExpanded, revealInTree } from "../tree/treeRows.ts";
 import { closeCard, initialOpenCards, openCard, revealNode } from "./openCards.ts";
 
 export interface ViewerState {
@@ -19,6 +20,10 @@ export interface ViewerState {
   /** How the map is laid out (the buttons at the top). */
   view: ViewMode;
   openCards: ReadonlySet<NodeId>;
+  /** File tree: rows that are expanded (node ids, `libraries`, `tools:<category>`). */
+  treeExpanded: ReadonlySet<NodeId>;
+  /** File tree: show only this node and what is below it; null = the whole tree. */
+  treeIsolated: NodeId | null;
   /** Card shown with only what comes after it (to its right); null = whole map. */
   focusedCard: NodeId | null;
   /** Library cards (external dependencies) on the left of the code. */
@@ -41,7 +46,7 @@ export interface ViewerState {
   error: string | null;
 }
 
-let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), focusedCard: null, includeLibraries: false, selection: { pinned: null }, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
+let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), treeExpanded: new Set(), treeIsolated: null, focusedCard: null, includeLibraries: false, selection: { pinned: null }, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
 const listeners = new Set<() => void>();
 
 /** Bumped whenever another map is shown: shard reads that finish later belong to the old map and are dropped. */
@@ -102,7 +107,7 @@ export function useViewer(): ViewerState {
 export function showMap(map: LoadedMap): void {
   epoch += 1;
   inFlight.clear();
-  setState({ ...state, map, view: DEFAULT_VIEW, openCards: initialOpenCards(map), focusedCard: null, selection: { pinned: null }, activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, error: null });
+  setState({ ...state, map, view: DEFAULT_VIEW, openCards: initialOpenCards(map), treeExpanded: initialTreeExpanded(map), treeIsolated: null, focusedCard: null, selection: { pinned: null }, activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, error: null });
 }
 
 export function showError(error: string): void {
@@ -124,10 +129,59 @@ export function toggleCard(id: NodeId): void {
   setState({ ...state, openCards: next, focusedCard });
 }
 
-/** Switches the layout; selection, lens, commit and filters are kept. */
+/** Switches the layout; selection, lens, commit and filters are kept, and the pinned item is made visible in the new view. */
 export function setView(view: ViewMode): void {
   if (state.view === view) return;
-  setState({ ...state, view });
+  const { map } = state;
+  const pinned = state.selection.pinned;
+  if (!map || pinned === null) {
+    setState({ ...state, view, reveal: null });
+    return;
+  }
+  revealToken += 1;
+  const reveal = { id: pinned.id, token: revealToken };
+  if (view === "tree") {
+    setState({ ...state, view, ...treeReveal(pinned.id, map), reveal });
+    return;
+  }
+  setState({ ...state, view, openCards: revealNode(state.openCards, pinned.id, map), reveal });
+}
+
+/** Expand or collapse a tree row. Opening a folder in an unloaded shard loads the shard first. */
+export function toggleTreeNode(id: NodeId): void {
+  const { map, treeExpanded } = state;
+  if (!map) return;
+  const node = map.nodes.get(id);
+  const shard = node === undefined || treeExpanded.has(id) ? undefined : needsShard(map, node);
+  if (shard !== undefined) {
+    afterShards([shard], () => toggleTreeNode(id));
+    return;
+  }
+  const next = new Set(treeExpanded);
+  if (!next.delete(id)) next.add(id);
+  setState({ ...state, treeExpanded: next });
+}
+
+/** Show only this node and what is below it (it opens); null leaves the isolation. */
+export function isolateTree(id: NodeId | null): void {
+  if (id === null) {
+    if (state.treeIsolated !== null) setState({ ...state, treeIsolated: null });
+    return;
+  }
+  if (!state.map?.nodes.has(id)) return;
+  setState({ ...state, treeIsolated: id, treeExpanded: new Set([...state.treeExpanded, id]) });
+}
+
+/** Back to the first tree view: project and packages open, no isolation. */
+export function collapseTree(): void {
+  const { map } = state;
+  if (map) setState({ ...state, treeExpanded: initialTreeExpanded(map), treeIsolated: null });
+}
+
+/** Opens the given rows (one level deeper than what is listed). */
+export function expandTreeLevel(ids: readonly NodeId[]): void {
+  if (ids.length === 0) return;
+  setState({ ...state, treeExpanded: new Set([...state.treeExpanded, ...ids]) });
 }
 
 /** Back to the initial view: only the project and its packages open. */
@@ -192,10 +246,11 @@ export function clearAll(): void {
   setState({ ...state, selection: { ...state.selection, pinned: null }, focusedCard: null, activeCommit: null, lens: null });
 }
 
-/** Esc: closes the commit view, then the lens, else leaves the focus view (and its pin), else clears the pin. */
+/** Esc: closes the commit view, then the lens, then the tree isolation, else leaves the focus view (and its pin), else clears the pin. */
 export function escape(): void {
   if (state.activeCommit !== null) setState({ ...state, activeCommit: null });
   else if (state.lens !== null) setState({ ...state, lens: null });
+  else if (state.view === "tree" && state.treeIsolated !== null) setState({ ...state, treeIsolated: null });
   else if (state.focusedCard !== null) clearAll();
   else if (state.selection.pinned !== null) setState({ ...state, selection: { ...state.selection, pinned: null } });
 }
@@ -206,6 +261,12 @@ export function setMode(mode: HighlightMode): void {
 
 let revealToken = 0;
 
+/** Tree state that makes `id` listed: its ancestors expand; the isolation is left when `id` is outside it. */
+function treeReveal(id: NodeId, map: LoadedMap): Pick<ViewerState, "treeExpanded" | "treeIsolated"> {
+  const found = revealInTree(state.treeExpanded, id, map, state.treeIsolated);
+  return { treeExpanded: found.expanded, treeIsolated: found.outsideIsolation ? null : state.treeIsolated };
+}
+
 /** Search result or list item: opens the cards on the node's path, pins its row and scrolls to it. */
 export function revealAndPin(id: NodeId): void {
   const { map } = state;
@@ -214,6 +275,7 @@ export function revealAndPin(id: NodeId): void {
   setState({
     ...state,
     openCards: revealNode(state.openCards, id, map),
+    ...treeReveal(id, map),
     includeLibraries: state.includeLibraries || map.nodes.get(id)?.kind === "external",
     focusedCard: null,
     activeCommit: null,

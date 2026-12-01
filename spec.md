@@ -1,4 +1,4 @@
-# Codemap Viewer — Spec 4: view modes (Component, File tree, Render tree, Dependencies, Treemap, Layers)
+# Codemap Viewer — Spec 4: view modes (Component, File tree, Render tree, Dependencies, Treemap, Layers) and Insights
 
 Builds on the shipped v1 viewer: [docs/spec-viewer-v1.md](docs/spec-viewer-v1.md) (the former `spec.md`, M0–M11; it stays the reference for everything not changed here). Format: `codemap/1`, unchanged.
 
@@ -14,6 +14,9 @@ Add a row of view buttons at the top so the same codemap can be read in differen
 - **Shared by every view:** `selection` (the clicked item), `mode` (Path/Direct), `kindFilter`, `lens`, `activeCommit`, search, Details/Commit/Lens panels, Overview, Color code, `includeLibraries`. Switching view keeps the pin and reveals it in the new view when it can.
 - **Click-to-highlight (M11.5, all views):** the before/after path is lit only when you **click** an item (a simple click pins it; clicking it again, empty space or Esc clears). Hover no longer lights anything: it only gives the plain `:hover` feedback of the control. Keyboard focus does not light the path either; Enter/Space pins. The Details panel, relation rows and status pill follow the pinned item as today. Applies to Component view too.
 - **Recent maps (M13.5):** the app remembers the codemap files you opened (last 10, newest first, per machine). A **Recent** menu in the toolbar (next to **Open codemap…**) and the empty start screen list them; one click opens the map again without the file dialog. Each entry shows the file name and its folder; files that no longer exist are not listed; **Clear recent** empties the list. Opening a recent map behaves exactly like picking it (same loader, same folder confinement for shards).
+- **Insights (M20, all views, no AI):** the Details panel of the pinned item gets two new sections below the connection lists.
+  - **Insights** (facts computed from the codemap, as templated sentences): composition (counts by kind, files, `loc`, language shares), who uses it and what it uses grouped by the folder/package of the other end (edges and files, libraries by name), direction between sibling folders ("`controllers` → `data`, never the reverse" / "two-way with `x`"), role signals (`entry`, `hub` tag, nothing depends on it, rank of fan-in among its siblings), and history (commits touching it, last 3 subjects, most changed files).
+  - **Ask Claude:** a read-only text box with a ready-to-paste brief (what the item is, its children, its connections, its history, then the questions: why is this organised this way, what does each element do, how do they connect) and a **Copy** button. An **Include source preview** checkbox (off by default; shown only for a file or symbol when a repo folder is set) adds the first 60 lines of the file, fenced as data, via the existing confined `read_source_lines`. Nothing is sent anywhere by the viewer; the user pastes it.
 - **File tree** (M13–M15): virtualised `role="tree"` of project → package → directory → file → symbol.
   - Row: chevron, kind icon, name, language dot, badges (`entry`, `hub`, `lazy`, `exported`), note marker, `loc`, `↓N ↑M` in/out counts (rolled up for collapsed folders), `loc` size bar relative to the largest sibling (none for folders).
   - **Every level collapses and expands on its own**; a folder row also has **Show only this** (isolates that subtree: only it and its descendants are listed, with a breadcrumb `project › packages › dir ✕` to leave). Isolation survives switching views and is cleared by the breadcrumb ✕ or Esc.
@@ -38,6 +41,7 @@ Add a row of view buttons at the top so the same codemap can be read in differen
 - New dependencies: windowing, squarified treemap, arc layout, SCC (Tarjan) are hand-rolled; ELK is already a dependency.
 - Drawing links in the file tree (tints + relation rows are enough).
 - Dependency matrix, Before/After delta, git graph (diagram-design types not chosen).
+- AI of any kind inside the viewer, network calls, API keys, or sending anything automatically (M20 only builds text the user copies). No generator change; `note`/`doc` stay as the codemap has them.
 - Persisting view choice, expansion or isolation between launches.
 - Editing anything, or writing to the repo/codemap.
 - Auto-test files beyond the TDD tests named in `progress.md` (user rule: only for spec implementations).
@@ -50,6 +54,7 @@ Add a row of view buttons at the top so the same codemap can be read in differen
 |---|---|
 | `src/highlight/selection.ts`, `src/store/viewerStore.ts`, `src/App.tsx`, `src/canvas/{Canvas,Card,Row,interaction}.ts(x)` (M11.5) | Click-to-highlight: `Selection` = `{ pinned: Sel \| null }`; `selectedOf` returns `pinned`; delete `setHovered`, `Interaction.onHover` and the pointer enter/leave and focus/blur handlers on `Row` and `Card`; keep click = pin / second click = unpin / empty click and Esc = clear. Hover feedback becomes CSS `:hover`; focus ring stays (`:focus-visible`). Status pill idle text "Click to explore". Update `traverse.test.ts` (`selectedOf` test) first. |
 | `src-tauri/src/recent_maps.rs` (new), `src-tauri/src/lib.rs`, `src/tauri/commands.ts`, `src/model/recent.ts` (new, pure), `src/panels/RecentMaps.tsx` (new), `src/App.tsx` (M13.5) | Rust: `recent_maps.json` in the app data dir (list of absolute paths; load tolerates a missing/corrupt file; `push` = move to front, dedupe, cap 10). Commands: `get_recent_maps` (only existing files), `open_recent_map(path)` (accepted **only** if the path is in the saved list and is a file; then sets `OpenedFolder` exactly as `open_codemap_file` does and moves it to the front), `clear_recent_maps`; `open_codemap_file` also records the picked file. TS: wrappers; `recentLabel(path)` → `{ name, folder }` (pure, handles `/` and `\\`); `RecentMaps` menu + start-screen list; the list is reloaded after every open. |
+| `src/insights/insights.ts`, `src/insights/brief.ts` (new, pure), `src/panels/Insights.tsx` (new), `src/panels/Details.tsx` (M20) | `insightsFor(id, map)` → `Insights` (types below) from `map.nodes`, `map.edges`, `map.indexes`, `manifest.history`; `insightLines(insights)` → the sentences; `claudeBrief(id, map, insights)` → the paste text. `Insights.tsx` renders the **Insights** and **Ask Claude** sections (text box + Copy via `navigator.clipboard`, with a select-all fallback) and is placed in `Details.tsx` after the connection lists. Reuses `commitsTouching`, `libraryCategories`, `languageOfPath`, `selectedIds`. |
 | `src/model/views.ts` (new, pure) | `ViewMode`, `VIEWS: readonly { id: ViewMode; label: string }[]`. Adding a view = one entry + one component. |
 | `src/canvas/useInteraction.ts` (new) | Extracted from `Canvas.tsx` (lines 70–140): from `(map, visibleIds, collapsed, kinds, selection, mode, commit, lens)` returns `{ lines, degrees, highlight, sides, commitView, lensView, interaction }`. Every view passes its own `visibleIds`. Component view output must not change. |
 | `src/canvas/Row.tsx` | Extract `rowClasses(side, dimmed, selected)` (tint/bar rules) for reuse by tree rows and nodes in other views. |
@@ -99,6 +104,21 @@ export interface RenderEdge { from: NodeId; to: NodeId; kind: EdgeKind; label?: 
 
 // render/renderGraph.ts
 export type RenderRole = "entry" | "provider" | "component" | "hook" | "store" | "library";  // renderRole(node): pure, one small table
+
+// insights/insights.ts
+export interface GroupCount { id: NodeId; name: string; kind: NodeKind; edges: number; files: number }   // the folder/package of the other end
+export interface Insights {
+  id: NodeId; name: string; kind: NodeKind; path?: string;
+  composition: { files: number; byKind: [NodeKind, number][]; loc: number; languages: { name: string; percent: number }[]; hiddenSymbols: number };
+  usedBy: GroupCount[];            // who depends on it, outside the subtree, top 8
+  uses: GroupCount[];              // what it depends on (folders), top 8
+  libraries: { name: string; edges: number }[];
+  twoWay: string[];                // names of sibling groups it uses and that use it back
+  oneWay: { from: string; to: string }[];   // sibling folders: from → to, never back
+  signals: { entry: boolean; hubTag: boolean; nothingUsesIt: boolean; fanInRank?: { rank: number; of: number } };
+  history: { commits: number; recent: string[]; topFiles: { name: string; commits: number }[] };
+  partial: boolean;                // some shards are not loaded: counts may be incomplete
+}
 
 // graph/arcs.ts
 export type DepLevel = "package" | "directory" | "file";
@@ -164,6 +184,13 @@ App
 | INFERRED | **The list stores file paths only and the Rust side accepts a path for `open_recent_map` only if it is in that list.** → Evidence: `OpenedFolder` is the read-confinement root, so it must never be set from an arbitrary string sent by the page. → Risk: a map moved or renamed disappears from the list (the user picks it again). |
 | INFERRED | **Last 10, newest first, deduped, missing files hidden; no auto-reopen of the last map at launch.** → Evidence: "similar to other apps" (a recent list); launch behaviour was not requested. → Risk: user may want the cap or auto-open changed. |
 | INFERRED | **Entries show file name + folder, not the project name.** → Evidence: the project name is inside the file; reading every recent file at menu time is wasteful and slow. → Risk: several `codemap.json` files look alike; the folder disambiguates. |
+| EXPLICIT | **M20: add insights (what each element is and how it connects) with no AI, and a section below with a text to paste into Claude to get an explanation; no generator-written explanations** (user). |
+| OBSERVED | The codemap has no "why": only structure (`kind`, `parent`, edges, `metrics`), optional `note`/`doc` (Details already shows them first), `tags` (`entry`, `hub`), `history`, `notes.parts`. Reasoning about intent needs a model, so M20 prepares text for one instead of guessing. |
+| INFERRED | **Insights are templated sentences from pure functions; "why" is left to the pasted brief.** → Evidence: only data-backed statements are reliable; the user asked for no AI. → Risk: sentences feel mechanical; mitigated by showing numbers and the same facts in the brief. |
+| INFERRED | **Insights use all real edge kinds, not the view's kind filter,** and group the other end by its nearest `directory`/`package` ancestor. → Evidence: understanding should not change with a display filter; "controllers → data" reads at folder level. → Risk: `calls`/`uses` edges can outnumber imports; counts show the kinds (`imports 12, calls 4`). |
+| INFERRED | **By default the brief contains names, paths, notes, counts and commit subjects and no file contents, capped (about 6,000 characters, source excluded from the cap).** → Evidence: it is pasted into another tool. → Risk: Claude may ask for code; the brief says what is inference and invites questions. |
+| EXPLICIT | **Optional source preview in the brief is OK** (user): checkbox, off by default, first 60 lines of the file, only with a repo folder set. Never the repo path. |
+| INFERRED | **Notes, docs and commit subjects inside the brief are fenced as data** and the brief says so. → Evidence: those strings come from the codemap/repo and could contain instructions. → Risk: low. |
 | EXPLICIT | **Highlighting the sequence of files on hover is hard to follow: highlight on a simple click instead of hover** (user). |
 | OBSERVED | Hover lights the path today: `selectedOf = hovered ?? pinned`; `onHover` is wired on `Row.tsx` and `Card.tsx` (pointer enter/leave and focus/blur), `setHovered` in the store and `App.tsx`; `traverse.test.ts` has a `selectedOf` test that expects the hovered item to win. A click already pins (row click; header click focuses and pins). |
 | INFERRED | **Remove the hover selection entirely** (`Selection` = `{ pinned }`, no `setHovered`/`onHover`), instead of keeping it behind a switch. → Evidence: the request replaces hover with click; hover also caused re-renders of every card on each pointer move. → Risk: users lose the quick preview; a "highlight on hover" toggle could return later if missed. |
@@ -200,6 +227,8 @@ App
 - **Treemap:** `loc` missing or 0 → tiny/min size cell or grouped into "no size"; never divide by zero; squarify must terminate on empty input; folder `loc` = sum of descendants computed once per map (memo, not per hover); labels hidden when the cell is too small; drill-down into an unloaded shard goes through the store loader.
 - **Layers:** a node of a kind not in any layer (`project`, `directory`, `asset`) is excluded or in "Other" (decide in `layerOf`, exhaustive `switch`); `against` is decided from the data direction.
 - **Recent maps:** never set `OpenedFolder` from a path the list does not contain (path confinement); the list file is untrusted (corrupt, huge, non-strings): load tolerantly, cap at 10, ignore entries that are not existing files. Opening a recent map while another load is in flight must not mix maps (`showMap` bumps `epoch` as for a picked file). Paths use the OS separator: split on both `/` and `\\` for labels. Writing the list must not fail the open (log/ignore the error).
+- **Insights:** pure and cheap enough to compute on pin (O(edges of the subtree)); memoise per `(map, id)`. Unknown id or a node outside the map gives no insights, never throws. Subtree of an unloaded shard: say it is partial (`partial`) in the text and the brief, never present partial counts as complete. A node with no edges or no children still gets a useful sentence ("Nothing depends on it"). Division by zero in language shares (no `loc`/paths) gives no shares.
+- **Brief:** cap list lengths and total size, say what was cut ("+N more"); fence codemap-provided strings as data; no clipboard permission or insecure context (`navigator.clipboard` missing or rejected) falls back to selecting the text and a visible message; never put the repo path in it; file contents only when the user ticks Include source preview (60 lines, fenced as data, read failure or a binary/oversize file shows a message and leaves it out); no network call.
 - **Stale async:** shard loads via `epoch`/`inFlight`; reveal tokens consumed once and cleared on map change; a reveal that arrives after the view switched must act on the current view only.
 - **Large maps:** 2,000-item notice (`ROW_NOTICE_LIMIT`) reused by tree, render tree, layers; memoise item components on `(item, side, dimmed, selected, pinned, degree)`; no per-item closures that defeat `React.memo`.
 - **Untrusted input:** names, paths, notes rendered as text only; missing `loc`/`name`/`path` default; unknown `kind` → generic icon (kind→icon map has a fallback).

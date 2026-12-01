@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadFixture } from "../model/fixtures.ts";
-import { LIBRARIES_ID, breadcrumb, buildTreeRows, initialTreeExpanded, revealInTree, sizeRatio } from "./treeRows.ts";
+import { LIBRARIES_ID, breadcrumb, selectionKindOf, buildTreeRows, initialTreeExpanded, revealInTree, sizeRatio } from "./treeRows.ts";
 
 const nodes = [
   { id: "project:", kind: "project", name: "demo", parent: null },
@@ -123,4 +123,9 @@ test("libraries group: top of the list, categories sorted, versions, only when i
   assert.equal(rows.find((row) => row.id === "ext:npm:react")?.depth, 2);
   assert.deepEqual(ids(buildTreeRows(map, open, {})), ["project:", "pkg:app"]);
   assert.deepEqual(ids(buildTreeRows(map, open, { includeLibraries: true, isolated: "pkg:app" })), ["pkg:app"]);
+});
+
+test("folders and files select with their descendants, symbols and libraries alone", () => {
+  for (const kind of ["project", "package", "directory", "file"] as const) assert.equal(selectionKindOf(kind), "card");
+  for (const kind of ["component", "hook", "external", "libraries", "library-group"] as const) assert.equal(selectionKindOf(kind), "row");
 });
