@@ -122,6 +122,7 @@ svg text { dominant-baseline: central; fill: var(--text); }
 }
 .row { cursor: pointer; outline: none; }
 .row-bg { fill: transparent; }
+.row:hover .row-bg { fill: color-mix(in srgb, var(--accent) 7%, transparent); }
 .row-selected .row-bg { fill: color-mix(in srgb, var(--accent) 16%, transparent); }
 .row:focus-visible .row-bg, .card-header:focus-visible .card-header-bg { stroke: var(--accent); stroke-width: 1.5; }
 .card-header { cursor: pointer; outline: none; }

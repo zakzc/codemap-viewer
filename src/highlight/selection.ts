@@ -9,7 +9,6 @@ export interface Sel {
 }
 
 export interface Selection {
-  hovered: Sel | null;
   pinned: Sel | null;
 }
 
@@ -17,9 +16,9 @@ export function sameSel(a: Sel | null, b: Sel | null): boolean {
   return a === b || (a !== null && b !== null && a.id === b.id && a.kind === b.kind);
 }
 
-/** Hover previews, click pins. */
+/** The clicked item lights its path; hover and focus select nothing. */
 export function selectedOf(selection: Selection): Sel | null {
-  return selection.hovered ?? selection.pinned;
+  return selection.pinned;
 }
 
 /** Click on the pinned item unpins it; click on another pins that. */

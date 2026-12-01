@@ -54,10 +54,6 @@ export function Card({ card, box, focused, ix }: CardProps) {
         tabIndex={0}
         aria-label={`${card.title}, ${library ? "library" : card.kind} card${library ? "" : ", press Enter to show only this card"}${sideLabel(side)}`}
         aria-pressed={isSelected(ix.pinned, card.id, "card")}
-        onPointerEnter={() => ix.onHover(sel)}
-        onPointerLeave={() => ix.onHover(null)}
-        onFocus={() => ix.onHover(sel)}
-        onBlur={() => ix.onHover(null)}
         onClick={activate}
         onKeyDown={onKeyDown}
       >

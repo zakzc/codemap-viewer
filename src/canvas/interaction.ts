@@ -12,7 +12,7 @@ export interface Degree {
 
 /** Everything a card and its rows need to react to hover, pin and highlight. */
 export interface Interaction {
-  /** What is lit up now (hovered, else pinned). */
+  /** What is lit up now (the pinned item). */
   selected: Sel | null;
   pinned: Sel | null;
   /** Selection plus connected ends; null when nothing is selected. */
@@ -24,7 +24,6 @@ export interface Interaction {
   /** Rows on the path of the selection: before (upstream), after (downstream) or both (a cycle). */
   side: ReadonlyMap<NodeId, Side>;
   connectedInside: ReadonlyMap<NodeId, number>;
-  onHover: (sel: Sel | null) => void;
   onPin: (sel: Sel) => void;
   onToggle: (id: NodeId) => void;
   onFocus: (id: NodeId) => void;

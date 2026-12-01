@@ -80,10 +80,6 @@ export function Row({ row, y, ix }: RowProps) {
       aria-label={label}
       aria-pressed={isSelected(ix.pinned, row.id, "row")}
       aria-expanded={row.canExpand ? row.expanded : undefined}
-      onPointerEnter={() => ix.onHover(sel)}
-      onPointerLeave={() => ix.onHover(null)}
-      onFocus={() => ix.onHover(sel)}
-      onBlur={() => ix.onHover(null)}
       onClick={() => ix.onPin(sel)}
       onKeyDown={onKeyDown}
     >

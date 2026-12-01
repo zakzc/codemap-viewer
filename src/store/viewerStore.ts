@@ -19,7 +19,7 @@ export interface ViewerState {
   focusedCard: NodeId | null;
   /** Library cards (external dependencies) on the left of the code. */
   includeLibraries: boolean;
-  /** Hover previews, click pins. */
+  /** The clicked item lights its path. */
   selection: Selection;
   mode: HighlightMode;
   /** Commit picked in search: its changed files stay lit, the rest dims. */
@@ -37,7 +37,7 @@ export interface ViewerState {
   error: string | null;
 }
 
-let state: ViewerState = { map: null, openCards: new Set(), focusedCard: null, includeLibraries: false, selection: { hovered: null, pinned: null }, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
+let state: ViewerState = { map: null, openCards: new Set(), focusedCard: null, includeLibraries: false, selection: { pinned: null }, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
 const listeners = new Set<() => void>();
 
 /** Bumped whenever another map is shown: shard reads that finish later belong to the old map and are dropped. */
@@ -98,7 +98,7 @@ export function useViewer(): ViewerState {
 export function showMap(map: LoadedMap): void {
   epoch += 1;
   inFlight.clear();
-  setState({ ...state, map, openCards: initialOpenCards(map), focusedCard: null, selection: { hovered: null, pinned: null }, activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, error: null });
+  setState({ ...state, map, openCards: initialOpenCards(map), focusedCard: null, selection: { pinned: null }, activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, error: null });
 }
 
 export function showError(error: string): void {
@@ -159,7 +159,7 @@ export function showPart(id: NodeId): void {
     focusedCard: id,
     activeCommit: null,
     lens: null,
-    selection: { hovered: null, pinned: { id, kind: "card" } },
+    selection: { pinned: { id, kind: "card" } },
   });
 }
 
@@ -170,12 +170,6 @@ export function clearFocus(): void {
 
 export function toggleLibraries(): void {
   setState({ ...state, includeLibraries: !state.includeLibraries });
-}
-
-/** Pointer or keyboard focus entering/leaving a row or card header. */
-export function setHovered(hovered: Sel | null): void {
-  if (sameSel(state.selection.hovered, hovered)) return;
-  setState({ ...state, selection: { ...state.selection, hovered } });
 }
 
 /** Click or Enter/Space: pins the item, or unpins it if already pinned. */
@@ -214,7 +208,7 @@ export function revealAndPin(id: NodeId): void {
     focusedCard: null,
     activeCommit: null,
     lens: null,
-    selection: { hovered: null, pinned: { id, kind: "row" } },
+    selection: { pinned: { id, kind: "row" } },
     reveal: { id, token: revealToken },
   });
 }
@@ -237,7 +231,7 @@ export function showCommit(hash: string): void {
     focusedCard: null,
     activeCommit: hash,
     lens: null,
-    selection: { hovered: null, pinned: null },
+    selection: { pinned: null },
   });
 }
 
@@ -265,7 +259,7 @@ export function showLens(lens: Lens): void {
     focusedCard: null,
     activeCommit: null,
     lens,
-    selection: { hovered: null, pinned: null },
+    selection: { pinned: null },
   });
 }
 

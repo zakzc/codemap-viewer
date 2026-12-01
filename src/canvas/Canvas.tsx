@@ -40,7 +40,6 @@ interface CanvasProps {
   reveal: { id: NodeId; token: number } | null;
   onToggle: (id: string) => void;
   onFocus: (id: string) => void;
-  onHover: Interaction["onHover"];
   onPin: Interaction["onPin"];
   onClearAll: () => void;
   onEscape: () => void;
@@ -68,7 +67,7 @@ const LINE_ORDER: Record<LineState, number> = { dim: 0, normal: 1, out: 2, in: 2
 
 export function Canvas({
   map, openCards, kinds, focusedCard, includeLibraries, selection, mode, commit, lens, reveal,
-  onToggle, onFocus, onHover, onPin, onClearAll, onEscape, onCollapseAll, onExpandRows, barControls, overlay,
+  onToggle, onFocus, onPin, onClearAll, onEscape, onCollapseAll, onExpandRows, barControls, overlay,
 }: CanvasProps) {
   const viewport = useViewport();
   const allCards = useMemo(() => buildCards(map, openCards), [map, openCards]);
@@ -152,7 +151,6 @@ export function Canvas({
     degrees,
     side: sides,
     connectedInside: highlight?.connectedInside ?? new Map(),
-    onHover,
     onPin,
     onToggle,
     onFocus,

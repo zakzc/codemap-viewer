@@ -1,6 +1,6 @@
 # Codemap Viewer — progress
 
-Spec: [spec.md](spec.md) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visualiser.md) · Format: `codemap/1` (see [docs/codemap.schema.json](docs/codemap.schema.json))
+Spec: [spec.md](spec.md) (Spec 4, views; M0–M11 spec in [docs/spec-viewer-v1.md](docs/spec-viewer-v1.md)) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visualiser.md) · Format: `codemap/1` (see [docs/codemap.schema.json](docs/codemap.schema.json))
 
 ## Milestones
 
@@ -21,10 +21,19 @@ Spec: [spec.md](spec.md) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visu
 | M9.5 | Clickable launcher: release `.app` installed in `~/Applications` (macOS) | **Done** (2026-11-27) |
 | M10 | UI improvements: whole-path hover highlight (Sereia's before/after colours on rows, headers and lines), "Color code" legend, "All features" entry; more items after use tests | **Done** (2026-11-27); more items to come from use tests |
 | M11 | Shards: lazy loading, rollups, 2,000-row notice, stale-request guards | **Done** (2026-11-27) |
+| M11.5 | Click-to-highlight: the path lights on click (pin), not on hover (all views) | **Done** (2026-12-01) |
+| M12 | Views foundation: shared `useInteraction`, `view` in the store, top view buttons (Component view unchanged) | Not started |
+| M13 | File tree: pure model with tests (rows, isolation, relations) | Not started |
+| M14 | File tree: UI, windowing, keyboard, highlight, collapse/isolate | Not started |
+| M15 | File tree: libraries, lenses, search/commit reveal, docs | Not started |
+| M16 | Render tree (flow chart) | Not started |
+| M17 | Dependencies (arc diagram, hubs, cycles) | Not started |
+| M18 | Treemap (size, language/changes) | Not started |
+| M19 | Layers | Not started |
 
 ## Doing
 
-- Nothing yet. M10 stays open for the UI items you add after use tests (OQ 21).
+- Nothing yet (Spec 4 written; M11.5 done, M12–M19 not started). M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -105,3 +114,96 @@ Spec: [spec.md](spec.md) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visu
 ## Open questions
 
 See [spec.md](spec.md) §Open Questions (1–12).
+
+## Spec 4 — view modes
+
+Order: pure logic with tests first, then UI. Each view is a milestone and its top button appears when it is built, so the app is usable after every milestone. Close each milestone with the review from CLAUDE.md (tests, security).
+
+M11.5 — Click-to-highlight (TDD)
+
+* [x] Test first: `selectedOf` returns the pinned item only (rewrite the hovered-wins test in `traverse.test.ts`), run it red
+* [x] `Selection` = `{ pinned }`; `selectedOf`, `togglePinned` updated (`src/highlight/selection.ts`)
+* [x] Store: remove `hovered`, `setHovered`; fix every `selection: { hovered: null, … }` literal
+* [x] `Row.tsx`, `Card.tsx`, `interaction.ts`, `Canvas.tsx`, `App.tsx`: remove `onHover` and the enter/leave/focus/blur handlers; hover = CSS only; focus ring kept
+* [x] Click still pins, second click unpins, empty click and Esc clear; keyboard Enter/Space pins; status pill idle text "Click to explore"
+* [~] Check on news-hub: moving the pointer lights nothing; a click lights before/after; tab focus lights nothing (by code and build only; not seen in a real window)
+* [x] Update v1 spec highlight sections (`docs/spec-viewer-v1.md`); README has no hover wording
+* [x] Milestone review (tests: `selectedOf` test rewritten, 74 pass, tsc and `vite build` clean; security: no input, dependency or permission change)
+
+M12 — Views foundation
+
+* [ ] Record baseline for Component view on `map-news-hub.json`: line count and lit rows for `App` in Path and Direct (proves the extraction is neutral)
+* [ ] `src/model/views.ts`: `ViewMode`, `VIEWS` registry
+* [ ] Extract `src/canvas/useInteraction.ts` from `Canvas.tsx` with no behaviour change; the 74 existing tests and the baseline still pass
+* [ ] Extract `rowClasses(side, dimmed, selected)` from `Row.tsx`
+* [ ] Store: `view`, `setView`, reset with the map (`epoch`); reveal-on-switch helper
+* [ ] `App.tsx`: row of view buttons at the top (`aria-pressed`) fed by `VIEWS`; shared `ViewControls` (Path/Direct, Kinds)
+* [ ] Milestone review
+
+M13 — File tree model (TDD: test, red, green)
+
+* [ ] `initialTreeExpanded(map)`: project and packages
+* [ ] `buildTreeRows`: depth-first order, `depth`, `canExpand`/`expanded`, symbols under files, externals not in code rows, unknown kind and missing `name`/`loc` do not throw
+* [ ] Isolation: `buildTreeRows` with `isolated` lists only that subtree; `breadcrumb(map, id)` returns the ancestor chain; cyclic parent terminates
+* [ ] `sizeRatio`: relative to the largest sibling with `loc`, none without `loc` and none for folders
+* [ ] `revealInTree`: expands every ancestor; unknown id changes nothing; reveal outside the isolation reports it
+* [ ] `relationRows`: before/after groups, merged counts, 8-per-group cap with "+N more", descendants of a file included, dangling ends skipped
+* [ ] Libraries group (`libraries` and `tools:<category>`) only with `includeLibraries`
+* [ ] Milestone review
+
+M14 — File tree UI
+
+* [ ] Store: `treeExpanded`, `treeIsolated`, `toggleTreeNode`, `isolateTree`, `collapseTree`, `expandTreeLevel`
+* [ ] `TreeView.tsx` + `tree.css`: windowed list (28 px rows, overscan), `role="tree"`, roving tabindex
+* [ ] `TreeRowView.tsx`: chevron on every expandable level, icon, name, language dot, badges, note marker, `loc`, size bar, `↓N ↑M`; memoised
+* [ ] **Show only this** on folder rows + breadcrumb with ✕; Esc leaves the isolation
+* [ ] Hover/pin, before/after tints, left bar, ancestors lit, dimming, `aria-label` suffix (shared `rowClasses`)
+* [ ] `RelationRows.tsx` under the pinned row (click reveals and pins; ↗ opens the editor at `at`)
+* [ ] Keyboard: ↑/↓/←/→/Home/End/Enter/Space/Esc
+* [ ] Tree bar: Collapse all, Expand one level, Path/Direct, Kinds; 2,000-row notice
+* [ ] Expanding a folder in an unloaded shard loads it through the store (no duplicated loader code)
+* [ ] Check on news-hub and frostwire: switching view keeps the pin; hover speed on the large map
+* [ ] Milestone review
+
+M15 — File tree integration
+
+* [ ] Libraries group in the tree, versions, pin only
+* [ ] Lenses (feature, tool, load path) and commit view in the tree: lit rows, ancestors expanded, `#n` markers
+* [ ] Search result, commit file and Overview "Show on map" reveal in the tree (and still work in Component view after switching back)
+* [ ] Color code panel: "dot = language, bar = size"
+* [ ] `README.md`, `docs/spec-viewer-v1.md` Views pointer, this file
+* [ ] Milestone review; `npm run launcher`
+
+M16 — Render tree (flow chart)
+
+* [ ] Test + `renderRole(node)`: `entry` (tag), `provider` (name ends `Provider`/`Context`), hook, store, library, else component
+* [ ] Test + `buildRenderGraph`: roots = nothing renders them, entries first; shared nodes once; `lazy`/`if` labels from `meta`; cycle and self-render safe; kind filter decides `renders`/`calls`/`uses`
+* [ ] `layout/layout.ts`: `direction` parameter (default RIGHT, Component view tests unchanged); test for DOWN
+* [ ] Render-tree role/kind colours in `model/palette.ts` (contrast ≥ 3:1 light/dark) + Color code entries
+* [ ] `RenderTree.tsx`: ELK DOWN, nodes coloured by kind, labelled edges, `+`/`−`, start = roots + 2 levels, Expand all / Collapse all, pan/zoom/fit via `useViewport`
+* [ ] Hover/pin path tints through `useInteraction`; load path from Details still works
+* [ ] 2,000-node notice; stale layout guard
+* [ ] Milestone review
+
+M17 — Dependencies (arc diagram)
+
+* [ ] Test + `stronglyConnected` (iterative Tarjan): cycle, self-loop, disconnected, 10k-node chain without stack overflow
+* [ ] Test + `arcItems(map, level)` for package/directory/file; fan-in/out; `arcLayout` order = tree order
+* [ ] `Dependencies.tsx`: axis, arcs (thickness = count, capped), node size = fan-in, cycles in the accent, level selector (default `file`), Include Libraries adds libraries on the axis, Kinds filter and a one-click Imports toggle (same `kindFilter`) hide arcs by kind
+* [ ] Hover/pin path tints; arcs dimmed at rest; "N not loaded" note for unloaded shards
+* [ ] Milestone review
+
+M18 — Treemap
+
+* [ ] Test + `squarify`: areas proportional, no overlap, empty input, zero values
+* [ ] Test + `buildTreemap`: folder `loc` = sum, files without `loc` get a minimum or "no size" group, `commitCounts(history)`
+* [ ] `Treemap.tsx`: nested cells, labels only when they fit, drill-down + breadcrumb (unloaded shard loads via the store), colour by Language / Changes (disabled without `history`), hover info, pin tints
+* [ ] Milestone review
+
+M19 — Layers
+
+* [ ] Test + `layerOf(node)` (exhaustive over `NodeKind`) and `layerEdges` with `against`
+* [ ] `Layers.tsx`: UI / Logic / Server / Libraries bands, files grouped by package, aggregated arrows with counts, against-the-flow edges in the accent
+* [ ] Hover/pin tints; 2,000-item notice
+* [ ] README; `npm run launcher`
+* [ ] Milestone review

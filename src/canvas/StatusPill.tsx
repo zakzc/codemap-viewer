@@ -13,7 +13,7 @@ export function StatusPill({ name, pinned, result, commitText }: StatusPillProps
   return (
     <div className="status-pill" role="status" aria-live="polite">
       {name === null || result === null ? (
-        commitText ?? "Hover or click to explore"
+        commitText ?? "Click to explore"
       ) : (
         <>
           {pinned && <span aria-label="pinned">📌 </span>}

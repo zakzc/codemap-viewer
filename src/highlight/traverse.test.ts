@@ -71,12 +71,11 @@ test("an unknown selection highlights nothing", async () => {
   assert.deepEqual([...result.emphasised], ["ghost"]);
 });
 
-test("hover previews, click pins, second click unpins", () => {
+test("click pins, second click unpins; nothing else selects", () => {
   const row = { id: "a", kind: "row" as const };
   const card = { id: "a", kind: "card" as const };
-  assert.deepEqual(selectedOf({ hovered: row, pinned: card }), row);
-  assert.deepEqual(selectedOf({ hovered: null, pinned: card }), card);
-  assert.equal(selectedOf({ hovered: null, pinned: null }), null);
+  assert.deepEqual(selectedOf({ pinned: card }), card);
+  assert.equal(selectedOf({ pinned: null }), null);
   assert.equal(togglePinned(row, row), null);
   assert.deepEqual(togglePinned(row, card), card);
   assert.equal(sameSel(row, card), false);

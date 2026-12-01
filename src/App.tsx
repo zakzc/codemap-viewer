@@ -3,7 +3,7 @@ import { KindFilter } from "./canvas/KindFilter.tsx";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { Commit, LoadedMap } from "./model/types.ts";
-import { clearAll, closeCommit, escape, focusCard, revealAndPin, scrollToNode, setHovered, setMode, setRepoPath, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, expandRows, toggleCard, toggleKind, toggleLibraries, togglePin, useViewer } from "./store/viewerStore.ts";
+import { clearAll, closeCommit, escape, focusCard, revealAndPin, scrollToNode, setMode, setRepoPath, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, expandRows, toggleCard, toggleKind, toggleLibraries, togglePin, useViewer } from "./store/viewerStore.ts";
 import { findCommit } from "./model/history.ts";
 import { CommitPanel } from "./panels/CommitPanel.tsx";
 import { Details } from "./panels/Details.tsx";
@@ -111,7 +111,6 @@ function App() {
           lens={lens}
           reveal={reveal}
           onFocus={focusCard}
-          onHover={setHovered}
           onPin={togglePin}
           onClearAll={clearAll}
           onEscape={escape}
