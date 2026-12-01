@@ -23,7 +23,7 @@ Spec: [spec.md](spec.md) (Spec 4, views; M0–M11 spec in [docs/spec-viewer-v1.m
 | M11 | Shards: lazy loading, rollups, 2,000-row notice, stale-request guards | **Done** (2026-11-27) |
 | M11.5 | Click-to-highlight: the path lights on click (pin), not on hover (all views) | **Done** (2026-12-01) |
 | M12 | Views foundation: shared `useInteraction`, `view` in the store, top view buttons (Component view unchanged) | **Done** (2026-12-01) |
-| M13 | File tree: pure model with tests (rows, isolation, relations) | Not started |
+| M13 | File tree: pure model with tests (rows, isolation, relations) | **Done** (2026-12-01) |
 | M14 | File tree: UI, windowing, keyboard, highlight, collapse/isolate | Not started |
 | M15 | File tree: libraries, lenses, search/commit reveal, docs | Not started |
 | M16 | Render tree (flow chart) | Not started |
@@ -33,7 +33,7 @@ Spec: [spec.md](spec.md) (Spec 4, views; M0–M11 spec in [docs/spec-viewer-v1.m
 
 ## Doing
 
-- Nothing yet (Spec 4 written; M11.5 and M12 done, M13–M19 not started). M10 stays open for the UI items you add after use tests (OQ 21).
+- Nothing yet (Spec 4 written; M11.5–M13 done, M14–M19 not started). M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -142,14 +142,14 @@ M12 — Views foundation
 
 M13 — File tree model (TDD: test, red, green)
 
-* [ ] `initialTreeExpanded(map)`: project and packages
-* [ ] `buildTreeRows`: depth-first order, `depth`, `canExpand`/`expanded`, symbols under files, externals not in code rows, unknown kind and missing `name`/`loc` do not throw
-* [ ] Isolation: `buildTreeRows` with `isolated` lists only that subtree; `breadcrumb(map, id)` returns the ancestor chain; cyclic parent terminates
-* [ ] `sizeRatio`: relative to the largest sibling with `loc`, none without `loc` and none for folders
-* [ ] `revealInTree`: expands every ancestor; unknown id changes nothing; reveal outside the isolation reports it
-* [ ] `relationRows`: before/after groups, merged counts, 8-per-group cap with "+N more", descendants of a file included, dangling ends skipped
-* [ ] Libraries group (`libraries` and `tools:<category>`) only with `includeLibraries`
-* [ ] Milestone review
+* [x] `initialTreeExpanded(map)`: project and packages
+* [x] `buildTreeRows` (relation rows are spliced in by the view in M14, not by this function): depth-first order, `depth`, `canExpand`/`expanded`, symbols under files, externals not in code rows, unknown kind and missing `name`/`loc` do not throw
+* [x] Isolation: `buildTreeRows` with `isolated` lists only that subtree; `breadcrumb(map, id)` returns the ancestor chain; cyclic parent terminates
+* [x] `sizeRatio`: relative to the largest sibling with `loc`, none without `loc` and none for folders
+* [x] `revealInTree`: expands every ancestor; unknown id changes nothing; reveal outside the isolation reports it
+* [x] `relationRows`: before/after groups, merged counts, 8-per-group cap with "+N more", descendants of a file included, dangling ends skipped
+* [x] Libraries group (`libraries` and `tools:<category>`) only with `includeLibraries`
+* [x] Milestone review (tests: 97 pass (17 new: `tree/treeRows.test.ts`, `tree/relations.test.ts`), tsc clean; run on news-hub: 19 initial rows, 28 after revealing `App.tsx`, relations as expected; security: pure functions, no I/O or new dependency)
 
 M14 — File tree UI
 

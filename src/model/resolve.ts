@@ -30,7 +30,7 @@ export function nearestVisible(
 const CONFIDENCE_RANK: Record<Confidence, number> = { exact: 0, inferred: 1, heuristic: 2, manual: 3 };
 
 /** Weakest automatic confidence wins; `manual` only if every merged edge is manual. */
-function mergeConfidence(a: Confidence, b: Confidence): Confidence {
+export function mergeConfidence(a: Confidence, b: Confidence): Confidence {
   if (a === "manual") return b;
   if (b === "manual") return a;
   return CONFIDENCE_RANK[a] >= CONFIDENCE_RANK[b] ? a : b;

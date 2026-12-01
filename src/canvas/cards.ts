@@ -37,11 +37,11 @@ export interface CardModel {
 
 export const TOOLS_CARD_PREFIX = "tools:";
 
-function hasText(value: string | undefined): boolean {
+export function hasText(value: string | undefined): boolean {
   return value !== undefined && value !== "";
 }
 
-function childNodes(map: LoadedMap, id: NodeId): CodeNode[] {
+export function childNodes(map: LoadedMap, id: NodeId): CodeNode[] {
   const children: CodeNode[] = [];
   for (const childId of map.indexes.childrenByParent.get(id) ?? []) {
     const child = map.nodes.get(childId);
@@ -99,7 +99,7 @@ export function composeRows(children: readonly CodeNode[], map: LoadedMap): { no
   return ordered;
 }
 
-function badgesFor(node: CodeNode, entrypoints: ReadonlySet<NodeId>): string[] {
+export function badgesFor(node: CodeNode, entrypoints: ReadonlySet<NodeId>): string[] {
   const badges: string[] = [];
   const tags = node.tags ?? [];
   if (tags.includes("entry") || entrypoints.has(node.id)) badges.push("entry");
@@ -130,7 +130,7 @@ function rowFor(
   };
 }
 
-function libraryVersion(node: CodeNode): string | undefined {
+export function libraryVersion(node: CodeNode): string | undefined {
   const version = node.meta?.version;
   return typeof version === "string" && version !== "" ? version : undefined;
 }
