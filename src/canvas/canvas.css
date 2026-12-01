@@ -98,6 +98,7 @@ svg text { dominant-baseline: central; fill: var(--text); }
 .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--card-border); }
 .toolbar button { font: inherit; padding: 4px 12px; }
 .toolbar .info { color: var(--muted); }
+.view-buttons { display: flex; gap: 4px; }
 .error { color: #c0392b; padding: 8px 12px; }
 .empty { margin: auto; color: var(--muted); }
 

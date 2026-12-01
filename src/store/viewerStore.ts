@@ -10,10 +10,14 @@ import { readCodemapFile } from "../tauri/commands.ts";
 import { mergeShard, readShard } from "../model/shards.ts";
 import { needsShard, shardsForIds } from "../model/sharding.ts";
 import type { ShardRef } from "../model/types.ts";
+import { DEFAULT_VIEW } from "../model/views.ts";
+import type { ViewMode } from "../model/views.ts";
 import { closeCard, initialOpenCards, openCard, revealNode } from "./openCards.ts";
 
 export interface ViewerState {
   map: LoadedMap | null;
+  /** How the map is laid out (the buttons at the top). */
+  view: ViewMode;
   openCards: ReadonlySet<NodeId>;
   /** Card shown with only what comes after it (to its right); null = whole map. */
   focusedCard: NodeId | null;
@@ -37,7 +41,7 @@ export interface ViewerState {
   error: string | null;
 }
 
-let state: ViewerState = { map: null, openCards: new Set(), focusedCard: null, includeLibraries: false, selection: { pinned: null }, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
+let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), focusedCard: null, includeLibraries: false, selection: { pinned: null }, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
 const listeners = new Set<() => void>();
 
 /** Bumped whenever another map is shown: shard reads that finish later belong to the old map and are dropped. */
@@ -98,7 +102,7 @@ export function useViewer(): ViewerState {
 export function showMap(map: LoadedMap): void {
   epoch += 1;
   inFlight.clear();
-  setState({ ...state, map, openCards: initialOpenCards(map), focusedCard: null, selection: { pinned: null }, activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, error: null });
+  setState({ ...state, map, view: DEFAULT_VIEW, openCards: initialOpenCards(map), focusedCard: null, selection: { pinned: null }, activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, error: null });
 }
 
 export function showError(error: string): void {
@@ -118,6 +122,12 @@ export function toggleCard(id: NodeId): void {
   const next = openCards.has(id) ? closeCard(openCards, id, map.indexes) : openCard(openCards, id, map);
   const focusedCard = state.focusedCard !== null && next.has(state.focusedCard) ? state.focusedCard : null;
   setState({ ...state, openCards: next, focusedCard });
+}
+
+/** Switches the layout; selection, lens, commit and filters are kept. */
+export function setView(view: ViewMode): void {
+  if (state.view === view) return;
+  setState({ ...state, view });
 }
 
 /** Back to the initial view: only the project and its packages open. */

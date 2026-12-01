@@ -1,25 +1,22 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { MouseEvent, ReactNode } from "react";
-import { sameSel, selectedOf } from "../highlight/selection.ts";
+import { sameSel } from "../highlight/selection.ts";
 import type { Selection } from "../highlight/selection.ts";
-import { lensResult } from "../highlight/lens.ts";
 import type { Lens } from "../highlight/lens.ts";
-import { computeHighlight } from "../highlight/traverse.ts";
 import type { HighlightMode } from "../highlight/traverse.ts";
 import { nestingLinks } from "../layout/geometry.ts";
-import { commitFiles } from "../model/history.ts";
-import { nearestVisible, resolveLines } from "../model/resolve.ts";
-import { linkEdges } from "../model/sharding.ts";
 import type { Commit, EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
 import { Card } from "./Card.tsx";
 import { FloatingBar } from "./FloatingBar.tsx";
 import { Minimap, needsMinimap } from "./Minimap.tsx";
 import { buildCards } from "./cards.ts";
 import type { CardModel } from "./cards.ts";
-import { isCardDimmed, pathSides } from "./interaction.ts";
-import type { Degree, Interaction, Side } from "./interaction.ts";
+import { collapsedRows } from "./derive.ts";
+import { isCardDimmed } from "./interaction.ts";
+import type { Interaction } from "./interaction.ts";
 import { dashFor, lineShapes, visibleRowIds } from "./lines.ts";
 import { StatusPill } from "./StatusPill.tsx";
+import { useInteraction } from "./useInteraction.ts";
 import { ANIMATION_MS, useAnimatedLayout, useLayout } from "./useLayout.ts";
 import { useViewport } from "./useViewport.ts";
 import { hasTooManyRows, selectCards } from "./view.ts";
@@ -60,9 +57,6 @@ function expandableRows(cards: readonly CardModel[]): NodeId[] {
   return ids;
 }
 
-const NO_SIDE: ReadonlyMap<NodeId, Side> = new Map();
-const NO_ORDER: ReadonlyMap<NodeId, number> = new Map();
-
 const LINE_ORDER: Record<LineState, number> = { dim: 0, normal: 1, out: 2, in: 2 };
 
 export function Canvas({
@@ -82,79 +76,14 @@ export function Canvas({
     () => (layout ? nestingLinks(cards, layout.boxes) : []),
     [cards, layout],
   );
-  const lines = useMemo(
-    () => resolveLines(linkEdges(map), map.indexes, visibleRowIds(cards), kinds),
-    [map, cards, kinds],
-  );
+  const visible = useMemo(() => visibleRowIds(cards), [cards]);
+  const collapsed = useMemo(() => collapsedRows(cards), [cards]);
+  const { lines, highlight, commit: commitView, lens: lensView, ix } = useInteraction({
+    map, visible, collapsed, kinds, selection, mode, commit, lens,
+    handlers: { onPin, onToggle, onFocus },
+  });
   const shapes = layout ? lineShapes(lines, cards, layout.boxes) : [];
-
-  const degrees = useMemo(() => {
-    const found = new Map<NodeId, Degree>();
-    const bump = (id: NodeId, key: keyof Degree) => {
-      const degree = found.get(id) ?? { out: 0, in: 0 };
-      degree[key] += 1;
-      found.set(id, degree);
-    };
-    for (const line of lines) {
-      bump(line.from, "out");
-      bump(line.to, "in");
-    }
-    return found;
-  }, [lines]);
-
-  const selected = selectedOf(selection);
-  const highlight = useMemo(() => {
-    if (selected === null) return null;
-    const collapsed = new Set<NodeId>();
-    for (const card of cards) for (const row of card.rows) if (row.canExpand && !row.expanded) collapsed.add(row.id);
-    return computeHighlight(selected, mode, lines, map.indexes, collapsed);
-  }, [selected, mode, lines, cards, map.indexes]);
-
-  const commitView = useMemo(() => {
-    if (commit === null) return null;
-    const { present, missing } = commitFiles(commit, map.nodes);
-    const visible = visibleRowIds(cards);
-    const lit = new Set<NodeId>();
-    for (const file of present) {
-      const row = nearestVisible(file, map.indexes, visible);
-      if (row === null) continue;
-      lit.add(row);
-      for (const ancestor of map.indexes.ancestors.get(row) ?? []) lit.add(ancestor);
-    }
-    return { lit, text: `${commit.hash.slice(0, 7)} ${commit.subject}: ${present.length} files${missing.length > 0 ? `, ${missing.length} not in map` : ""}` };
-  }, [commit, map, cards]);
-
-  const sides = useMemo(() => (highlight === null ? NO_SIDE : pathSides(highlight.before, highlight.after)), [highlight]);
-
-  const lensView = useMemo(() => {
-    if (lens === null) return null;
-    const result = lensResult(map, lens);
-    if (result === null) return null;
-    const visible = visibleRowIds(cards);
-    const lit = new Set<NodeId>();
-    const order = new Map<NodeId, number>();
-    for (const item of result.items) {
-      const row = nearestVisible(item.id, map.indexes, visible);
-      if (row === null) continue;
-      lit.add(row);
-      for (const ancestor of map.indexes.ancestors.get(row) ?? []) lit.add(ancestor);
-      if (item.order !== undefined && row === item.id) order.set(row, item.order);
-    }
-    return { lit, order, text: result.text };
-  }, [lens, map, cards]);
-
-  const ix: Interaction = {
-    selected,
-    pinned: selection.pinned,
-    emphasised: highlight?.emphasised ?? lensView?.lit ?? commitView?.lit ?? null,
-    order: lensView?.order ?? NO_ORDER,
-    degrees,
-    side: sides,
-    connectedInside: highlight?.connectedInside ?? new Map(),
-    onPin,
-    onToggle,
-    onFocus,
-  };
+  const selected = ix.selected;
 
   const { fit, centerElement } = viewport;
   const wantsFit = useRef(true);

@@ -29,6 +29,15 @@ export interface Interaction {
   onFocus: (id: NodeId) => void;
 }
 
+/** Classes shared by every view's item: path side, selected, dimmed. */
+export function rowClasses(side: Side | undefined, dimmed: boolean, selected: boolean): string[] {
+  const classes: string[] = [];
+  if (side !== undefined) classes.push(`row-${side}`);
+  if (selected) classes.push("row-selected");
+  if (dimmed) classes.push("dimmed");
+  return classes;
+}
+
 export function isRowDimmed(id: NodeId, emphasised: ReadonlySet<NodeId> | null): boolean {
   return emphasised !== null && !emphasised.has(id);
 }

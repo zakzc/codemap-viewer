@@ -1,9 +1,10 @@
 import { Canvas } from "./canvas/Canvas.tsx";
-import { KindFilter } from "./canvas/KindFilter.tsx";
+import { ViewControls } from "./canvas/ViewControls.tsx";
+import { VIEWS } from "./model/views.ts";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { Commit, LoadedMap } from "./model/types.ts";
-import { clearAll, closeCommit, escape, focusCard, revealAndPin, scrollToNode, setMode, setRepoPath, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, expandRows, toggleCard, toggleKind, toggleLibraries, togglePin, useViewer } from "./store/viewerStore.ts";
+import { clearAll, closeCommit, escape, focusCard, revealAndPin, scrollToNode, setMode, setRepoPath, setView, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, expandRows, toggleCard, toggleKind, toggleLibraries, togglePin, useViewer } from "./store/viewerStore.ts";
 import { findCommit } from "./model/history.ts";
 import { CommitPanel } from "./panels/CommitPanel.tsx";
 import { Details } from "./panels/Details.tsx";
@@ -21,7 +22,7 @@ async function openFile(): Promise<void> {
 }
 
 function App() {
-  const { map, openCards, kindFilter, focusedCard, includeLibraries, selection, mode, activeCommit, lens, loadingShards, repoPath, reveal, error } = useViewer();
+  const { map, view, openCards, kindFilter, focusedCard, includeLibraries, selection, mode, activeCommit, lens, loadingShards, repoPath, reveal, error } = useViewer();
   const hasLibraries = useMemo(
     () => map !== null && [...map.nodes.values()].some((node) => node.kind === "external"),
     [map],
@@ -69,6 +70,15 @@ function App() {
     <div className="app">
       <header className="toolbar">
         <button type="button" onClick={openFile}>Open codemap…</button>
+        {map && (
+          <div className="view-buttons" role="group" aria-label="View">
+            {VIEWS.map((info) => (
+              <button key={info.id} type="button" aria-pressed={view === info.id} onClick={() => setView(info.id)}>
+                {info.label}
+              </button>
+            ))}
+          </div>
+        )}
         {map && <Search map={map} onPickNode={revealAndPin} onPickCommit={showCommit} />}
         {map && (
           <button type="button" disabled={!notes} title={notes ? undefined : "This map has no overview (regenerate it with a newer generator)"} onClick={() => setOverviewOpen(true)}>
@@ -117,23 +127,7 @@ function App() {
           onCollapseAll={collapseAll}
           onExpandRows={expandRows}
           overlay={colourCodeOpen ? <ColourCode map={map} /> : undefined}
-          barControls={
-            <>
-              <span className="bar-sep" aria-hidden="true" />
-              <fieldset className="mode-switch" aria-label="Highlight mode">
-                {(["path", "direct"] as const).map((value) => (
-                  <label key={value}>
-                    <input type="radio" name="mode" checked={mode === value} onChange={() => setMode(value)} />
-                    {value === "path" ? "Path" : "Direct"}
-                  </label>
-                ))}
-              </fieldset>
-              <details className="bar-menu">
-                <summary>Kinds</summary>
-                <KindFilter selected={kindFilter} onToggle={toggleKind} />
-              </details>
-            </>
-          }
+          barControls={<ViewControls mode={mode} onMode={setMode} kindFilter={kindFilter} onToggleKind={toggleKind} />}
          />
         {sidePanel(map, commit ?? null)}
         </div>

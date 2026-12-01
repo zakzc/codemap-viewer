@@ -2,7 +2,7 @@ import type { KeyboardEvent } from "react";
 import { CARD_WIDTH, ROW_HEIGHT } from "../layout/geometry.ts";
 import type { NodeKind } from "../model/types.ts";
 import type { RowModel } from "./cards.ts";
-import { isRowDimmed, isSelected } from "./interaction.ts";
+import { isRowDimmed, isSelected, rowClasses } from "./interaction.ts";
 import type { Interaction, Side } from "./interaction.ts";
 
 const ICONS: Record<NodeKind, string> = {
@@ -52,9 +52,7 @@ export function Row({ row, y, ix }: RowProps) {
   const label = `${row.name}, ${row.kind}, ${degree?.out ?? 0} outgoing, ${degree?.in ?? 0} incoming${sideLabel(side)}`;
   const classes = ["row"];
   if (row.depth > 0) classes.push("row-used");
-  if (side !== undefined) classes.push(`row-${side}`);
-  if (isSelected(ix.selected, row.id, "row")) classes.push("row-selected");
-  if (isRowDimmed(row.id, ix.emphasised)) classes.push("dimmed");
+  classes.push(...rowClasses(side, isRowDimmed(row.id, ix.emphasised), isSelected(ix.selected, row.id, "row")));
 
   const toggle = () => ix.onToggle(row.id);
   const onKeyDown = (event: KeyboardEvent<SVGGElement>) => {

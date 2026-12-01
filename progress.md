@@ -22,7 +22,7 @@ Spec: [spec.md](spec.md) (Spec 4, views; M0–M11 spec in [docs/spec-viewer-v1.m
 | M10 | UI improvements: whole-path hover highlight (Sereia's before/after colours on rows, headers and lines), "Color code" legend, "All features" entry; more items after use tests | **Done** (2026-11-27); more items to come from use tests |
 | M11 | Shards: lazy loading, rollups, 2,000-row notice, stale-request guards | **Done** (2026-11-27) |
 | M11.5 | Click-to-highlight: the path lights on click (pin), not on hover (all views) | **Done** (2026-12-01) |
-| M12 | Views foundation: shared `useInteraction`, `view` in the store, top view buttons (Component view unchanged) | Not started |
+| M12 | Views foundation: shared `useInteraction`, `view` in the store, top view buttons (Component view unchanged) | **Done** (2026-12-01) |
 | M13 | File tree: pure model with tests (rows, isolation, relations) | Not started |
 | M14 | File tree: UI, windowing, keyboard, highlight, collapse/isolate | Not started |
 | M15 | File tree: libraries, lenses, search/commit reveal, docs | Not started |
@@ -33,7 +33,7 @@ Spec: [spec.md](spec.md) (Spec 4, views; M0–M11 spec in [docs/spec-viewer-v1.m
 
 ## Doing
 
-- Nothing yet (Spec 4 written; M11.5 done, M12–M19 not started). M10 stays open for the UI items you add after use tests (OQ 21).
+- Nothing yet (Spec 4 written; M11.5 and M12 done, M13–M19 not started). M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -132,13 +132,13 @@ M11.5 — Click-to-highlight (TDD)
 
 M12 — Views foundation
 
-* [ ] Record baseline for Component view on `map-news-hub.json`: line count and lit rows for `App` in Path and Direct (proves the extraction is neutral)
-* [ ] `src/model/views.ts`: `ViewMode`, `VIEWS` registry
-* [ ] Extract `src/canvas/useInteraction.ts` from `Canvas.tsx` with no behaviour change; the 74 existing tests and the baseline still pass
-* [ ] Extract `rowClasses(side, dimmed, selected)` from `Row.tsx`
-* [ ] Store: `view`, `setView`, reset with the map (`epoch`); reveal-on-switch helper
-* [ ] `App.tsx`: row of view buttons at the top (`aria-pressed`) fed by `VIEWS`; shared `ViewControls` (Path/Direct, Kinds)
-* [ ] Milestone review
+* [x] Record baseline for Component view on `map-news-hub.json`: line count and lit rows for `App` in Path and Direct (proves the extraction is neutral) (news-hub fully expanded: 27 cards, 39 lines; `App.tsx` path/direct, row/card sets identical before and after)
+* [x] `src/model/views.ts`: `ViewMode`, `VIEWS` registry
+* [x] Extract `src/canvas/useInteraction.ts` from `Canvas.tsx` with no behaviour change; the existing tests and the baseline still pass (pure parts in `canvas/derive.ts`: `degreesOf`, `collapsedRows`, `commitView`, `lensView`; 6 new tests)
+* [x] Extract `rowClasses(side, dimmed, selected)` from `Row.tsx` (now in `canvas/interaction.ts`)
+* [~] Store: `view`, `setView`, reset to Component view when a map opens (reveal-on-switch helper moves to M14: with one view there is nothing to reveal)
+* [x] `App.tsx`: row of view buttons at the top (`aria-pressed`) fed by `VIEWS`; shared `ViewControls` (Path/Direct, Kinds) in `canvas/ViewControls.tsx` (one button for now, until the next view exists)
+* [x] Milestone review (tests: 80 pass, tsc and `vite build` clean; behaviour baseline identical; security: no input, dependency or permission change; not seen in a real window)
 
 M13 — File tree model (TDD: test, red, green)
 
