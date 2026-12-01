@@ -1,0 +1,22 @@
+.rt-body { fill: var(--card); stroke: var(--card-border); stroke-width: 1.2; }
+.rt-tint { opacity: 0.14; pointer-events: none; }
+.rt-stripe { pointer-events: none; }
+.rt-name { fill: var(--text); font-size: 13px; font-weight: 600; pointer-events: none; }
+.rt-role { fill: var(--muted); font-size: 10.5px; pointer-events: none; }
+.rt-node { cursor: pointer; transition: opacity 120ms; }
+.rt-node:hover .rt-body { stroke: var(--muted); }
+.rt-node:focus-visible .rt-body { stroke: var(--accent); stroke-width: 2.5; outline: none; }
+.rt-node.row-selected .rt-body { stroke: var(--accent); stroke-width: 2.5; }
+.rt-node.row-before .rt-body { stroke: var(--in); stroke-width: 2; }
+.rt-node.row-after .rt-body { stroke: var(--out); stroke-width: 2; }
+.rt-node.row-both .rt-body { stroke: var(--in); stroke-dasharray: 6 3; stroke-width: 2; }
+.rt-node.dimmed { opacity: 0.25; }
+.rt-toggle { cursor: pointer; }
+.rt-toggle rect { fill: var(--card); stroke: var(--accent); stroke-width: 1.2; }
+.rt-toggle text { fill: var(--accent); font-size: 11px; font-weight: 600; }
+.rt-edge path { fill: none; stroke: var(--line); stroke-width: 1.4; }
+.rt-edge-out path { stroke: var(--out); stroke-width: 2.2; }
+.rt-edge-in path { stroke: var(--in); stroke-width: 2.2; }
+.rt-edge-dim { opacity: 0.1; }
+.rt-label { fill: var(--muted); font-size: 11px; font-style: italic; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+@media (prefers-reduced-motion: reduce) { .rt-node { transition: none; } }

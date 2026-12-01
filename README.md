@@ -53,12 +53,19 @@ npm run tauri build
 
 The app bundle is written to `src-tauri/target/release/bundle/`.
 
+## Sidebar
+
+All commands are in the left sidebar, in groups: **Maps** (Open codemap…, Open recent: the last 10 maps), **View**, **Explore** (Search, Overview, Features, Tools), **Display** (Include Libraries, Color code), with the map info and a **Light | Dark** switch at the foot. The toggle at the top collapses it to icons only (names show as tooltips); the choice is remembered.
+
 ## Views
 
-Buttons at the top switch how the same map is shown; the pinned item, Path/Direct, the Kinds filter, Include Libraries, search, features, tools and commits are shared.
+The **View** group of the sidebar switches how the same map is shown; the pinned item, Path/Direct, the Kinds filter, Include Libraries, search, features, tools and commits are shared.
 
 - **Component view**: expandable cards with relationship lines.
 - **File tree**: the repo as an indented tree (folders, files, symbols). Each row shows its language dot, size bar and `↓ used by ↑ uses` counts; every folder collapses on its own, and **◎ Show only this** isolates a subtree (breadcrumb ✕ or Esc leaves it). Click a row to light its whole path (orange before, blue after); the pinned row lists what uses it and what it uses right under it.
+
+- **Render tree**: a top-down flow chart of what renders what (components, hooks, stores; turn on `calls` or `uses` in Kinds for more), coloured by role, with `lazy` / `if` labels on the edges. `+N` / `−` opens and closes a node.
+- **Nested**: containment as boxes inside boxes (project ⊃ package ⊃ folder ⊃ file ⊃ symbols), the label on each box's border and a darker fill per level, so the depth of the nesting reads at a glance. It has its own open/closed state, so it can differ from the File tree.
 
 Click an item to light its path; hovering lights nothing. **Recent** (next to *Open codemap…*) reopens maps opened before.
 

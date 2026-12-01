@@ -4,7 +4,7 @@ Source: [docs/spec-3-visualiser.md](spec-3-visualiser.md) (v0.2). Input format: 
 
 # Feature
 
-> Views (Component view, File tree and more), click-to-highlight, recent maps and Insights are specified in [../spec.md](../spec.md) (Spec 4). This file describes Component view and the shared model.
+> **Archived (2026-12-01).** Superseded by the consolidated [../spec.md](../spec.md). Kept as written for its decision history (hover wording in M10 was replaced by click-to-highlight in M11.5).
 
 **Goal:** A Tauri 2 + React + TypeScript desktop app that opens a codemap file and draws it as expandable cards (folders → files → symbols) with relationship lines. Clicking (pinning) an item lights up its incoming/outgoing connections, so a codebase can be understood without reading code.
 

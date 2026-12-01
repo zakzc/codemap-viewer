@@ -16,11 +16,16 @@ import { litLibraryGroups, treeEdges } from "./libraryLinks.ts";
 import { relationRows } from "./relations.ts";
 import { RelationRowView } from "./RelationRows.tsx";
 import { TreeRowView } from "./TreeRowView.tsx";
-import { breadcrumb, buildTreeRows } from "./treeRows.ts";
+import { Breadcrumb } from "./Breadcrumb.tsx";
+import { treeGuides } from "./guides.ts";
+import type { Guide } from "./guides.ts";
+import { keyAction } from "./keys.ts";
+import { buildTreeRows } from "./treeRows.ts";
 import "./tree.css";
 
 const OVERSCAN = 10;
 const NO_HANDLER = () => {};
+const NO_GUIDE: Guide = { verticals: [], branch: null };
 
 interface TreeViewProps {
   map: LoadedMap;
@@ -70,6 +75,7 @@ export function TreeView({
     return { id: pinnedId, value: relationRows(pinnedId, map, kinds, RELATION_LIMIT) };
   }, [pinnedId, visible, map, kinds]);
   const items = useMemo(() => treeItems(rows, relations), [rows, relations]);
+  const guides = useMemo(() => new Map<string, Guide>(treeGuides(rows).map((guide, index) => [rows[index]?.id ?? "", guide])), [rows]);
 
   const scroller = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -143,36 +149,11 @@ export function TreeView({
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const target = event.target;
     if (!(target instanceof HTMLElement) || target.dataset.rowId === undefined) return;
-    const at = rows.findIndex((row) => row.id === target.dataset.rowId);
-    const row = rows[at];
-    if (row === undefined) return;
-    const go = (index: number) => {
-      event.preventDefault();
-      const next = rows[Math.max(0, Math.min(rows.length - 1, index))];
-      if (next !== undefined) moveTo(next.id);
-    };
-    if (event.key === "ArrowDown") go(at + 1);
-    else if (event.key === "ArrowUp") go(at - 1);
-    else if (event.key === "Home") go(0);
-    else if (event.key === "End") go(rows.length - 1);
-    else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      if (row.canExpand && !row.expanded) onToggle(row.id);
-      else if (row.expanded) go(at + 1);
-    } else if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      if (row.expanded) {
-        onToggle(row.id);
-        return;
-      }
-      for (let index = at - 1; index >= 0; index -= 1) {
-        const candidate = rows[index];
-        if (candidate !== undefined && candidate.depth < row.depth) {
-          moveTo(candidate.id);
-          return;
-        }
-      }
-    }
+    const action = keyAction(event.key, rows, rows.findIndex((row) => row.id === target.dataset.rowId));
+    if (action === null) return;
+    event.preventDefault();
+    if (action.type === "toggle") onToggle(action.id);
+    else moveTo(action.id);
   };
 
   const clearOnEmptyArea = (event: MouseEvent) => {
@@ -188,27 +169,16 @@ export function TreeView({
 
   const depthOf = new Map<string, number>(rows.map((row) => [row.id, row.depth]));
   const range = visibleRange(items.length, scrollTop, height, ROW_HEIGHT, OVERSCAN);
-  const crumbs = isolated === null ? [] : breadcrumb(map, isolated);
   const selected = ix.selected;
   const selectedName = selected === null ? null : (map.nodes.get(selected.id)?.name ?? selected.id);
-  let relationDepth = 0;
+  const relationDepth = pinnedId === null ? 0 : (depthOf.get(pinnedId) ?? 0);
+  const pinnedGuide = pinnedId === null ? NO_GUIDE : (guides.get(pinnedId) ?? NO_GUIDE);
+  const relationVerticals = relationDepth === 0 ? [] : [...pinnedGuide.verticals, pinnedGuide.branch === "tee"];
 
   return (
     <div className="canvas-wrap tree-wrap">
       <div className="tree-view">
-        {crumbs.length > 0 && (
-          <nav className="tree-crumbs" aria-label="Isolated subtree">
-            {crumbs.map((crumb, index) => (
-              <span key={crumb.id}>
-                {index > 0 && <span className="muted"> › </span>}
-                {index === crumbs.length - 1 ? <strong>{crumb.name}</strong> : (
-                  <button type="button" className="link" onClick={() => onIsolate(index === 0 ? null : crumb.id)}>{crumb.name}</button>
-                )}
-              </span>
-            ))}
-            <button type="button" className="link" aria-label="Show the whole tree" title="Show the whole tree" onClick={() => onIsolate(null)}>✕</button>
-          </nav>
-        )}
+        <Breadcrumb map={map} isolated={isolated} onIsolate={onIsolate} />
         {rows.length > ROW_NOTICE_LIMIT && (
           <div className="row-notice" role="status">
             {rows.length.toLocaleString()} rows are open; collapsing some folders keeps scrolling smooth.
@@ -221,10 +191,10 @@ export function TreeView({
             {items.slice(range.start, range.end).map((item, offset) => {
               const y = (range.start + offset) * ROW_HEIGHT;
               if (item.type !== "row") {
-                return <RelationRowView key={item.key} item={item} y={y} depth={relationDepth} onOpenAt={openAt} onSelect={onSelectNode} />;
+                return <RelationRowView key={item.key} item={item} y={y} depth={relationDepth} verticals={relationVerticals} onOpenAt={openAt} onSelect={onSelectNode} />;
               }
               const { row } = item;
-              relationDepth = depthOf.get(row.id) ?? 0;
+              const guide = guides.get(row.id) ?? NO_GUIDE;
               const degree = ix.degrees.get(row.id);
               return (
                 <TreeRowView
@@ -232,6 +202,7 @@ export function TreeView({
                   row={row}
                   y={y}
                   tabbable={row.id === tabKey}
+                  guide={guide}
                   side={ix.side.get(row.id)}
                   dimmed={isRowDimmed(row.id, ix.emphasised)}
                   pinned={pinnedId === row.id}

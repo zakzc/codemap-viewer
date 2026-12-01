@@ -2,22 +2,36 @@ import { memo } from "react";
 import type { KeyboardEvent } from "react";
 import type { Side } from "../canvas/interaction.ts";
 import { rowClasses } from "../canvas/interaction.ts";
-import { kindIcon, sideLabel } from "../canvas/Row.tsx";
+import { sideLabel } from "../canvas/Row.tsx";
+import { BASE_PAD, INDENT, LINE_X } from "./guides.ts";
+import type { Guide } from "./guides.ts";
 import { selectionKindOf } from "./treeRows.ts";
 import type { TreeRow } from "./treeRows.ts";
 
-const INDENT = 16;
 const ISOLATABLE = new Set(["project", "package", "directory", "file"]);
 
-function iconFor(kind: TreeRow["kind"]): string {
-  if (kind === "libraries" || kind === "library-group") return "◌";
-  return kindIcon(kind);
+const FILE_KINDS: ReadonlySet<string> = new Set(["project", "package", "directory", "file", "libraries", "library-group"]);
+
+/** The connector lines of a `tree` listing: verticals of the ancestors that continue, and the ├── / └── of the row itself. */
+export function Guides({ verticals, branch, depth, leaf }: { verticals: readonly boolean[]; branch: Guide["branch"]; depth: number; leaf: boolean }) {
+  return (
+    <>
+      {verticals.map((on, index) => (on ? <span key={index} className="g-v" style={{ left: BASE_PAD + index * INDENT + LINE_X }} /> : null))}
+      {branch !== null && (
+        <span
+          className={`g-b g-${branch}${leaf ? " g-leaf" : ""}`}
+          style={{ left: BASE_PAD + (depth - 1) * INDENT + LINE_X }}
+        />
+      )}
+    </>
+  );
 }
 
 interface TreeRowViewProps {
   row: TreeRow;
   y: number;
   tabbable: boolean;
+  guide: Guide;
   side: Side | undefined;
   dimmed: boolean;
   pinned: boolean;
@@ -34,7 +48,7 @@ interface TreeRowViewProps {
 }
 
 /** One line of the file tree. Memoised: it only re-renders when its own state changes. */
-export const TreeRowView = memo(function TreeRowView({ row, y, tabbable, side, dimmed, pinned, incoming, outgoing, linked, order, onPin, onToggle, onIsolate }: TreeRowViewProps) {
+export const TreeRowView = memo(function TreeRowView({ row, y, tabbable, guide, side, dimmed, pinned, incoming, outgoing, linked, order, onPin, onToggle, onIsolate }: TreeRowViewProps) {
   const label = `${row.name}, ${row.kind}, ${outgoing} outgoing, ${incoming} incoming${sideLabel(side)}`;
   const classes = ["tree-row", ...rowClasses(side, dimmed, pinned)];
   const marks = [order === undefined ? "" : `#${order}`, row.hasNote ? "✎" : "", ...row.badges, linked === undefined ? "" : `${linked} linked`].filter(Boolean).join(" ");
@@ -48,7 +62,7 @@ export const TreeRowView = memo(function TreeRowView({ row, y, tabbable, side, d
   return (
     <div
       className={classes.join(" ")}
-      style={{ top: y, paddingLeft: 8 + row.depth * INDENT }}
+      style={{ top: y, paddingLeft: BASE_PAD + row.depth * INDENT }}
       role="treeitem"
       tabIndex={tabbable ? 0 : -1}
       data-row-id={row.id}
@@ -59,6 +73,7 @@ export const TreeRowView = memo(function TreeRowView({ row, y, tabbable, side, d
       onClick={() => onPin(row.id, selectionKindOf(row.kind))}
       onKeyDown={onKeyDown}
     >
+      <Guides verticals={guide.verticals} branch={guide.branch} depth={row.depth} leaf={!row.canExpand} />
       {row.sizeRatio !== undefined && <span className="tree-size" aria-hidden="true" style={{ width: `${Math.round(row.sizeRatio * 100)}%` }} />}
       {row.canExpand ? (
         <button
@@ -76,9 +91,9 @@ export const TreeRowView = memo(function TreeRowView({ row, y, tabbable, side, d
       ) : (
         <span className="tree-chevron" aria-hidden="true" />
       )}
-      <span className="tree-icon" aria-hidden="true">{iconFor(row.kind)}</span>
       {row.languageColour !== undefined && <span className="tree-lang" aria-hidden="true" style={{ background: row.languageColour }} />}
       <span className="tree-name" title={row.name}>{row.name}</span>
+      {!FILE_KINDS.has(row.kind) && <span className="tree-meta">{row.kind}</span>}
       {marks !== "" && <span className="tree-marks">{marks}</span>}
       <span className="tree-fill" />
       {row.detail !== undefined && <span className="tree-meta">{row.detail}</span>}

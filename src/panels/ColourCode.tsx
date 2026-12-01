@@ -3,9 +3,64 @@ import { formatPercent } from "../model/overview.ts";
 import { legendApproaches, legendLanguages } from "../canvas/legend.ts";
 import type { LoadedMap } from "../model/types.ts";
 import type { ViewMode } from "../model/views.ts";
+import { ROLE_COLOURS, ROLE_LABELS, ROLE_ORDER } from "../render/roles.ts";
 
 function Swatch({ colour }: { colour: string }) {
   return <span className="dot" style={{ background: colour }} aria-hidden="true" />;
+}
+
+/** The view-specific part of the legend: what the shapes and marks of the current view mean. */
+function legendGroup(view: ViewMode) {
+  if (view === "tree") {
+    return (
+      <>
+        <h3>Tree rows</h3>
+        <ul>
+          <li>Dot: language of the file</li>
+          <li>Bar under the name: size (<code>loc</code>) against the largest sibling</li>
+          <li>↓ used by · ↑ uses (folders add up what they hold)</li>
+        </ul>
+      </>
+    );
+  }
+  if (view === "render") {
+    return (
+      <>
+        <h3>Render tree</h3>
+        <ul>
+          {ROLE_ORDER.map((role) => (
+            <li key={role}><Swatch colour={ROLE_COLOURS[role]} />{ROLE_LABELS[role]}</li>
+          ))}
+          <li><em>lazy</em> / <em>if</em>: loaded lazily / rendered conditionally</li>
+          <li>+N: collapsed, hides N nodes</li>
+        </ul>
+      </>
+    );
+  }
+  if (view === "nested") {
+    return (
+      <>
+        <h3>Nested boxes</h3>
+        <ul>
+          <li>A box inside a box: contained in it</li>
+          <li>Darker fill: deeper level</li>
+          <li>Page icon: a file; pill: a symbol</li>
+          <li>Accent border: the clicked item</li>
+          <li>↓ used by · ↑ uses</li>
+        </ul>
+      </>
+    );
+  }
+  return (
+    <>
+      <h3>Cards</h3>
+      <ul>
+        <li>Left stripe and header: language</li>
+        <li>Coloured border: one language only</li>
+        <li>Dashed amber: library</li>
+      </ul>
+    </>
+  );
 }
 
 /** Top-right reference of the colour coding, so the Overview need not be opened to read it. */
@@ -38,25 +93,7 @@ export function ColourCode({ map, view }: { map: LoadedMap; view: ViewMode }) {
           </ul>
         </>
       )}
-      {view === "tree" ? (
-        <>
-          <h3>Tree rows</h3>
-          <ul>
-            <li>Dot: language of the file</li>
-            <li>Bar under the name: size (<code>loc</code>) against the largest sibling</li>
-            <li>↓ used by · ↑ uses (folders add up what they hold)</li>
-          </ul>
-        </>
-      ) : (
-        <>
-          <h3>Cards</h3>
-          <ul>
-            <li>Left stripe and header: language</li>
-            <li>Coloured border: one language only</li>
-            <li>Dashed amber: library</li>
-          </ul>
-        </>
-      )}
+      {legendGroup(view)}
       <h3>On click</h3>
       <ul>
         <li><span className="dot" style={{ background: "var(--in)" }} aria-hidden="true" />Before (incoming)</li>

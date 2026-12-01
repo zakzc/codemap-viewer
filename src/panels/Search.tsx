@@ -6,6 +6,10 @@ import type { Commit, LoadedMap, NodeId } from "../model/types.ts";
 
 interface SearchProps {
   map: LoadedMap;
+  /** Changes when something asks for the field (the collapsed bar's Search icon, `/`, ⌘K): it is focused and its results open. */
+  focusToken: number;
+  /** `/` or ⌘K pressed: the sidebar expands (if collapsed) and bumps `focusToken`. */
+  onShortcut: () => void;
   onPickNode: (id: NodeId) => void;
   onPickCommit: (hash: string) => void;
 }
@@ -18,7 +22,7 @@ function isTyping(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 }
 
-export function Search({ map, onPickNode, onPickCommit }: SearchProps) {
+export function Search({ map, focusToken, onShortcut, onPickNode, onPickCommit }: SearchProps) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -48,12 +52,17 @@ export function Search({ map, onPickNode, onPickCommit }: SearchProps) {
       const shortcut = (event.key === "k" && (event.metaKey || event.ctrlKey)) || (event.key === "/" && !isTyping(event.target));
       if (!shortcut) return;
       event.preventDefault();
-      input.current?.focus();
-      setOpen(true);
+      onShortcut();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [onShortcut]);
+
+  useEffect(() => {
+    if (focusToken === 0) return;
+    input.current?.focus();
+    setOpen(true);
+  }, [focusToken]);
 
   const pick = (item: Item) => {
     if (item.type === "node") onPickNode(item.id);
@@ -78,6 +87,9 @@ export function Search({ map, onPickNode, onPickCommit }: SearchProps) {
   };
 
   const hasQuery = query.trim() !== "";
+  // The sidebar scrolls and clips, so the results are fixed to the window, beside the field.
+  const box = open && hasQuery ? input.current?.getBoundingClientRect() : undefined;
+  const resultsStyle = box === undefined ? undefined : { left: box.right + 8, top: Math.max(8, box.top), maxHeight: `calc(100vh - ${Math.max(8, box.top) + 16}px)` };
   const noHistory = map.manifest.history.length === 0;
   const renderGroup = (title: string, group: Item[], offset: number) =>
     group.length > 0 && (
@@ -115,7 +127,7 @@ export function Search({ map, onPickNode, onPickCommit }: SearchProps) {
         aria-controls="search-results"
         aria-activedescendant={items.length > 0 ? `search-option-${active}` : undefined}
         aria-label="Search code and commits"
-        placeholder="Search code and commits ( / )"
+        placeholder="Search ( / )"
         value={query}
         onChange={(event) => {
           setQuery(event.target.value);
@@ -127,7 +139,7 @@ export function Search({ map, onPickNode, onPickCommit }: SearchProps) {
         onKeyDown={onKeyDown}
       />
       {open && hasQuery && (
-        <ul id="search-results" className="search-results" role="listbox">
+        <ul id="search-results" className="search-results" role="listbox" style={resultsStyle}>
           {renderGroup("Code", nodes, 0)}
           {renderGroup("Commits", commits, nodes.length)}
           {items.length === 0 && <li className="search-empty" role="presentation">No matches</li>}

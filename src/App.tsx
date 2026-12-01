@@ -1,20 +1,20 @@
 import { Canvas } from "./canvas/Canvas.tsx";
+import { RenderTree } from "./render/RenderTree.tsx";
+import { NestedView } from "./nested/NestedView.tsx";
 import { TreeView } from "./tree/TreeView.tsx";
 import { ViewControls } from "./canvas/ViewControls.tsx";
-import { VIEWS } from "./model/views.ts";
-import { useEffect, useMemo, useState } from "react";
+import { Sidebar } from "./sidebar/Sidebar.tsx";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { Commit, LoadedMap } from "./model/types.ts";
-import { clearAll, closeCommit, escape, focusCard, revealAndPin, scrollToNode, setMode, setRepoPath, setView, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, collapseTree, expandRows, expandTreeLevel, isolateTree, toggleCard, toggleTreeNode, toggleKind, toggleLibraries, togglePin, useViewer } from "./store/viewerStore.ts";
+import { clearAll, closeCommit, escape, focusCard, revealAndPin, scrollToNode, setMode, setRepoPath, setView, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, collapseNested, collapseRender, collapseTree, expandNestedLevel, expandRenderAll, expandRenderLevel, expandRows, expandTreeLevel, isolateNested, isolateTree, toggleCard, toggleNestedNode, toggleRenderNode, toggleTreeNode, toggleKind, toggleLibraries, togglePin, useViewer } from "./store/viewerStore.ts";
 import { findCommit } from "./model/history.ts";
 import { CommitPanel } from "./panels/CommitPanel.tsx";
 import { Details } from "./panels/Details.tsx";
 import { LensPanel } from "./panels/LensPanel.tsx";
-import { FeaturesMenu, ToolsMenu } from "./panels/LensMenus.tsx";
 import { ColourCode } from "./panels/ColourCode.tsx";
 import { Overview } from "./panels/Overview.tsx";
-import { Search } from "./panels/Search.tsx";
-import { RecentList, RecentMenu } from "./panels/RecentMaps.tsx";
+import { RecentList } from "./panels/RecentMaps.tsx";
 import { clearRecentMaps, getRecentMaps, getRepoPath, openCodemapFile, openRecentMap, projectKeyOf } from "./tauri/commands.ts";
 
 async function openFile(): Promise<void> {
@@ -30,12 +30,7 @@ async function openRecent(path: string): Promise<void> {
 }
 
 function App() {
-  const { map, view, openCards, treeExpanded, treeIsolated, kindFilter, focusedCard, includeLibraries, selection, mode, activeCommit, lens, loadingShards, repoPath, reveal, error } = useViewer();
-  const hasLibraries = useMemo(
-    () => map !== null && [...map.nodes.values()].some((node) => node.kind === "external"),
-    [map],
-  );
-  const project = map?.manifest.project;
+  const { map, view, openCards, treeExpanded, treeIsolated, nestedExpanded, nestedIsolated, renderExpanded, kindFilter, focusedCard, includeLibraries, selection, mode, activeCommit, lens, loadingShards, repoPath, reveal, error } = useViewer();
   const notes = map?.manifest.notes;
   const [overviewOpen, setOverviewOpen] = useState(false);
   const [colourCodeOpen, setColourCodeOpen] = useState(false);
@@ -90,62 +85,42 @@ function App() {
     );
   };
 
-  return (
-    <div className="app">
-      <header className="toolbar">
-        <button type="button" onClick={openFile}>Open codemap…</button>
-        <RecentMenu entries={recent} onOpen={openRecent} onClear={clearRecent} />
-        {map && (
-          <div className="view-buttons" role="group" aria-label="View">
-            {VIEWS.map((info) => (
-              <button key={info.id} type="button" aria-pressed={view === info.id} onClick={() => setView(info.id)}>
-                {info.label}
-              </button>
-            ))}
-          </div>
-        )}
-        {map && <Search map={map} onPickNode={revealAndPin} onPickCommit={showCommit} />}
-        {map && (
-          <button type="button" disabled={!notes} title={notes ? undefined : "This map has no overview (regenerate it with a newer generator)"} onClick={() => setOverviewOpen(true)}>
-            Overview
-          </button>
-        )}
-        {map && <FeaturesMenu map={map} activeId={lens?.type === "feature" ? lens.id : null} onPick={(id) => showLens({ type: "feature", id })} onAll={closeLens} />}
-        {map && <ToolsMenu map={map} onPick={(category) => showLens({ type: "tool", category })} />}
-        {map && (
-          <button type="button" aria-pressed={colourCodeOpen} onClick={() => setColourCodeOpen(!colourCodeOpen)}>
-            Color code
-          </button>
-        )}
-        {map && (
-          <button type="button" aria-pressed={includeLibraries} disabled={!hasLibraries} onClick={toggleLibraries}>
-            Include Libraries
-          </button>
-        )}
-        {map && (
-          <span className="info">
-            {project?.name} · {map.nodes.size} nodes · {map.edges.length} edges
-            {map.skipped > 0 && ` · ${map.skipped} entries skipped`}
-            {loadingShards.size > 0 && ` · loading ${[...loadingShards].join(", ")}…`}
-          </span>
-        )}
-      </header>
-      {map && notes && overviewOpen && (
-        <Overview map={map} notes={notes} onShowPart={showPart} onClose={() => setOverviewOpen(false)} />
-      )}
-      {error && <div className="error" role="alert">{error}</div>}
-      {map ? (
-        <div className="workspace">
-        {view === "tree" ? (
-        <TreeView map={map} kinds={kindFilter} selection={selection} mode={mode} commit={commit ?? null} lens={lens}
+  const viewElement = (loaded: LoadedMap): ReactNode => {
+    if (view === "render") {
+      return (
+        <RenderTree map={loaded} kinds={kindFilter} selection={selection} mode={mode} commit={commit ?? null} lens={lens}
+          includeLibraries={includeLibraries} expanded={renderExpanded} reveal={reveal}
+          onToggle={toggleRenderNode} onPin={togglePin}
+          onClearAll={clearAll} onEscape={escape} onCollapseAll={collapseRender} onExpandLevel={expandRenderLevel} onExpandAll={expandRenderAll}
+          overlay={colourCodeOpen ? <ColourCode map={loaded} view={view} /> : undefined}
+          barControls={<ViewControls mode={mode} onMode={setMode} kindFilter={kindFilter} onToggleKind={toggleKind} />}
+        />
+      );
+    }
+    if (view === "nested") {
+      return (
+        <NestedView map={loaded} kinds={kindFilter} selection={selection} mode={mode} commit={commit ?? null} lens={lens}
+          includeLibraries={includeLibraries} expanded={nestedExpanded} isolated={nestedIsolated} reveal={reveal}
+          onToggle={toggleNestedNode} onIsolate={isolateNested} onPin={togglePin}
+          onClearAll={clearAll} onEscape={escape} onCollapseAll={collapseNested} onExpandLevel={expandNestedLevel}
+          overlay={colourCodeOpen ? <ColourCode map={loaded} view={view} /> : undefined}
+          barControls={<ViewControls mode={mode} onMode={setMode} kindFilter={kindFilter} onToggleKind={toggleKind} />}
+        />
+      );
+    }
+    if (view === "tree") {
+      return (
+        <TreeView map={loaded} kinds={kindFilter} selection={selection} mode={mode} commit={commit ?? null} lens={lens}
           includeLibraries={includeLibraries} expanded={treeExpanded} isolated={treeIsolated} reveal={reveal} repoPath={repoPath}
           onToggle={toggleTreeNode} onIsolate={isolateTree} onPin={togglePin} onSelectNode={revealAndPin}
           onClearAll={clearAll} onEscape={escape} onCollapseAll={collapseTree} onExpandLevel={expandTreeLevel} onError={showError}
-          overlay={colourCodeOpen ? <ColourCode map={map} view={view} /> : undefined}
+          overlay={colourCodeOpen ? <ColourCode map={loaded} view={view} /> : undefined}
           barControls={<ViewControls mode={mode} onMode={setMode} kindFilter={kindFilter} onToggleKind={toggleKind} />}
         />
-        ) : (
-        <Canvas map={map} openCards={openCards} kinds={kindFilter}
+      );
+    }
+    return (
+      <Canvas map={loaded} openCards={openCards} kinds={kindFilter}
           focusedCard={focusedCard}
           includeLibraries={includeLibraries}
           onToggle={toggleCard}
@@ -160,18 +135,52 @@ function App() {
           onEscape={escape}
           onCollapseAll={collapseAll}
           onExpandRows={expandRows}
-          overlay={colourCodeOpen ? <ColourCode map={map} view={view} /> : undefined}
+          overlay={colourCodeOpen ? <ColourCode map={loaded} view={view} /> : undefined}
           barControls={<ViewControls mode={mode} onMode={setMode} kindFilter={kindFilter} onToggleKind={toggleKind} />}
          />
+    );
+  };
+
+  return (
+    <div className="app">
+      <Sidebar
+        map={map}
+        view={view}
+        onView={setView}
+        recent={recent}
+        onOpenFile={openFile}
+        onOpenRecent={openRecent}
+        onClearRecent={clearRecent}
+        onPickNode={revealAndPin}
+        onPickCommit={showCommit}
+        onOverview={() => setOverviewOpen(true)}
+        activeFeatureId={lens?.type === "feature" ? lens.id : null}
+        onPickFeature={(id) => showLens({ type: "feature", id })}
+        onAllFeatures={closeLens}
+        onPickTool={(category) => showLens({ type: "tool", category })}
+        includeLibraries={includeLibraries}
+        onToggleLibraries={toggleLibraries}
+        colourCodeOpen={colourCodeOpen}
+        onToggleColourCode={() => setColourCodeOpen(!colourCodeOpen)}
+        loadingShards={loadingShards}
+      />
+      <div className="main">
+        {map && notes && overviewOpen && (
+          <Overview map={map} notes={notes} onShowPart={showPart} onClose={() => setOverviewOpen(false)} />
         )}
-        {sidePanel(map, commit ?? null)}
-        </div>
-      ) : (
-        <div className="empty">
-          <p>Open a codemap file to start.</p>
-          <RecentList entries={recent} onOpen={openRecent} />
-        </div>
-      )}
+        {error && <div className="error" role="alert">{error}</div>}
+        {map ? (
+          <div className="workspace">
+            {viewElement(map)}
+            {sidePanel(map, commit ?? null)}
+          </div>
+        ) : (
+          <div className="empty">
+            <p>Open a codemap file to start.</p>
+            <RecentList entries={recent} onOpen={openRecent} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

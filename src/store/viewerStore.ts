@@ -12,6 +12,8 @@ import { needsShard, shardsForIds } from "../model/sharding.ts";
 import type { ShardRef } from "../model/types.ts";
 import { DEFAULT_VIEW } from "../model/views.ts";
 import type { ViewMode } from "../model/views.ts";
+import { initialNestedExpanded } from "../nested/nestedBoxes.ts";
+import { allExpanders, initialRenderExpanded, revealInRender } from "../render/renderGraph.ts";
 import { initialTreeExpanded, revealManyInTree } from "../tree/treeRows.ts";
 import { closeCard, initialOpenCards, openCard, revealNode } from "./openCards.ts";
 
@@ -24,6 +26,12 @@ export interface ViewerState {
   treeExpanded: ReadonlySet<NodeId>;
   /** File tree: show only this node and what is below it; null = the whole tree. */
   treeIsolated: NodeId | null;
+  /** Nested view: boxes that are open (its own state, so it can differ from the tree). */
+  nestedExpanded: ReadonlySet<NodeId>;
+  /** Nested view: show only this box and what is inside it; null = everything. */
+  nestedIsolated: NodeId | null;
+  /** Render tree: nodes that are open; null = the first view (roots and two levels). */
+  renderExpanded: ReadonlySet<NodeId> | null;
   /** Card shown with only what comes after it (to its right); null = whole map. */
   focusedCard: NodeId | null;
   /** Library cards (external dependencies) on the left of the code. */
@@ -46,7 +54,7 @@ export interface ViewerState {
   error: string | null;
 }
 
-let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), treeExpanded: new Set(), treeIsolated: null, focusedCard: null, includeLibraries: false, selection: { pinned: null }, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
+let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), treeExpanded: new Set(), treeIsolated: null, nestedExpanded: new Set(), nestedIsolated: null, renderExpanded: null, focusedCard: null, includeLibraries: false, selection: { pinned: null }, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
 const listeners = new Set<() => void>();
 
 /** Bumped whenever another map is shown: shard reads that finish later belong to the old map and are dropped. */
@@ -107,7 +115,7 @@ export function useViewer(): ViewerState {
 export function showMap(map: LoadedMap): void {
   epoch += 1;
   inFlight.clear();
-  setState({ ...state, map, view: DEFAULT_VIEW, openCards: initialOpenCards(map), treeExpanded: initialTreeExpanded(map), treeIsolated: null, focusedCard: null, selection: { pinned: null }, activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, error: null });
+  setState({ ...state, map, view: DEFAULT_VIEW, openCards: initialOpenCards(map), treeExpanded: initialTreeExpanded(map), treeIsolated: null, nestedExpanded: initialNestedExpanded(map), nestedIsolated: null, renderExpanded: null, focusedCard: null, selection: { pinned: null }, activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, error: null });
 }
 
 export function showError(error: string): void {
@@ -140,8 +148,12 @@ export function setView(view: ViewMode): void {
   }
   revealToken += 1;
   const reveal = { id: pinned.id, token: revealToken };
-  if (view === "tree") {
-    setState({ ...state, view, ...treeRevealMany([pinned.id], map), reveal });
+  if (view === "tree" || view === "nested") {
+    setState({ ...state, view, ...hierarchyReveal([pinned.id], map), reveal });
+    return;
+  }
+  if (view === "render") {
+    setState({ ...state, view, ...renderReveal(pinned.id, map), reveal });
     return;
   }
   setState({ ...state, view, openCards: revealNode(state.openCards, pinned.id, map), reveal });
@@ -184,6 +196,78 @@ export function expandTreeLevel(ids: readonly NodeId[]): void {
   setState({ ...state, treeExpanded: new Set([...state.treeExpanded, ...ids]) });
 }
 
+/** The render tree's expansion with the way to `id` opened; nothing when `id` is not in the chart or already shown. */
+function renderReveal(id: NodeId, map: LoadedMap): Pick<ViewerState, "renderExpanded"> | Record<string, never> {
+  const base = state.renderExpanded ?? initialRenderExpanded(map, state.kindFilter, state.includeLibraries);
+  const next = revealInRender(base, id, map, state.kindFilter, state.includeLibraries);
+  if (next.size === base.size) return {};
+  return { renderExpanded: next };
+}
+
+/** Render tree: open or close a node. */
+export function toggleRenderNode(id: NodeId): void {
+  const { map } = state;
+  if (!map) return;
+  const next = new Set(state.renderExpanded ?? initialRenderExpanded(map, state.kindFilter, state.includeLibraries));
+  if (!next.delete(id)) next.add(id);
+  setState({ ...state, renderExpanded: next });
+}
+
+/** Render tree: opens the given nodes (one level deeper than what is shown). */
+export function expandRenderLevel(ids: readonly NodeId[]): void {
+  const { map } = state;
+  if (!map || ids.length === 0) return;
+  const base = state.renderExpanded ?? initialRenderExpanded(map, state.kindFilter, state.includeLibraries);
+  setState({ ...state, renderExpanded: new Set([...base, ...ids]) });
+}
+
+/** Render tree: every node with something under it opens. */
+export function expandRenderAll(): void {
+  const { map } = state;
+  if (map) setState({ ...state, renderExpanded: new Set(allExpanders(map, state.kindFilter, state.includeLibraries)) });
+}
+
+/** Render tree: back to the first view. */
+export function collapseRender(): void {
+  if (state.renderExpanded !== null) setState({ ...state, renderExpanded: null });
+}
+
+/** Nested view: open or close a box (a folder in an unloaded shard loads it first). */
+export function toggleNestedNode(id: NodeId): void {
+  const { map, nestedExpanded } = state;
+  if (!map) return;
+  const node = map.nodes.get(id);
+  const shard = node === undefined || nestedExpanded.has(id) ? undefined : needsShard(map, node);
+  if (shard !== undefined) {
+    afterShards([shard], () => toggleNestedNode(id));
+    return;
+  }
+  const next = new Set(nestedExpanded);
+  if (!next.delete(id)) next.add(id);
+  setState({ ...state, nestedExpanded: next });
+}
+
+/** Nested view: show only this box (it opens); null shows everything. */
+export function isolateNested(id: NodeId | null): void {
+  if (id === null) {
+    if (state.nestedIsolated !== null) setState({ ...state, nestedIsolated: null });
+    return;
+  }
+  if (!state.map?.nodes.has(id)) return;
+  setState({ ...state, nestedIsolated: id, nestedExpanded: new Set([...state.nestedExpanded, id]) });
+}
+
+/** Nested view: back to the first view (folders open, files closed, no isolation). */
+export function collapseNested(): void {
+  const { map } = state;
+  if (map) setState({ ...state, nestedExpanded: initialNestedExpanded(map), nestedIsolated: null });
+}
+
+export function expandNestedLevel(ids: readonly NodeId[]): void {
+  if (ids.length === 0) return;
+  setState({ ...state, nestedExpanded: new Set([...state.nestedExpanded, ...ids]) });
+}
+
 /** Back to the initial view: only the project and its packages open. */
 export function collapseAll(): void {
   const { map } = state;
@@ -220,7 +304,7 @@ export function showPart(id: NodeId): void {
   setState({
     ...state,
     openCards: openCard(state.openCards, id, map),
-    ...treeRevealMany([id], map),
+    ...hierarchyReveal([id], map),
     ...treeScroll([id]),
     focusedCard: id,
     activeCommit: null,
@@ -253,6 +337,7 @@ export function escape(): void {
   if (state.activeCommit !== null) setState({ ...state, activeCommit: null });
   else if (state.lens !== null) setState({ ...state, lens: null });
   else if (state.view === "tree" && state.treeIsolated !== null) setState({ ...state, treeIsolated: null });
+  else if (state.view === "nested" && state.nestedIsolated !== null) setState({ ...state, nestedIsolated: null });
   else if (state.focusedCard !== null) clearAll();
   else if (state.selection.pinned !== null) setState({ ...state, selection: { ...state.selection, pinned: null } });
 }
@@ -263,16 +348,24 @@ export function setMode(mode: HighlightMode): void {
 
 let revealToken = 0;
 
-/** Tree state that makes the ids listed: their ancestors expand; the isolation is left when one is outside it. */
-function treeRevealMany(ids: readonly NodeId[], map: LoadedMap): Pick<ViewerState, "treeExpanded" | "treeIsolated"> {
-  const found = revealManyInTree(state.treeExpanded, ids, map, state.treeIsolated);
-  return { treeExpanded: found.expanded, treeIsolated: found.outsideIsolation ? null : state.treeIsolated };
+type HierarchyState = Pick<ViewerState, "treeExpanded" | "treeIsolated" | "nestedExpanded" | "nestedIsolated">;
+
+/** Makes the ids listed in the tree and in the nested view: their ancestors expand; an isolation is left when one id is outside it. */
+function hierarchyReveal(ids: readonly NodeId[], map: LoadedMap): HierarchyState {
+  const tree = revealManyInTree(state.treeExpanded, ids, map, state.treeIsolated);
+  const nested = revealManyInTree(state.nestedExpanded, ids, map, state.nestedIsolated);
+  return {
+    treeExpanded: tree.expanded,
+    treeIsolated: tree.outsideIsolation ? null : state.treeIsolated,
+    nestedExpanded: nested.expanded,
+    nestedIsolated: nested.outsideIsolation ? null : state.nestedIsolated,
+  };
 }
 
-/** The tree must scroll to the first of the ids; the canvas keeps its view (so only in the tree view). */
+/** The tree and nested views must scroll to the first of the ids; the canvas keeps its view. */
 function treeScroll(ids: readonly NodeId[]): Pick<ViewerState, "reveal"> | Record<string, never> {
   const first = ids[0];
-  if (state.view !== "tree" || first === undefined) return {};
+  if ((state.view !== "tree" && state.view !== "nested") || first === undefined) return {};
   revealToken += 1;
   return { reveal: { id: first, token: revealToken } };
 }
@@ -285,7 +378,8 @@ export function revealAndPin(id: NodeId): void {
   setState({
     ...state,
     openCards: revealNode(state.openCards, id, map),
-    ...treeRevealMany([id], map),
+    ...hierarchyReveal([id], map),
+    ...(state.view === "render" ? renderReveal(id, map) : {}),
     includeLibraries: state.includeLibraries || map.nodes.get(id)?.kind === "external",
     focusedCard: null,
     activeCommit: null,
@@ -310,7 +404,7 @@ export function showCommit(hash: string): void {
   setState({
     ...state,
     openCards,
-    ...treeRevealMany(commit.files, map),
+    ...hierarchyReveal(commit.files, map),
     ...treeScroll(commit.files.filter((file) => map.nodes.has(file))),
     focusedCard: null,
     activeCommit: hash,
@@ -340,7 +434,7 @@ export function showLens(lens: Lens): void {
   setState({
     ...state,
     openCards,
-    ...treeRevealMany(lensIds, map),
+    ...hierarchyReveal(lensIds, map),
     ...treeScroll(lensIds),
     includeLibraries: state.includeLibraries || lens.type === "tool",
     focusedCard: null,
@@ -362,5 +456,5 @@ export function setRepoPath(repoPath: string | null): void {
 export function scrollToNode(id: NodeId): void {
   if (!state.map?.nodes.has(id)) return;
   revealToken += 1;
-  setState({ ...state, ...(state.view === "tree" ? treeRevealMany([id], state.map) : {}), reveal: { id, token: revealToken } });
+  setState({ ...state, ...(state.view === "tree" || state.view === "nested" ? hierarchyReveal([id], state.map) : {}), ...(state.view === "render" ? renderReveal(id, state.map) : {}), reveal: { id, token: revealToken } });
 }

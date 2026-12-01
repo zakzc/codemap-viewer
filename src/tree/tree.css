@@ -4,7 +4,8 @@
 .tree-scroll { flex: 1; min-height: 0; overflow: auto; padding-bottom: 72px; }
 .tree-row, .tree-relation {
   position: absolute; left: 0; right: 0; height: 28px; box-sizing: border-box;
-  display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 13px; padding-right: 12px;
+  display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 14px; padding-right: 12px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 .tree-row { cursor: pointer; border-left: 3px solid transparent; }
 .tree-row:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
@@ -15,17 +16,28 @@
 .tree-row.row-both { background: color-mix(in srgb, var(--in) 7%, color-mix(in srgb, var(--out) 7%, transparent)); border-left-color: var(--in); }
 .tree-row.dimmed, .tree-row.dimmed .tree-size { opacity: 0.25; }
 .tree-size { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--muted); opacity: 0.35; pointer-events: none; }
-.tree-chevron { width: 18px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; text-align: center; }
-.tree-icon { width: 16px; text-align: center; color: var(--muted); }
+.tree-chevron { width: 22px; flex: none; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 16px; line-height: 1; cursor: pointer; text-align: center; }
+.tree-chevron:hover { color: var(--accent); }
 .tree-lang { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .tree-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .tree-marks, .tree-meta { color: var(--muted); font-size: 11px; }
 .tree-fill { flex: 1; }
 .tree-counts { font-size: 11px; }
-.tree-isolate { visibility: hidden; padding: 0 4px; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.tree-isolate { visibility: hidden; padding: 0 4px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 16px; line-height: 1; }
 .tree-row:hover .tree-isolate, .tree-row:focus-visible .tree-isolate { visibility: visible; }
 .tree-relation { color: var(--muted); font-size: 12px; background: color-mix(in srgb, var(--muted) 6%, transparent); }
 .tree-relation-title { font-weight: 600; text-transform: none; }
 .tree-relation-before .link { color: var(--in); }
 .tree-relation-after .link { color: var(--out); }
 @media (prefers-reduced-motion: reduce) { .tree-row { transition: none; } }
+
+/* tree-command look: connector lines (├── └── │) */
+.g-v, .g-b { position: absolute; top: 0; pointer-events: none; border-color: var(--line); border-style: solid; border-width: 0; }
+.g-v { bottom: 0; border-left-width: 1px; }
+.g-b { width: 13px; border-left-width: 1px; }
+.g-tee { bottom: 0; }
+.g-tee::after { content: ""; position: absolute; left: -1px; top: 50%; width: 100%; border-top: 1px solid var(--line); }
+.g-elbow { height: 50%; border-bottom-width: 1px; }
+.g-leaf { width: 30px; }
+.tree-relation { border-left: 3px solid transparent; }
+.nest-label .tree-chevron { font-size: 15px; width: 18px; }

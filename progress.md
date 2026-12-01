@@ -1,6 +1,6 @@
 # Codemap Viewer — progress
 
-Spec: [spec.md](spec.md) (Spec 4, views; M0–M11 spec in [docs/spec-viewer-v1.md](docs/spec-viewer-v1.md)) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visualiser.md) · Format: `codemap/1` (see [docs/codemap.schema.json](docs/codemap.schema.json))
+Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-viewer-v1.md), [Spec 4 draft](docs/spec-4-views-and-sidebar.md)) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visualiser.md) · Format: `codemap/1` (see [docs/codemap.schema.json](docs/codemap.schema.json))
 
 ## Milestones
 
@@ -27,15 +27,17 @@ Spec: [spec.md](spec.md) (Spec 4, views; M0–M11 spec in [docs/spec-viewer-v1.m
 | M13.5 | Recent maps: reopen previously opened codemap files from a menu and the start screen | **Done** (2026-12-01), not tried in a real window |
 | M14 | File tree: UI, windowing, keyboard, highlight, collapse/isolate | **Built** (2026-12-01); not seen in a real window |
 | M15 | File tree: libraries, lenses, search/commit reveal, docs | **Built** (2026-12-01); not seen in a real window |
-| M16 | Render tree (flow chart) | Not started |
-| M17 | Dependencies (arc diagram, hubs, cycles) | Not started |
-| M18 | Treemap (size, language/changes) | Not started |
-| M19 | Layers | Not started |
-| M20 | Insights (no AI) in Details + a copy-paste brief for Claude | Not started |
+| M15.5 | Nested view (concentric boxes, from diagram-design's `nested`) | **Built** (2026-12-01); not seen in a real window |
+| M16 | Sidebar: full and icon-only layout, grouped controls, Open recent, Light/Dark switch | **Built** (2026-12-01); not seen in a real window |
+| M17 | Render tree (flow chart) | **Built** (2026-12-01); not seen in a real window |
+| M18 | Dependencies (arc diagram, hubs, cycles) | Not started |
+| M19 | Treemap (size, language/changes) | Not started |
+| M20 | Layers | Not started |
+| M21 | Insights (no AI) in Details + a copy-paste brief for Claude | Not started |
 
 ## Doing
 
-- Nothing yet (Spec 4 written; M11.5–M13.5 done, M14 and M15 built (need your check in the app), M16–M20 not started). M10 stays open for the UI items you add after use tests (OQ 21).
+- Nothing yet (Spec 4 written; M11.5–M13.5 done, M14, M15, M15.5, M16 and M17 built (need your check), M18–M21 not started). M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -129,7 +131,7 @@ M11.5 — Click-to-highlight (TDD)
 * [x] `Row.tsx`, `Card.tsx`, `interaction.ts`, `Canvas.tsx`, `App.tsx`: remove `onHover` and the enter/leave/focus/blur handlers; hover = CSS only; focus ring kept
 * [x] Click still pins, second click unpins, empty click and Esc clear; keyboard Enter/Space pins; status pill idle text "Click to explore"
 * [~] Check on news-hub: moving the pointer lights nothing; a click lights before/after; tab focus lights nothing (by code and build only; not seen in a real window)
-* [x] Update v1 spec highlight sections (`docs/spec-viewer-v1.md`); README has no hover wording
+* [x] Update v1 spec highlight sections (`docs/spec-1-viewer-v1.md`); README has no hover wording
 * [x] Milestone review (tests: `selectedOf` test rewritten, 74 pass, tsc and `vite build` clean; security: no input, dependency or permission change)
 
 M12 — Views foundation
@@ -139,7 +141,7 @@ M12 — Views foundation
 * [x] Extract `src/canvas/useInteraction.ts` from `Canvas.tsx` with no behaviour change; the existing tests and the baseline still pass (pure parts in `canvas/derive.ts`: `degreesOf`, `collapsedRows`, `commitView`, `lensView`; 6 new tests)
 * [x] Extract `rowClasses(side, dimmed, selected)` from `Row.tsx` (now in `canvas/interaction.ts`)
 * [~] Store: `view`, `setView`, reset to Component view when a map opens (reveal-on-switch helper moves to M14: with one view there is nothing to reveal)
-* [x] `App.tsx`: row of view buttons at the top (`aria-pressed`) fed by `VIEWS`; shared `ViewControls` (Path/Direct, Kinds) in `canvas/ViewControls.tsx` (one button for now, until the next view exists)
+* [x] `App.tsx`: row of view buttons at the top (`aria-pressed`) fed by `VIEWS`, headed by a visible **View:** label (added 2026-12-01; button names are short: Component, File tree…); shared `ViewControls` (Path/Direct, Kinds) in `canvas/ViewControls.tsx` (one button for now, until the next view exists)
 * [x] Milestone review (tests: 80 pass, tsc and `vite build` clean; behaviour baseline identical; security: no input, dependency or permission change; not seen in a real window)
 
 M13 — File tree model (TDD: test, red, green)
@@ -184,21 +186,54 @@ M15 — File tree integration
 * [x] Lenses (feature, tool, load path) and commit view in the tree: lit rows, ancestors expanded, `#n` markers (store: `showCommit`, `showLens`, `showPart`, `scrollToNode` expand the tree with `revealManyInTree`, leave the isolation if an item is outside it, and scroll to the first item only while the tree is shown; news-hub: commit "Add Monitor search" lights 5 rows before the reveal and 14 after; feature "Monitor search" numbers 3 rows after it, 1 before)
 * [x] Search result, commit file and Overview "Show on map" reveal in the tree (and still work in Component view after switching back)
 * [x] Color code panel: "dot = language, bar = size" (a Tree rows group in the tree view; "On hover" heading fixed to "On click", missed in M11.5)
-* [x] `README.md`, `docs/spec-viewer-v1.md` Views pointer, this file
+* [x] `README.md`, `docs/spec-1-viewer-v1.md` Views pointer, this file
 * [~] Milestone review (tests: 109 pass (`revealManyInTree` added), tsc clean; security: no new input, command or dependency); `npm run launcher` on request, and the real-app check of M14 and M15 is yours
 
-M16 — Render tree (flow chart)
+M15.5 — Nested view (TDD for the pure part)
 
-* [ ] Test + `renderRole(node)`: `entry` (tag), `provider` (name ends `Provider`/`Context`), hook, store, library, else component
-* [ ] Test + `buildRenderGraph`: roots = nothing renders them, entries first; shared nodes once; `lazy`/`if` labels from `meta`; cycle and self-render safe; kind filter decides `renders`/`calls`/`uses`
-* [ ] `layout/layout.ts`: `direction` parameter (default RIGHT, Component view tests unchanged); test for DOWN
-* [ ] Render-tree role/kind colours in `model/palette.ts` (contrast ≥ 3:1 light/dark) + Color code entries
-* [ ] `RenderTree.tsx`: ELK DOWN, nodes coloured by kind, labelled edges, `+`/`−`, start = roots + 2 levels, Expand all / Collapse all, pan/zoom/fit via `useViewport`
-* [ ] Hover/pin path tints through `useInteraction`; load path from Details still works
-* [ ] 2,000-node notice; stale layout guard
-* [ ] Milestone review
+* [x] Test + `buildNestedBoxes(rows)`: rows → box tree by `depth`, children in order, a collapsed row has no children, an empty list gives none, 5,000-row chain builds without a stack overflow
+* [x] Test + `shadeLevel(depth)`: one step per level, capped
+* [x] `NestedView.tsx` + `nested.css`: boxes with the label tag on the top border (name, kind, `↓N ↑M`), document icon on files, symbols as chips, wrapping flow, shade per level, accent border only on the pinned box
+* [x] Own expansion and isolation (`nestedExpanded`, `nestedIsolated`; user: the two views may differ), first view = project, packages and directories open, files closed; libraries group, breadcrumb (`tree/Breadcrumb.tsx`, shared) and **Show only this**; ▸/▾ on the label; a closed box shows its child count; reveals (search, lens, commit, view switch) update both views' state together
+* [x] Click pins; before/after tints on borders and fills, ancestors lit, dimming, `aria-label`s (same `useInteraction`, `rowClasses`)
+* [x] Keyboard as the tree (`tree/keys.ts` `keyAction`, extracted from `TreeView` and shared; 4 tests); Esc order unchanged; scroll to the revealed box (`scrollIntoView`), lenses, commit view, search and Overview reveal work
+* [x] 2,000-row notice with Collapse all; Color code explains the shade and the accent
+* [x] **Nested** button in the `VIEWS` registry (appears when built)
+* [ ] Check on news-hub and frostwire in the real app (by data: news-hub 39 boxes, 5 levels; frostwire 1,802 boxes at first, 14 levels; not seen on screen)
+* [~] Milestone review (tests: 119 pass (10 new: boxes, shade, first view, keys), tsc and `vite build` clean; security: all text is rendered as text, no new command or dependency; closes after your check in the app)
 
-M17 — Dependencies (arc diagram)
+M16 — Sidebar (TDD for the pure parts)
+
+* [x] Test + `controlStates(map)`: Overview (needs `notes`), Features (needs features), Tools (needs libraries), Include Libraries (needs externals) give enabled/disabled and a hint; no map disables all but Open codemap
+* [x] Test + `readCollapsed` / `writeCollapsed`: default expanded; stored `"1"`/`"0"`; invalid value, missing storage and a storage that throws all give expanded
+* [x] `sidebar/icons.tsx`: inline SVG icons (`aria-hidden`) for toggle, open, recent, each view, search, overview, features, tools, libraries, colour code
+* [x] Sidebar shell: expanded (~240 px) and collapsed (~56 px), toggle button (`aria-expanded`), tooltip on hover and focus when collapsed, state remembered, width change off under `prefers-reduced-motion`
+* [x] Group **Maps**: Open codemap…, Open recent (last 10, inline when expanded, flyout when collapsed, Clear recent)
+* [x] Group **View**: one item per `VIEWS` entry, current one highlighted and `aria-current`
+* [x] Group **Explore**: Search (field; collapsed icon expands and focuses; `/` and ⌘K work in both states), Overview, Features, Tools (inline or flyout, disabled with a hint as today)
+* [x] Group **Display**: Include Libraries, Color code (`aria-pressed`)
+* [x] Footer: project name, nodes, edges, skipped, `loading <shard>…`
+* [x] `App.tsx` shell: remove the top toolbar and `.view-buttons`; error banner, Overview dialog, side panels and views keep working; Search results open beside the bar
+* [x] Split `FeaturesMenu`, `ToolsMenu`, `RecentMenu` into item lists reused by the sidebar and the start screen; delete the old `<details>` menus
+* [x] Esc closes an open flyout first and is not swallowed otherwise; Tab order and focus rings checked in both states
+* [ ] Check in the real app: both states, a map opened from Recent, every view still switches, every old toolbar control has a place, the theme switch (not seen on screen: no browser here)
+* [x] README (screenshot-free description), `spec.md`, this file
+* [x] **Light | Dark** switch in the footer (collapsed: one sun/moon button): `sidebar/theme.ts` (`readTheme`, `writeTheme`, `effectiveTheme`, 3 tests), `useTheme`, `<html data-theme>` set before the first paint (`initTheme` in `main.tsx`); the dark variables now sit under `:root[data-theme="dark"]` (user: yes to the switch)
+* [x] Milestone review (tests: 132 pass (13 new: `controlStates`, collapsed storage, theme), tsc and `vite build` clean; security: no new command or dependency, storage reads are guarded, all text rendered as text)
+
+M17 — Render tree (flow chart)
+
+* [x] Test + `renderRole(node)`: `entry` (tag), `provider` (name ends `Provider`/`Context`), hook, store, library, else component
+* [x] Test + `buildRenderGraph`: roots = nothing renders them, entries first; shared nodes once; `lazy`/`if` labels from `meta`; cycle and self-render safe; kind filter decides `renders`/`calls`/`uses`
+* [x] ELK layout: `render/renderLayout.ts` builds its own graph (DOWN, fixed-size nodes, orthogonal routes) instead of adding a `direction` parameter to `layout/layout.ts`, so Component view is untouched (3 tests with a stub ELK; checked with the real ELK on news-hub, lettore and diagramma)
+* [x] Render-tree role/kind colours in `model/palette.ts` (contrast ≥ 3:1 light/dark) + Color code entries
+* [x] `RenderTree.tsx`: ELK DOWN, nodes coloured by kind, labelled edges, `+`/`−`, start = roots + 2 levels, Expand all / Collapse all, pan/zoom/fit via `useViewport`
+* [x] Hover/pin path tints through `useInteraction`; load path from Details still works
+* [x] 2,000-node notice; stale layout guard
+* [~] Check in the real app (not seen on screen)
+* [x] Milestone review (tests: 144 pass (12 new: graph, roles, layout), tsc and `vite build` clean; security: all text rendered as text, no new command or dependency)
+
+M18 — Dependencies (arc diagram)
 
 * [ ] Test + `stronglyConnected` (iterative Tarjan): cycle, self-loop, disconnected, 10k-node chain without stack overflow
 * [ ] Test + `arcItems(map, level)` for package/directory/file; fan-in/out; `arcLayout` order = tree order
@@ -206,14 +241,14 @@ M17 — Dependencies (arc diagram)
 * [ ] Hover/pin path tints; arcs dimmed at rest; "N not loaded" note for unloaded shards
 * [ ] Milestone review
 
-M18 — Treemap
+M19 — Treemap
 
 * [ ] Test + `squarify`: areas proportional, no overlap, empty input, zero values
 * [ ] Test + `buildTreemap`: folder `loc` = sum, files without `loc` get a minimum or "no size" group, `commitCounts(history)`
 * [ ] `Treemap.tsx`: nested cells, labels only when they fit, drill-down + breadcrumb (unloaded shard loads via the store), colour by Language / Changes (disabled without `history`), hover info, pin tints
 * [ ] Milestone review
 
-M19 — Layers
+M20 — Layers
 
 * [ ] Test + `layerOf(node)` (exhaustive over `NodeKind`) and `layerEdges` with `against`
 * [ ] `Layers.tsx`: UI / Logic / Server / Libraries bands, files grouped by package, aggregated arrows with counts, against-the-flow edges in the accent
@@ -221,7 +256,7 @@ M19 — Layers
 * [ ] README; `npm run launcher`
 * [ ] Milestone review
 
-M20 — Insights and the Claude brief (TDD; after the views, or earlier if you prefer)
+M21 — Insights and the Claude brief (TDD; after the views, or earlier if you prefer)
 
 * [ ] Test + `insightsFor`: composition (files, counts by kind, `loc`, language shares, `hiddenSymbols`); node with no children; unknown id gives nothing
 * [ ] Test: `usedBy` / `uses` grouped by the nearest `directory`/`package` of the other end, subtree edges excluded, edge kinds counted, top 8, dangling ends skipped; libraries listed by name
@@ -235,3 +270,9 @@ M20 — Insights and the Claude brief (TDD; after the views, or earlier if you p
 * [ ] **Include source preview** checkbox in Ask Claude (off by default; only for a file or symbol with a repo folder set; 60 lines via `read_source_lines`; failure shows a message and the brief stays valid; test that `claudeBrief` adds a fenced source block only when given one)
 * [ ] README, update `spec.md`
 * [ ] Milestone review (tests, security: no network, nothing sent, strings fenced)
+
+Use-test fixes (2026-12-01)
+
+* [x] File tree: chevrons and the ◎ button 20 % larger (16 px, 22 px hit area)
+* [x] File tree: `tree`-command look from `docs/Refs/FiletreeSample.png`: monospace, connector lines (`tree/guides.ts` `treeGuides`, 5 tests), no kind icons (symbols show the kind as text), lines continue through the pinned row's relation rows
+* [ ] Check the look in the real app (not seen on screen: no browser available here)

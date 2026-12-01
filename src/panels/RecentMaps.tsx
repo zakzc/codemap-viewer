@@ -1,5 +1,4 @@
 import { recentLabel } from "../model/recent.ts";
-import { Menu } from "./LensMenus.tsx";
 
 interface RecentProps {
   /** Paths of the maps opened before, newest first. */
@@ -8,10 +7,10 @@ interface RecentProps {
   onClear: () => void;
 }
 
-/** Toolbar menu next to "Open codemap…": reopens a map without the file dialog. */
-export function RecentMenu({ entries, onOpen, onClear }: RecentProps) {
+/** The recent maps as list items, then Clear recent: reopens a map without the file dialog. */
+export function RecentItems({ entries, onOpen, onClear }: RecentProps) {
   return (
-    <Menu label="Recent" disabledHint={entries.length === 0 ? "No maps opened before" : null}>
+    <>
       {entries.map((path) => {
         const { name, folder } = recentLabel(path);
         return (
@@ -26,7 +25,7 @@ export function RecentMenu({ entries, onOpen, onClear }: RecentProps) {
       <li>
         <button type="button" className="link" onClick={onClear}>Clear recent</button>
       </li>
-    </Menu>
+    </>
   );
 }
 
