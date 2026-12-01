@@ -16,7 +16,7 @@
   color-scheme: light;
 }
 
-/* The theme is set on <html data-theme> by src/sidebar/useTheme.ts (it follows the system until Light or Dark is picked). */
+/* The theme is set on <html data-theme> by src/sidebar/useTheme.ts (it follows the system until a theme is picked). */
 :root[data-theme="dark"] {
   --bg: #15161b;
   --card: #1f2128;
@@ -34,6 +34,45 @@
   --root: #ff8a6b;
   color-scheme: dark;
 }
+
+:root[data-theme="solarized"] {
+  --bg: #002b36;
+  --card: #073642;
+  --card-border: #1f5260;
+  --header: #0d4150;
+  --text: #a8b5b5;
+  --muted: #839496;
+  --line: #586e75;
+  --accent: #2aa198;
+  --out: #3a9be0;
+  --in: #e0642a;
+  --library: #c99a0a;
+  --library-bg: #0b3a38;
+  --cycle: #e04a95;
+  --root: #e8574f;
+  color-scheme: dark;
+}
+
+:root[data-theme="sepia"] {
+  --bg: #f4ecd8;
+  --card: #fbf5e6;
+  --card-border: #d8c9a7;
+  --header: #ebdfc3;
+  --text: #433422;
+  --muted: #7a6a53;
+  --line: #a99874;
+  --accent: #8a5a2b;
+  --out: #2f6f8f;
+  --in: #b5541c;
+  --library: #8f6a0c;
+  --library-bg: #f6e9c4;
+  --cycle: #b83a5a;
+  --root: #b5452a;
+  color-scheme: light;
+}
+
+/* Optional dotted background behind every view (the switch's last button). */
+:root[data-dots="on"] .main { background-image: radial-gradient(color-mix(in srgb, var(--muted) 40%, transparent) 1px, transparent 1.2px); background-size: 22px 22px; }
 
 body {
   margin: 0;
@@ -103,6 +142,13 @@ svg text { dominant-baseline: central; fill: var(--text); }
 .theme-switch { position: absolute; top: 10px; right: 12px; z-index: 5; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--card-border); border-radius: 10px; background: var(--card); }
 .main.has-panel .theme-switch { right: calc(380px + 12px); }
 .theme-switch button { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+.theme-switch .bar-sep { margin: 2px 4px; }
+.ts-swatch { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--card-border); }
+.theme-switch .ts-swatch .sb-icon { width: 12px; height: 12px; }
+.ts-dark .ts-swatch { background: #15161b; color: #e8e9ee; }
+.ts-light .ts-swatch { background: #fff; color: #1c1e26; }
+.ts-solarized .ts-swatch { background: #002b36; color: #b5c900; }
+.ts-sepia .ts-swatch { background: #e6d2b0; color: #8a5a2b; }
 .theme-switch button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: 0 0 0 1px var(--card-border); }
 .theme-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .theme-switch .sb-icon { width: 16px; height: 16px; }
