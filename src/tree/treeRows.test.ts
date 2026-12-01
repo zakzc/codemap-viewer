@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadFixture } from "../model/fixtures.ts";
-import { LIBRARIES_ID, breadcrumb, selectionKindOf, buildTreeRows, initialTreeExpanded, revealInTree, sizeRatio } from "./treeRows.ts";
+import { LIBRARIES_ID, breadcrumb, selectionKindOf, buildTreeRows, initialTreeExpanded, revealInTree, revealManyInTree, sizeRatio } from "./treeRows.ts";
 
 const nodes = [
   { id: "project:", kind: "project", name: "demo", parent: null },
@@ -128,4 +128,14 @@ test("libraries group: top of the list, categories sorted, versions, only when i
 test("folders and files select with their descendants, symbols and libraries alone", () => {
   for (const kind of ["project", "package", "directory", "file"] as const) assert.equal(selectionKindOf(kind), "card");
   for (const kind of ["component", "hook", "external", "libraries", "library-group"] as const) assert.equal(selectionKindOf(kind), "row");
+});
+
+test("revealManyInTree expands the ancestors of every id and reports any outside the isolation", async () => {
+  const map = await load();
+  const found = revealManyInTree(new Set(["project:"]), ["sym:src/a.ts#A", "file:src/b.ts", "nope"], map, null);
+  assert.deepEqual([...found.expanded].sort(), ["dir:src", "file:src/a.ts", "pkg:app", "project:"]);
+  assert.equal(found.outsideIsolation, false);
+  assert.equal(revealManyInTree(new Set(), ["file:src/a.ts", "project:"], map, "dir:src").outsideIsolation, true);
+  assert.equal(revealManyInTree(new Set(), ["file:src/a.ts"], map, "dir:src").outsideIsolation, false);
+  assert.deepEqual([...revealManyInTree(new Set(["x"]), [], map, null).expanded], ["x"]);
 });

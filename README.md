@@ -53,6 +53,15 @@ npm run tauri build
 
 The app bundle is written to `src-tauri/target/release/bundle/`.
 
+## Views
+
+Buttons at the top switch how the same map is shown; the pinned item, Path/Direct, the Kinds filter, Include Libraries, search, features, tools and commits are shared.
+
+- **Component view**: expandable cards with relationship lines.
+- **File tree**: the repo as an indented tree (folders, files, symbols). Each row shows its language dot, size bar and `↓ used by ↑ uses` counts; every folder collapses on its own, and **◎ Show only this** isolates a subtree (breadcrumb ✕ or Esc leaves it). Click a row to light its whole path (orange before, blue after); the pinned row lists what uses it and what it uses right under it.
+
+Click an item to light its path; hovering lights nothing. **Recent** (next to *Open codemap…*) reopens maps opened before.
+
 ## Overview
 
 If the map has a top-level `notes` object (written by newer generators), the **Overview** button shows the languages as a bar with percentages and each main part with its languages, frameworks, libraries and platforms. Cards are colour-coded by language (code) and by approach (libraries).

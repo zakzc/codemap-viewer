@@ -12,7 +12,7 @@ import { needsShard, shardsForIds } from "../model/sharding.ts";
 import type { ShardRef } from "../model/types.ts";
 import { DEFAULT_VIEW } from "../model/views.ts";
 import type { ViewMode } from "../model/views.ts";
-import { initialTreeExpanded, revealInTree } from "../tree/treeRows.ts";
+import { initialTreeExpanded, revealManyInTree } from "../tree/treeRows.ts";
 import { closeCard, initialOpenCards, openCard, revealNode } from "./openCards.ts";
 
 export interface ViewerState {
@@ -141,7 +141,7 @@ export function setView(view: ViewMode): void {
   revealToken += 1;
   const reveal = { id: pinned.id, token: revealToken };
   if (view === "tree") {
-    setState({ ...state, view, ...treeReveal(pinned.id, map), reveal });
+    setState({ ...state, view, ...treeRevealMany([pinned.id], map), reveal });
     return;
   }
   setState({ ...state, view, openCards: revealNode(state.openCards, pinned.id, map), reveal });
@@ -220,6 +220,8 @@ export function showPart(id: NodeId): void {
   setState({
     ...state,
     openCards: openCard(state.openCards, id, map),
+    ...treeRevealMany([id], map),
+    ...treeScroll([id]),
     focusedCard: id,
     activeCommit: null,
     lens: null,
@@ -261,10 +263,18 @@ export function setMode(mode: HighlightMode): void {
 
 let revealToken = 0;
 
-/** Tree state that makes `id` listed: its ancestors expand; the isolation is left when `id` is outside it. */
-function treeReveal(id: NodeId, map: LoadedMap): Pick<ViewerState, "treeExpanded" | "treeIsolated"> {
-  const found = revealInTree(state.treeExpanded, id, map, state.treeIsolated);
+/** Tree state that makes the ids listed: their ancestors expand; the isolation is left when one is outside it. */
+function treeRevealMany(ids: readonly NodeId[], map: LoadedMap): Pick<ViewerState, "treeExpanded" | "treeIsolated"> {
+  const found = revealManyInTree(state.treeExpanded, ids, map, state.treeIsolated);
   return { treeExpanded: found.expanded, treeIsolated: found.outsideIsolation ? null : state.treeIsolated };
+}
+
+/** The tree must scroll to the first of the ids; the canvas keeps its view (so only in the tree view). */
+function treeScroll(ids: readonly NodeId[]): Pick<ViewerState, "reveal"> | Record<string, never> {
+  const first = ids[0];
+  if (state.view !== "tree" || first === undefined) return {};
+  revealToken += 1;
+  return { reveal: { id: first, token: revealToken } };
 }
 
 /** Search result or list item: opens the cards on the node's path, pins its row and scrolls to it. */
@@ -275,7 +285,7 @@ export function revealAndPin(id: NodeId): void {
   setState({
     ...state,
     openCards: revealNode(state.openCards, id, map),
-    ...treeReveal(id, map),
+    ...treeRevealMany([id], map),
     includeLibraries: state.includeLibraries || map.nodes.get(id)?.kind === "external",
     focusedCard: null,
     activeCommit: null,
@@ -300,6 +310,8 @@ export function showCommit(hash: string): void {
   setState({
     ...state,
     openCards,
+    ...treeRevealMany(commit.files, map),
+    ...treeScroll(commit.files.filter((file) => map.nodes.has(file))),
     focusedCard: null,
     activeCommit: hash,
     lens: null,
@@ -324,9 +336,12 @@ export function showLens(lens: Lens): void {
   if (!map || result === null) return;
   let openCards = state.openCards;
   for (const item of result.items) openCards = revealNode(openCards, item.id, map);
+  const lensIds = result.items.map((item) => item.id);
   setState({
     ...state,
     openCards,
+    ...treeRevealMany(lensIds, map),
+    ...treeScroll(lensIds),
     includeLibraries: state.includeLibraries || lens.type === "tool",
     focusedCard: null,
     activeCommit: null,
@@ -347,5 +362,5 @@ export function setRepoPath(repoPath: string | null): void {
 export function scrollToNode(id: NodeId): void {
   if (!state.map?.nodes.has(id)) return;
   revealToken += 1;
-  setState({ ...state, reveal: { id, token: revealToken } });
+  setState({ ...state, ...(state.view === "tree" ? treeRevealMany([id], state.map) : {}), reveal: { id, token: revealToken } });
 }

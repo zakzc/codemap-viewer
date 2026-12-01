@@ -165,3 +165,15 @@ export function revealInTree(expanded: ReadonlySet<NodeId>, id: NodeId, map: Loa
   const outsideIsolation = isolated !== null && id !== isolated && !ancestors.includes(isolated);
   return { expanded: next, outsideIsolation };
 }
+
+/** `revealInTree` for several ids (a commit's files, a feature's members): all their ancestors expand. */
+export function revealManyInTree(expanded: ReadonlySet<NodeId>, ids: readonly NodeId[], map: LoadedMap, isolated: NodeId | null): Reveal {
+  let next = new Set(expanded);
+  let outside = false;
+  for (const id of ids) {
+    const found = revealInTree(next, id, map, isolated);
+    next = found.expanded;
+    outside = outside || found.outsideIsolation;
+  }
+  return { expanded: next, outsideIsolation: outside };
+}

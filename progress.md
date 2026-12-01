@@ -26,7 +26,7 @@ Spec: [spec.md](spec.md) (Spec 4, views; M0–M11 spec in [docs/spec-viewer-v1.m
 | M13 | File tree: pure model with tests (rows, isolation, relations) | **Done** (2026-12-01) |
 | M13.5 | Recent maps: reopen previously opened codemap files from a menu and the start screen | **Done** (2026-12-01), not tried in a real window |
 | M14 | File tree: UI, windowing, keyboard, highlight, collapse/isolate | **Built** (2026-12-01); not seen in a real window |
-| M15 | File tree: libraries, lenses, search/commit reveal, docs | Not started |
+| M15 | File tree: libraries, lenses, search/commit reveal, docs | **Built** (2026-12-01); not seen in a real window |
 | M16 | Render tree (flow chart) | Not started |
 | M17 | Dependencies (arc diagram, hubs, cycles) | Not started |
 | M18 | Treemap (size, language/changes) | Not started |
@@ -35,7 +35,7 @@ Spec: [spec.md](spec.md) (Spec 4, views; M0–M11 spec in [docs/spec-viewer-v1.m
 
 ## Doing
 
-- Nothing yet (Spec 4 written; M11.5–M13.5 done, M14 built (needs your check in the app), M15–M19 not started). M10 stays open for the UI items you add after use tests (OQ 21).
+- Nothing yet (Spec 4 written; M11.5–M13.5 done, M14 and M15 built (need your check in the app), M16–M20 not started). M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -181,11 +181,11 @@ M14 — File tree UI
 M15 — File tree integration
 
 * [x] Libraries group in the tree, versions, pin only (built in M14: group per category, lines land on the library, its group or the Libraries row; `tree/libraryLinks.ts`)
-* [ ] Lenses (feature, tool, load path) and commit view in the tree: lit rows, ancestors expanded, `#n` markers
-* [ ] Search result, commit file and Overview "Show on map" reveal in the tree (and still work in Component view after switching back)
-* [ ] Color code panel: "dot = language, bar = size"
-* [ ] `README.md`, `docs/spec-viewer-v1.md` Views pointer, this file
-* [ ] Milestone review; `npm run launcher`
+* [x] Lenses (feature, tool, load path) and commit view in the tree: lit rows, ancestors expanded, `#n` markers (store: `showCommit`, `showLens`, `showPart`, `scrollToNode` expand the tree with `revealManyInTree`, leave the isolation if an item is outside it, and scroll to the first item only while the tree is shown; news-hub: commit "Add Monitor search" lights 5 rows before the reveal and 14 after; feature "Monitor search" numbers 3 rows after it, 1 before)
+* [x] Search result, commit file and Overview "Show on map" reveal in the tree (and still work in Component view after switching back)
+* [x] Color code panel: "dot = language, bar = size" (a Tree rows group in the tree view; "On hover" heading fixed to "On click", missed in M11.5)
+* [x] `README.md`, `docs/spec-viewer-v1.md` Views pointer, this file
+* [~] Milestone review (tests: 109 pass (`revealManyInTree` added), tsc clean; security: no new input, command or dependency); `npm run launcher` on request, and the real-app check of M14 and M15 is yours
 
 M16 — Render tree (flow chart)
 

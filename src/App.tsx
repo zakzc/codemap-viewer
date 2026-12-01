@@ -141,7 +141,7 @@ function App() {
           includeLibraries={includeLibraries} expanded={treeExpanded} isolated={treeIsolated} reveal={reveal} repoPath={repoPath}
           onToggle={toggleTreeNode} onIsolate={isolateTree} onPin={togglePin} onSelectNode={revealAndPin}
           onClearAll={clearAll} onEscape={escape} onCollapseAll={collapseTree} onExpandLevel={expandTreeLevel} onError={showError}
-          overlay={colourCodeOpen ? <ColourCode map={map} /> : undefined}
+          overlay={colourCodeOpen ? <ColourCode map={map} view={view} /> : undefined}
           barControls={<ViewControls mode={mode} onMode={setMode} kindFilter={kindFilter} onToggleKind={toggleKind} />}
         />
         ) : (
@@ -160,7 +160,7 @@ function App() {
           onEscape={escape}
           onCollapseAll={collapseAll}
           onExpandRows={expandRows}
-          overlay={colourCodeOpen ? <ColourCode map={map} /> : undefined}
+          overlay={colourCodeOpen ? <ColourCode map={map} view={view} /> : undefined}
           barControls={<ViewControls mode={mode} onMode={setMode} kindFilter={kindFilter} onToggleKind={toggleKind} />}
          />
         )}
