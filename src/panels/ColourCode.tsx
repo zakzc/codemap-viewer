@@ -23,6 +23,19 @@ function legendGroup(view: ViewMode) {
       </>
     );
   }
+  if (view === "layers") {
+    return (
+      <>
+        <h3>Layers</h3>
+        <ul>
+          <li>Bands top to bottom: UI, Logic, Server, Libraries (from the kind of a file's symbols)</li>
+          <li>Chips: files, grouped by package</li>
+          <li>Arrow: dependencies between layers, ×N links</li>
+          <li><span className="dot" style={{ background: "var(--cycle)" }} aria-hidden="true" />Against the flow (a lower layer using a higher one)</li>
+        </ul>
+      </>
+    );
+  }
   if (view === "treemap") {
     return (
       <>

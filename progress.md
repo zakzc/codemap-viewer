@@ -32,12 +32,12 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 | M17 | Render tree (flow chart) | **Built** (2026-12-01); not seen in a real window |
 | M18 | Dependencies (arc diagram, hubs, cycles) | **Built** (2026-12-01); not seen in a real window |
 | M19 | Treemap (size, language/changes) | **Built** (2026-12-01); not seen in a real window |
-| M20 | Layers | Not started |
+| M20 | Layers | **Built** (2026-12-01); not seen in a real window |
 | M21 | Insights (no AI) in Details + a copy-paste brief for Claude | Not started |
 
 ## Doing
 
-- Nothing yet (Spec 4 written; M11.5–M13.5 done, M14, M15, M15.5, M16–M18, M19 built (need your check), M20–M21 not started). M10 stays open for the UI items you add after use tests (OQ 21).
+- Nothing yet (Spec 4 written; M11.5–M13.5 done, M14, M15, M15.5, M16–M18–M20 built (need your check), M21 not started). M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -253,11 +253,13 @@ Notes: fixed 1200×720 layout scaled by the SVG (no pan/zoom); depth 3 per drawi
 
 M20 — Layers
 
-* [ ] Test + `layerOf(node)` (exhaustive over `NodeKind`) and `layerEdges` with `against`
-* [ ] `Layers.tsx`: UI / Logic / Server / Libraries bands, files grouped by package, aggregated arrows with counts, against-the-flow edges in the accent
-* [ ] Hover/pin tints; 2,000-item notice
-* [ ] README; `npm run launcher`
-* [ ] Milestone review
+* [x] Test + `layerOf(kind)` (exhaustive over `NodeKind`), `fileLayers`, `layerGroups`, `layerEdges` with `against`, `layoutLayers`
+* [x] `Layers.tsx`: UI / Logic / Server / Libraries bands, files grouped by package, aggregated arrows with counts, against-the-flow edges in the accent
+* [x] Click tints on chips and arrows; 2,000-item notice
+* [x] README; `npm run launcher`
+* [x] Milestone review (tests: 172 pass; security: no new input paths, no new dependencies)
+
+Notes: files are the items (symbols decide the band); no pan/zoom (fixed drawing scaled by the SVG); real maps by script: news-hub 24 items (ui 4, logic 13, libraries 7), diagramma 120, frostwire 12 (no UI).
 
 M21 — Insights and the Claude brief (TDD; after the views, or earlier if you prefer)
 

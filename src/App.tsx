@@ -1,4 +1,5 @@
 import { Canvas } from "./canvas/Canvas.tsx";
+import { Layers } from "./layers/Layers.tsx";
 import { Treemap } from "./treemap/Treemap.tsx";
 import { Dependencies } from "./graph/Dependencies.tsx";
 import { RenderTree } from "./render/RenderTree.tsx";
@@ -88,6 +89,15 @@ function App() {
   };
 
   const viewElement = (loaded: LoadedMap): ReactNode => {
+    if (view === "layers") {
+      return (
+        <Layers map={loaded} kinds={kindFilter} selection={selection} mode={mode} commit={commit ?? null} lens={lens}
+          includeLibraries={includeLibraries} onPin={togglePin} onClearAll={clearAll} onEscape={escape}
+          overlay={colourCodeOpen ? <ColourCode map={loaded} view={view} /> : undefined}
+          barControls={<ViewControls mode={mode} onMode={setMode} kindFilter={kindFilter} onToggleKind={toggleKind} />}
+        />
+      );
+    }
     if (view === "treemap") {
       return (
         <Treemap map={loaded} kinds={kindFilter} selection={selection} mode={mode} commit={commit ?? null} lens={lens}

@@ -23,8 +23,7 @@ A Tauri 2 + React + TypeScript desktop app that opens a codemap file and lets yo
 | Launcher, whole-path highlight, Color code legend, lazy shards | M9.5, M10, M11 | Built |
 | Click-to-highlight (no hover), views foundation, recent maps | M11.5, M12, M13.5 | Built |
 | File tree (model, UI, integration), Nested view | M13–M15, M15.5 | Built, needs your check in the app |
-| Sidebar (with Light/Dark switch), Render tree, Dependencies, Treemap | M16–M19 | Built, needs your check in the app |
-| Layers | M20 | Planned |
+| Sidebar (with Light/Dark switch), Render tree, Dependencies, Treemap, Layers | M16–M20 | Built, needs your check in the app |
 | Insights + Claude brief | M21 | Planned |
 
 ## Scope
@@ -49,7 +48,7 @@ A view is one entry in the `VIEWS` registry and one component; the pinned item, 
 - **Render tree** (built, M17): top-down ELK flow chart of what renders what. Nodes are `component`, `hook`, `store`, `function` (and libraries with Include Libraries); edges are the kinds on in **Kinds** between them (default shows `renders` and `reads`; turn on `calls` or `uses` for more). Roots = nodes that render something and are rendered by nothing, entries first (a cycle nothing enters gets a root too); shared nodes are drawn once with several incoming edges. Nodes are coloured by role (`entry`, `provider` by a `Provider`/`Context` name suffix, `component`, `hook`, `store`, `function`, `library`), edges carry `lazy` / `if` labels from `meta` and `×N`. The first view shows the roots and two more levels; `+N` / `−` on a node opens and closes it, **Expand all** and **Collapse all** in the bar. Click highlights the path through the whole chart, also through collapsed nodes; pan, zoom and fit as in Component view.
 - **Dependencies** (built, M18): arc diagram. Items sit on one axis in tree order at a level chosen in the bar (Package / Directory / **File, the default**): a directory is an item when it has files of its own (nested ones too), and a file or directory with no item above it stays an item. Libraries come first when Include Libraries is on. One arc per merged line (arrow at the used item, thickness = number of links, taller for farther items, capped); circle size = used by (fan-in). **Cycles** (strongly connected groups of two or more over the visible `imports`/`renders` lines) use the single accent colour (`--cycle`) on circles and arcs. A click on an item lights its path (before orange, blue after) and dims the rest. **Kinds**, a one-click **Imports** button (it flips `imports` in the same `kindFilter`) and **Include Libraries** show or hide dependencies. Pan, zoom and fit as in Component view; ←/→ move between items.
 - **Treemap** (built, M19): squarified; area = `loc` (folders add up their files; a file without `loc` gets a minimum cell, "no size" in its tooltip). Three levels are drawn at once, folders as a header over their children; labels only where they fit. **Colour by** Language (file extension) or Changes (commits in `history` touching the file, stronger accent = more; disabled without `history`). Click pins and lights the path (cells below the depth shown stand in for what they hold); **double-click** a folder (or Shift+Enter) draws it full size, with the breadcrumb to go back (a folder in an unloaded shard loads first). The layout is a fixed 1200×720 box scaled to the window, so there is no pan/zoom.
-- **Layers** (M20): bands by node `kind` (UI / Logic / Server / Libraries), aggregated arrows with counts, against-the-flow dependencies in the accent.
+- **Layers** (built, M20): horizontal bands UI / Logic / Server / Libraries (top to bottom). Items are files (and libraries with Include Libraries), each placed by the kind of its symbols: `component`/`hook` = UI; `function`/`class`/`type`/`store` = Logic; `route`/`endpoint`/`command` = Server; `external` = Libraries; the majority wins, a tie goes to the upper layer, a file with no layered symbol counts as Logic. Inside a band files are chips grouped by package. Arrows in the right gutter add up the lines between two layers (×N, respecting Kinds); **against the flow** (a lower layer using a higher one) uses the accent colour `--cycle`. Click on a chip lights its path and the arrows that carry it. Fixed 1000+170 px drawing scaled to the window; no pan/zoom.
 
 ### Sidebar (M16, built)
 
@@ -119,7 +118,7 @@ export interface NestedBox { row: TreeRow; level: number; children: NestedBox[] 
 export type RenderRole = "entry" | "provider" | "component" | "hook" | "store" | "function" | "library";
 export type DepLevel = "package" | "directory" | "file";
 export interface ArcItem { id: NodeId; name: string; kind: NodeKind; fanIn: number; fanOut: number; inCycle: boolean }
-// treemap: TreemapCell/PlacedCell/TreemapColour (src/treemap/treemap.ts); planned: LayerId/LayerEdge, Insights/GroupCount (see the Spec 4 archive)
+// treemap: TreemapCell/PlacedCell/TreemapColour (src/treemap/treemap.ts); layers: LayerId/LayerBand/LayerEdge (src/layers/layers.ts); planned: Insights/GroupCount (see the Spec 4 archive)
 ```
 
 Store fields: `map`, `view`, `openCards`, `treeExpanded`, `treeIsolated`, `nestedExpanded`, `nestedIsolated`, `renderExpanded`, `depLevel`, `focusedCard`, `includeLibraries`, `selection`, `mode`, `activeCommit`, `lens`, `loadingShards`, `repoPath`, `reveal`, `kindFilter`, `error`. Per-view state is session only; planned views add their own fields.
