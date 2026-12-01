@@ -35,10 +35,11 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 | M20 | Layers | **Done** (2026-12-01); checked by you in the app |
 | M21 | Insights (no AI) in Details + a copy-paste brief for Claude | **Done** (2026-12-01); checked by you in the app |
 | M22 | UI improvements: richer File tree, Nested click-to-focus, Tree diagram view | **Done** (2026-12-01); checked by you in the app |
+| M23 | Themes: Dark, Light, Solarized (dark), Sepia + dotted-background toggle (after Sereia) | **Partial** (2026-12-01): built, tests pass; look not yet checked in the real app |
 
 ## Doing
 
-- Nothing in progress. M0–M22 are done; M14–M22 were checked by you in the real app (2026-12-01). M10 stays open for the UI items you add after use tests (OQ 21).
+- M23 (themes) is built and waits for your check in the real app. M0–M22 are done; M14–M22 were checked by you in the real app (2026-12-01). M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -297,3 +298,13 @@ Use-test fixes (2026-12-01)
 * [x] File tree: `tree`-command look from `docs/Refs/FiletreeSample.png`: monospace, connector lines (`tree/guides.ts` `treeGuides`, 5 tests), no kind icons (symbols show the kind as text), lines continue through the pinned row's relation rows
 * [x] Check the look in the real app (checked by you)
 * [x] M22 later made the rows richer (tags, extension badges, pills; symbols show the kind in a coloured tag)
+
+M23 — Themes (TDD for the pure parts)
+
+* [x] Test + `theme.ts`: `THEMES` (dark, light, solarized, sepia), `readDots`/`writeDots` (default off, guarded storage)
+* [x] `ThemeSwitch`: four themes with round arrow swatches + dotted-background toggle; `solarized` (dark only) and `sepia` variable blocks in `canvas.css`; `data-dots` on `<html>` dots `.main`
+* [x] `spec.md`, `docs/architecture.md`, `README.md`
+* [x] Milestone review (tests: 191 pass (2 new); security: no new input, command or dependency; storage reads and writes are guarded)
+* [ ] Check the look in the real app (not seen on screen; you will test it)
+
+M23 code commit: `eb90e9a`

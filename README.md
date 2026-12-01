@@ -55,7 +55,7 @@ The app bundle is written to `src-tauri/target/release/bundle/`.
 
 ## Sidebar
 
-All commands are in the left sidebar, in groups: **Maps** (Open codemap…, Open recent: the last 10 maps), **View**, **Explore** (Search, Overview, Features, Tools), **Display** (Include Libraries, Color code), with the map info at the foot. The **Light | Dark** switch is at the top right of the canvas (it moves left when the side panel is open). The toggle at the top collapses it to icons only (names show as tooltips); the choice is remembered.
+All commands are in the left sidebar, in groups: **Maps** (Open codemap…, Open recent: the last 10 maps), **View**, **Explore** (Search, Overview, Features, Tools), **Display** (Include Libraries, Color code), with the map info at the foot. The **Dark | Light | Solarized | Sepia** switch (with a dotted-background toggle) is at the top right of the canvas (it moves left when the side panel is open). The toggle at the top collapses it to icons only (names show as tooltips); the choice is remembered.
 
 ## Views
 

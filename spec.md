@@ -26,6 +26,7 @@ A Tauri 2 + React + TypeScript desktop app that opens a codemap file and lets yo
 | Sidebar (with Light/Dark switch), Render tree, Dependencies, Treemap, Layers | M16–M20 | Built, checked by you in the app |
 | Insights + Claude brief | M21 | Built, checked by you in the app |
 | UI improvements: richer File tree, Nested click-to-focus, Tree diagram view | M22 | Built, checked by you in the app |
+| Themes: Dark, Light, Solarized, Sepia + dotted background | M23 | Built, not yet checked in the app |
 
 ## Scope
 
@@ -59,7 +60,7 @@ The top toolbar becomes a left sidebar like `docs/Refs/SideBarLayout.png`: **exp
 - **View:** one item per view, the current one highlighted (`aria-current`).
 - **Explore:** Search (field; collapsed icon expands and focuses it; `/` and ⌘K work), Overview, Features, Tools (inline when expanded, flyout when collapsed; disabled with a hint when the map has none).
 - **Display:** Include Libraries, Color code (toggles).
-- **Footer:** map info (project, nodes, edges, skipped, `loading <shard>…`). The **Light | Dark** switch sits at the top right of the canvas (moves left of the side panel when one is open; the colour-code panel sits under it), not in the sidebar. The theme follows the system until you pick one; the choice is remembered, set on `<html data-theme>` before the first paint.
+- **Footer:** map info (project, nodes, edges, skipped, `loading <shard>…`). The **Dark | Light | Solarized | Sepia** switch (round arrow swatch per theme, plus a dotted-background toggle) sits at the top right of the canvas (moves left of the side panel when one is open; the colour-code panel sits under it), not in the sidebar. The theme follows the system (Light/Dark) until you pick one; Solarized is the dark variant. Theme and dots are remembered (`codemap-viewer.theme`, `codemap-viewer.dots`) and set on `<html data-theme>` / `data-dots` before the first paint.
 Path/Direct and Kinds stay in each view's floating bar. Icons are hand-written inline SVG.
 
 ### Insights (M21, built, no AI)
@@ -221,7 +222,7 @@ Full history with evidence is in the archived specs; this is the current set.
 - **Dependencies:** an arc diagram of hundreds of items overlaps (arcs are normal at rest, dimmed only while something is lit; height is capped at 320 px; unloaded shards have no items and no "N not loaded" note yet); the `directory` level only lists directories that have files of their own, so a directory that only holds sub-directories is not an item; a map whose files have only `calls` edges (frostwire) shows no arcs until `calls` is turned on in Kinds; fit never zooms above 100%, so a wide axis opens small: zoom in or pick a coarser level; the cycle colour is a CSS variable (`--cycle`) in both themes.
 - **Render tree:** cycle- and self-render-safe builder (visited sets, a root for a cycle nothing enters), shared nodes once; the loader already drops duplicate edges (same from, to, kind), so merging is only a safeguard; a lens or commit lights only code nodes that are in the chart, so it can dim everything; a very `calls`-heavy chart is wide (diagramma with `calls`: 171 roots, 263 nodes at first), use Collapse all and the kind filter. **Dependencies:** iterative Tarjan, memoised, arcs dimmed at rest. **Treemap:** no division by zero, folder `loc` computed once, drill into an unloaded shard via the store. **Layers:** exhaustive `layerOf`.
 - **Recent maps:** never set `OpenedFolder` from an unlisted path; tolerate a corrupt list; recording errors never fail an open; labels split on `/` and `\`.
-- **Theme:** the theme is an attribute on `<html>` (`data-theme`), set before the first render to avoid a flash; "system" tracks `prefers-color-scheme` changes live until Light or Dark is picked; every colour must come from the CSS variables (no hard-coded light/dark values in components); storage may throw.
+- **Theme:** the theme is an attribute on `<html>` (`data-theme`), set before the first render to avoid a flash; "system" tracks `prefers-color-scheme` changes live until a theme is picked; every colour must come from the CSS variables (no hard-coded light/dark values in components); storage may throw.
 - **Sidebar:** names and focus tooltips on icon-only controls; flyouts close on Esc and outside click, not when the bar expands; Search results must not be clipped by the bar; `/` and ⌘K while collapsed expand first, then focus; no old control may lose its place; the sidebar must not swallow Esc unless a flyout is open; the main area keeps `min-width: 0`; storage may throw.
 - **Insights/brief:** never throw on unknown ids; partial counts are labelled partial; cap sizes; clipboard may be unavailable (select the text and say so); no network; never the repo path.
 - **Overview/Esc:** the dialog must stop Esc from reaching the views (it would clear the pin); close nothing else when the map changes.

@@ -86,7 +86,7 @@ Common building blocks: `canvas/useViewport.ts` + `viewport.ts` (pan, wheel, pin
 
 ## Panels and chrome
 
-- `sidebar/`: expanded and icon-only layout, groups Maps / View / Explore / Display, recent maps, footer info. State in `localStorage`: `codemap-viewer.sidebar-collapsed`. `ThemeSwitch.tsx` (top right of the canvas) + `useTheme.ts` set `<html data-theme>` before first paint; key `codemap-viewer.theme`; follows the system until a choice is made.
+- `sidebar/`: expanded and icon-only layout, groups Maps / View / Explore / Display, recent maps, footer info. State in `localStorage`: `codemap-viewer.sidebar-collapsed`. `ThemeSwitch.tsx` (top right of the canvas) + `useTheme.ts` set `<html data-theme>` (dark, light, solarized, sepia) and `data-dots` before first paint; keys `codemap-viewer.theme`, `codemap-viewer.dots`; follows the system until a choice is made.
 - `panels/`: `Details` (pinned item; tabs Details/Source), `Insights` (facts + "Ask Claude" brief), `CommitPanel`, `LensPanel`, `Overview` (language bar and parts from `notes`), `Search` (code and commits, `/` or ⌘K), `SourcePreview`, `RecentMaps`, `LensMenus`.
 - `insights/insights.ts` (`insightsFor`, `insightLines`) and `insights/brief.ts` (`claudeBrief`): pure; nothing is sent anywhere; map strings are fenced as data; no absolute paths; source only if the box is ticked.
 
@@ -115,4 +115,4 @@ Common building blocks: `canvas/useViewport.ts` + `viewport.ts` (pan, wheel, pin
 | New view | pure builder + test, component, `model/views.ts`, `VIEW_ICONS`, `App.tsx` `viewElement`, `ColourCode.tsx`, store fields if it has state, `setView` reveal |
 | New edge/node kind | `model/types.ts` arrays, loader guard, palette/legend, any exhaustive record (`layerOf`, `VIEW_ICONS`) |
 | New command | Rust fn + `generate_handler!`, wrapper in `src/tauri/commands.ts`, confinement via `safe_path` |
-| Colour or theme | CSS variables in `src/canvas/canvas.css` (light `:root`, dark `:root[data-theme="dark"]`) |
+| Colour or theme | CSS variables in `src/canvas/canvas.css` (light `:root`, one `:root[data-theme="…"]` block per other theme) |
