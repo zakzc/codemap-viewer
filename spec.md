@@ -22,10 +22,10 @@ A Tauri 2 + React + TypeScript desktop app that opens a codemap file and lets yo
 | Overview + colour coding, search + commits + Details, features/tools/load path | M7.5, M8, M9 | Built |
 | Launcher, whole-path highlight, Color code legend, lazy shards | M9.5, M10, M11 | Built |
 | Click-to-highlight (no hover), views foundation, recent maps | M11.5, M12, M13.5 | Built |
-| File tree (model, UI, integration), Nested view | M13–M15, M15.5 | Built, needs your check in the app |
-| Sidebar (with Light/Dark switch), Render tree, Dependencies, Treemap, Layers | M16–M20 | Built, needs your check in the app |
-| Insights + Claude brief | M21 | Built, needs your check in the app |
-| UI improvements: richer File tree, Nested click-to-focus, Tree diagram view | M22 | Built, needs your check in the app |
+| File tree (model, UI, integration), Nested view | M13–M15, M15.5 | Built, checked by you in the app |
+| Sidebar (with Light/Dark switch), Render tree, Dependencies, Treemap, Layers | M16–M20 | Built, checked by you in the app |
+| Insights + Claude brief | M21 | Built, checked by you in the app |
+| UI improvements: richer File tree, Nested click-to-focus, Tree diagram view | M22 | Built, checked by you in the app |
 
 ## Scope
 

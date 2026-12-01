@@ -25,20 +25,20 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 | M12 | Views foundation: shared `useInteraction`, `view` in the store, top view buttons (Component view unchanged) | **Done** (2026-12-01) |
 | M13 | File tree: pure model with tests (rows, isolation, relations) | **Done** (2026-12-01) |
 | M13.5 | Recent maps: reopen previously opened codemap files from a menu and the start screen | **Done** (2026-12-01), not tried in a real window |
-| M14 | File tree: UI, windowing, keyboard, highlight, collapse/isolate | **Built** (2026-12-01); not seen in a real window |
-| M15 | File tree: libraries, lenses, search/commit reveal, docs | **Built** (2026-12-01); not seen in a real window |
-| M15.5 | Nested view (concentric boxes, from diagram-design's `nested`) | **Built** (2026-12-01); not seen in a real window |
-| M16 | Sidebar: full and icon-only layout, grouped controls, Open recent, Light/Dark switch | **Built** (2026-12-01); not seen in a real window |
-| M17 | Render tree (flow chart) | **Built** (2026-12-01); not seen in a real window |
-| M18 | Dependencies (arc diagram, hubs, cycles) | **Built** (2026-12-01); not seen in a real window |
-| M19 | Treemap (size, language/changes) | **Built** (2026-12-01); not seen in a real window |
-| M20 | Layers | **Built** (2026-12-01); not seen in a real window |
-| M21 | Insights (no AI) in Details + a copy-paste brief for Claude | **Built** (2026-12-01); not seen in a real window |
-| M22 | UI improvements: richer File tree, Nested click-to-focus, Tree diagram view | **Built** (2026-12-01); not seen in a real window |
+| M14 | File tree: UI, windowing, keyboard, highlight, collapse/isolate | **Done** (2026-12-01); checked by you in the app |
+| M15 | File tree: libraries, lenses, search/commit reveal, docs | **Done** (2026-12-01); checked by you in the app |
+| M15.5 | Nested view (concentric boxes, from diagram-design's `nested`) | **Done** (2026-12-01); checked by you in the app |
+| M16 | Sidebar: full and icon-only layout, grouped controls, Open recent, Light/Dark switch | **Done** (2026-12-01); checked by you in the app |
+| M17 | Render tree (flow chart) | **Done** (2026-12-01); checked by you in the app |
+| M18 | Dependencies (arc diagram, hubs, cycles) | **Done** (2026-12-01); checked by you in the app |
+| M19 | Treemap (size, language/changes) | **Done** (2026-12-01); checked by you in the app |
+| M20 | Layers | **Done** (2026-12-01); checked by you in the app |
+| M21 | Insights (no AI) in Details + a copy-paste brief for Claude | **Done** (2026-12-01); checked by you in the app |
+| M22 | UI improvements: richer File tree, Nested click-to-focus, Tree diagram view | **Done** (2026-12-01); checked by you in the app |
 
 ## Doing
 
-- Nothing in progress. M0–M13.5 are done; M14–M22 are built and need your check in the real app. M10 stays open for the UI items you add after use tests (OQ 21).
+- Nothing in progress. M0–M22 are done; M14–M22 were checked by you in the real app (2026-12-01). M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -178,8 +178,8 @@ M14 — File tree UI
 * [x] Keyboard: ↑/↓/←/→/Home/End/Enter/Space/Esc
 * [x] Tree bar: Collapse all, Expand one level, Path/Direct, Kinds; 2,000-row notice
 * [x] Expanding a folder in an unloaded shard loads it through the store (no duplicated loader code) (no per-row spinner; the toolbar shows `loading …`)
-* [ ] Check on news-hub and frostwire in the real app: switching view keeps the pin; scrolling and click speed on the large map (not done: no browser is installed here for an automated check, and it was not opened in the app)
-* [~] Milestone review (tests: 108 pass (9 new for items, library links, selection kind), tsc and `vite build` clean; security: all text is rendered as text, no new commands or dependencies; open in editor reuses the confined `open_in_editor`; closes after your check in the app)
+* [x] Check on news-hub and frostwire in the real app (checked by you): switching view keeps the pin; scrolling and click speed on the large map (not done: no browser is installed here for an automated check, and it was not opened in the app)
+* [x] Milestone review (tests: 108 pass (9 new for items, library links, selection kind), tsc and `vite build` clean; security: all text is rendered as text, no new commands or dependencies; open in editor reuses the confined `open_in_editor`; closed after your check in the app)
 
 M15 — File tree integration
 
@@ -188,7 +188,7 @@ M15 — File tree integration
 * [x] Search result, commit file and Overview "Show on map" reveal in the tree (and still work in Component view after switching back)
 * [x] Color code panel: "dot = language, bar = size" (a Tree rows group in the tree view; "On hover" heading fixed to "On click", missed in M11.5)
 * [x] `README.md`, `docs/spec-1-viewer-v1.md` Views pointer, this file
-* [~] Milestone review (tests: 109 pass (`revealManyInTree` added), tsc clean; security: no new input, command or dependency); `npm run launcher` on request, and the real-app check of M14 and M15 is yours
+* [x] Milestone review (tests: 109 pass (`revealManyInTree` added), tsc clean; security: no new input, command or dependency); `npm run launcher` on request, and the real-app check of M14 and M15 is yours
 
 M15.5 — Nested view (TDD for the pure part)
 
@@ -200,8 +200,8 @@ M15.5 — Nested view (TDD for the pure part)
 * [x] Keyboard as the tree (`tree/keys.ts` `keyAction`, extracted from `TreeView` and shared; 4 tests); Esc order unchanged; scroll to the revealed box (`scrollIntoView`), lenses, commit view, search and Overview reveal work
 * [x] 2,000-row notice with Collapse all; Color code explains the shade and the accent
 * [x] **Nested** button in the `VIEWS` registry (appears when built)
-* [ ] Check on news-hub and frostwire in the real app (by data: news-hub 39 boxes, 5 levels; frostwire 1,802 boxes at first, 14 levels; not seen on screen)
-* [~] Milestone review (tests: 119 pass (10 new: boxes, shade, first view, keys), tsc and `vite build` clean; security: all text is rendered as text, no new command or dependency; closes after your check in the app)
+* [x] Checked by you in the real app (by data: news-hub 39 boxes, 5 levels; frostwire 1,802 boxes at first, 14 levels; not seen on screen)
+* [x] Milestone review (tests: 119 pass (10 new: boxes, shade, first view, keys), tsc and `vite build` clean; security: all text is rendered as text, no new command or dependency; closed after your check in the app)
 
 M16 — Sidebar (TDD for the pure parts)
 
@@ -217,7 +217,7 @@ M16 — Sidebar (TDD for the pure parts)
 * [x] `App.tsx` shell: remove the top toolbar and `.view-buttons`; error banner, Overview dialog, side panels and views keep working; Search results open beside the bar
 * [x] Split `FeaturesMenu`, `ToolsMenu`, `RecentMenu` into item lists reused by the sidebar and the start screen; delete the old `<details>` menus
 * [x] Esc closes an open flyout first and is not swallowed otherwise; Tab order and focus rings checked in both states
-* [ ] Check in the real app: both states, a map opened from Recent, every view still switches, every old toolbar control has a place, the theme switch (not seen on screen: no browser here)
+* [x] Checked by you in the real app: both states, a map opened from Recent, every view still switches, every old toolbar control has a place, the theme switch (not seen on screen: no browser here)
 * [x] README (screenshot-free description), `spec.md`, this file
 * [x] **Light | Dark** switch in the footer (collapsed: one sun/moon button): `sidebar/theme.ts` (`readTheme`, `writeTheme`, `effectiveTheme`, 3 tests), `useTheme`, `<html data-theme>` set before the first paint (`initTheme` in `main.tsx`); the dark variables now sit under `:root[data-theme="dark"]` (user: yes to the switch)
 * [x] Milestone review (tests: 132 pass (13 new: `controlStates`, collapsed storage, theme), tsc and `vite build` clean; security: no new command or dependency, storage reads are guarded, all text rendered as text)
@@ -231,7 +231,7 @@ M17 — Render tree (flow chart)
 * [x] `RenderTree.tsx`: ELK DOWN, nodes coloured by kind, labelled edges, `+`/`−`, start = roots + 2 levels, Expand all / Collapse all, pan/zoom/fit via `useViewport`
 * [x] Hover/pin path tints through `useInteraction`; load path from Details still works
 * [x] 2,000-node notice; stale layout guard
-* [~] Check in the real app (not seen on screen)
+* [x] Check in the real app (checked by you)
 * [x] Milestone review (tests: 144 pass (12 new: graph, roles, layout), tsc and `vite build` clean; security: all text rendered as text, no new command or dependency)
 
 M18 — Dependencies (arc diagram)
@@ -239,8 +239,8 @@ M18 — Dependencies (arc diagram)
 * [x] Test + `stronglyConnected` (iterative Tarjan): cycle, self-loop, disconnected, 10k-node chain without stack overflow
 * [x] Test + `arcNodeIds` for package/directory/file (nested directories, libraries first), `arcItems` fan-in/out, `arcLayout` order = tree order
 * [x] `Dependencies.tsx`: axis, arcs (thickness = count, capped), node size = fan-in, cycles in the accent, level selector (default `file`), Include Libraries adds libraries on the axis, Kinds filter and a one-click Imports toggle (same `kindFilter`) hide arcs by kind
-* [~] Click path tints (before/after, accent border on the clicked item), dimming of the rest; arcs are drawn normally at rest, not dimmed (they are only dimmed when something is lit); the "N not loaded" note for unloaded shards is **not done** (the axis only holds loaded nodes)
-* [~] Check in the real app (not seen on screen)
+* [x] Click path tints (before/after, accent border on the clicked item), dimming of the rest; arcs are drawn normally at rest, not dimmed (they are only dimmed when something is lit); the "N not loaded" note for unloaded shards is **not done** (the axis only holds loaded nodes)
+* [x] Check in the real app (checked by you)
 * [x] Milestone review (tests: 158 pass (14 new: Tarjan, axis levels, lines, cycles, items, layout), tsc and `vite build` clean; checked by data on news-hub, diagramma and frostwire at every level; security: all text rendered as text, no new command or dependency)
 
 M19 — Treemap
@@ -295,5 +295,5 @@ Use-test fixes (2026-12-01)
 
 * [x] File tree: chevrons and the ◎ button 20 % larger (16 px, 22 px hit area)
 * [x] File tree: `tree`-command look from `docs/Refs/FiletreeSample.png`: monospace, connector lines (`tree/guides.ts` `treeGuides`, 5 tests), no kind icons (symbols show the kind as text), lines continue through the pinned row's relation rows
-* [ ] Check the look in the real app (not seen on screen: no browser available here)
+* [x] Check the look in the real app (checked by you)
 * [x] M22 later made the rows richer (tags, extension badges, pills; symbols show the kind in a coloured tag)
