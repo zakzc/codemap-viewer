@@ -15,6 +15,7 @@ import type { ViewMode } from "../model/views.ts";
 import { initialNestedExpanded } from "../nested/nestedBoxes.ts";
 import { DEFAULT_DEP_LEVEL } from "../graph/arcs.ts";
 import type { DepLevel } from "../graph/arcs.ts";
+import type { TreemapColour } from "../treemap/treemap.ts";
 import { allExpanders, initialRenderExpanded, revealInRender } from "../render/renderGraph.ts";
 import { initialTreeExpanded, revealManyInTree } from "../tree/treeRows.ts";
 import { closeCard, initialOpenCards, openCard, revealNode } from "./openCards.ts";
@@ -34,6 +35,9 @@ export interface ViewerState {
   nestedIsolated: NodeId | null;
   /** Dependencies: what one item on the axis stands for. */
   depLevel: DepLevel;
+  /** Treemap: folder drawn full size (null = the project) and what the colour shows. */
+  treemapRoot: NodeId | null;
+  treemapColour: TreemapColour;
   /** Render tree: nodes that are open; null = the first view (roots and two levels). */
   renderExpanded: ReadonlySet<NodeId> | null;
   /** Card shown with only what comes after it (to its right); null = whole map. */
@@ -58,7 +62,7 @@ export interface ViewerState {
   error: string | null;
 }
 
-let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), treeExpanded: new Set(), treeIsolated: null, nestedExpanded: new Set(), nestedIsolated: null, renderExpanded: null, depLevel: DEFAULT_DEP_LEVEL, focusedCard: null, includeLibraries: false, selection: { pinned: null }, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
+let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), treeExpanded: new Set(), treeIsolated: null, nestedExpanded: new Set(), nestedIsolated: null, renderExpanded: null, depLevel: DEFAULT_DEP_LEVEL, treemapRoot: null, treemapColour: "language", focusedCard: null, includeLibraries: false, selection: { pinned: null }, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
 const listeners = new Set<() => void>();
 
 /** Bumped whenever another map is shown: shard reads that finish later belong to the old map and are dropped. */
@@ -119,7 +123,7 @@ export function useViewer(): ViewerState {
 export function showMap(map: LoadedMap): void {
   epoch += 1;
   inFlight.clear();
-  setState({ ...state, map, view: DEFAULT_VIEW, openCards: initialOpenCards(map), treeExpanded: initialTreeExpanded(map), treeIsolated: null, nestedExpanded: initialNestedExpanded(map), nestedIsolated: null, renderExpanded: null, focusedCard: null, selection: { pinned: null }, activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, error: null });
+  setState({ ...state, map, view: DEFAULT_VIEW, openCards: initialOpenCards(map), treeExpanded: initialTreeExpanded(map), treeIsolated: null, nestedExpanded: initialNestedExpanded(map), nestedIsolated: null, renderExpanded: null, treemapRoot: null, focusedCard: null, selection: { pinned: null }, activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, error: null });
 }
 
 export function showError(error: string): void {
@@ -206,6 +210,23 @@ function renderReveal(id: NodeId, map: LoadedMap): Pick<ViewerState, "renderExpa
   const next = revealInRender(base, id, map, state.kindFilter, state.includeLibraries);
   if (next.size === base.size) return {};
   return { renderExpanded: next };
+}
+
+/** Treemap: draw this folder full size (a folder in an unloaded shard loads first); null = the project. */
+export function drillTreemap(id: NodeId | null): void {
+  const { map } = state;
+  if (!map || state.treemapRoot === id) return;
+  const node = id === null ? undefined : map.nodes.get(id);
+  const shard = node === undefined ? undefined : needsShard(map, node);
+  if (shard !== undefined) {
+    afterShards([shard], () => drillTreemap(id));
+    return;
+  }
+  setState({ ...state, treemapRoot: id });
+}
+
+export function setTreemapColour(treemapColour: TreemapColour): void {
+  if (state.treemapColour !== treemapColour) setState({ ...state, treemapColour });
 }
 
 /** Dependencies: package, directory or file on the axis. */

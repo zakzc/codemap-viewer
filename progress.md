@@ -31,13 +31,13 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 | M16 | Sidebar: full and icon-only layout, grouped controls, Open recent, Light/Dark switch | **Built** (2026-12-01); not seen in a real window |
 | M17 | Render tree (flow chart) | **Built** (2026-12-01); not seen in a real window |
 | M18 | Dependencies (arc diagram, hubs, cycles) | **Built** (2026-12-01); not seen in a real window |
-| M19 | Treemap (size, language/changes) | Not started |
+| M19 | Treemap (size, language/changes) | **Built** (2026-12-01); not seen in a real window |
 | M20 | Layers | Not started |
 | M21 | Insights (no AI) in Details + a copy-paste brief for Claude | Not started |
 
 ## Doing
 
-- Nothing yet (Spec 4 written; M11.5–M13.5 done, M14, M15, M15.5, M16–M18 built (need your check), M19–M21 not started). M10 stays open for the UI items you add after use tests (OQ 21).
+- Nothing yet (Spec 4 written; M11.5–M13.5 done, M14, M15, M15.5, M16–M18, M19 built (need your check), M20–M21 not started). M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -244,10 +244,12 @@ M18 — Dependencies (arc diagram)
 
 M19 — Treemap
 
-* [ ] Test + `squarify`: areas proportional, no overlap, empty input, zero values
-* [ ] Test + `buildTreemap`: folder `loc` = sum, files without `loc` get a minimum or "no size" group, `commitCounts(history)`
-* [ ] `Treemap.tsx`: nested cells, labels only when they fit, drill-down + breadcrumb (unloaded shard loads via the store), colour by Language / Changes (disabled without `history`), hover info, pin tints
-* [ ] Milestone review
+* [x] Test + `squarify`: areas proportional, no overlap, empty input, zero values, empty box
+* [x] Test + `buildTreemap`: folder `loc` = sum, files without `loc` get a minimum weight, `commitCounts(history)`, `layoutTreemap` (depth, containment)
+* [x] `Treemap.tsx`: nested cells, labels only when they fit, drill-down + breadcrumb (unloaded shard loads via the store), colour by Language / Changes (disabled without `history`), tooltip, pin tints
+* [x] Milestone review (tests: 167 pass; security: no new input paths, ids only looked up in the loaded map, no new dependencies)
+
+Notes: fixed 1200×720 layout scaled by the SVG (no pan/zoom); depth 3 per drawing; `commitCounts` is a lower bound since `history` is truncated; real maps checked by script (news-hub 21 cells, diagramma 50, frostwire 14; frostwire has no history).
 
 M20 — Layers
 

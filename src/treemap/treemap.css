@@ -1,0 +1,17 @@
+.tm-scroll { flex: 1; min-height: 0; display: flex; padding: 12px 12px 72px; }
+.tm-svg { width: 100%; height: 100%; }
+.tm-cell { cursor: pointer; transition: opacity 120ms; }
+.tm-cell rect { stroke: var(--card-border); stroke-width: 1; }
+.tm-folder rect { fill: color-mix(in srgb, var(--text) 5%, var(--card)); }
+.tm-leaf rect { stroke: color-mix(in srgb, var(--text) 25%, transparent); }
+.tm-cell:hover rect { stroke: var(--text); }
+.tm-cell:focus-visible { outline: none; }
+.tm-cell:focus-visible rect { stroke: var(--accent); stroke-width: 3; }
+.tm-label { font: 11px ui-monospace, Menlo, monospace; fill: var(--text); dominant-baseline: central; pointer-events: none; }
+.tm-leaf .tm-label { paint-order: stroke; stroke: color-mix(in srgb, var(--card) 70%, transparent); stroke-width: 3px; }
+.tm-cell.row-selected rect { stroke: var(--accent); stroke-width: 3; }
+.tm-cell.row-before rect { stroke: var(--in); stroke-width: 3; }
+.tm-cell.row-after rect { stroke: var(--out); stroke-width: 3; }
+.tm-cell.row-both rect { stroke: var(--in); stroke-dasharray: 5 3; stroke-width: 3; }
+.tm-cell.dimmed { opacity: 0.25; }
+@media (prefers-reduced-motion: reduce) { .tm-cell { transition: none; } }

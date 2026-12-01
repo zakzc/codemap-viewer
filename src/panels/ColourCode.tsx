@@ -23,6 +23,18 @@ function legendGroup(view: ViewMode) {
       </>
     );
   }
+  if (view === "treemap") {
+    return (
+      <>
+        <h3>Treemap</h3>
+        <ul>
+          <li>Area: lines of code (files without a size get a small cell)</li>
+          <li>Folders: header with the name; double-click to open one</li>
+          <li>Colour: language, or how often the file changed (darker = more commits)</li>
+        </ul>
+      </>
+    );
+  }
   if (view === "deps") {
     return (
       <>
