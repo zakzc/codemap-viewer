@@ -1,4 +1,5 @@
 import { Canvas } from "./canvas/Canvas.tsx";
+import { Dependencies } from "./graph/Dependencies.tsx";
 import { RenderTree } from "./render/RenderTree.tsx";
 import { NestedView } from "./nested/NestedView.tsx";
 import { TreeView } from "./tree/TreeView.tsx";
@@ -7,7 +8,7 @@ import { Sidebar } from "./sidebar/Sidebar.tsx";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { Commit, LoadedMap } from "./model/types.ts";
-import { clearAll, closeCommit, escape, focusCard, revealAndPin, scrollToNode, setMode, setRepoPath, setView, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, collapseNested, collapseRender, collapseTree, expandNestedLevel, expandRenderAll, expandRenderLevel, expandRows, expandTreeLevel, isolateNested, isolateTree, toggleCard, toggleNestedNode, toggleRenderNode, toggleTreeNode, toggleKind, toggleLibraries, togglePin, useViewer } from "./store/viewerStore.ts";
+import { clearAll, closeCommit, escape, focusCard, revealAndPin, scrollToNode, setMode, setRepoPath, setView, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, collapseNested, collapseRender, collapseTree, expandNestedLevel, expandRenderAll, expandRenderLevel, expandRows, expandTreeLevel, setDepLevel, isolateNested, isolateTree, toggleCard, toggleNestedNode, toggleRenderNode, toggleTreeNode, toggleKind, toggleLibraries, togglePin, useViewer } from "./store/viewerStore.ts";
 import { findCommit } from "./model/history.ts";
 import { CommitPanel } from "./panels/CommitPanel.tsx";
 import { Details } from "./panels/Details.tsx";
@@ -30,7 +31,7 @@ async function openRecent(path: string): Promise<void> {
 }
 
 function App() {
-  const { map, view, openCards, treeExpanded, treeIsolated, nestedExpanded, nestedIsolated, renderExpanded, kindFilter, focusedCard, includeLibraries, selection, mode, activeCommit, lens, loadingShards, repoPath, reveal, error } = useViewer();
+  const { map, view, openCards, treeExpanded, treeIsolated, nestedExpanded, nestedIsolated, renderExpanded, depLevel, kindFilter, focusedCard, includeLibraries, selection, mode, activeCommit, lens, loadingShards, repoPath, reveal, error } = useViewer();
   const notes = map?.manifest.notes;
   const [overviewOpen, setOverviewOpen] = useState(false);
   const [colourCodeOpen, setColourCodeOpen] = useState(false);
@@ -86,6 +87,17 @@ function App() {
   };
 
   const viewElement = (loaded: LoadedMap): ReactNode => {
+    if (view === "deps") {
+      return (
+        <Dependencies map={loaded} kinds={kindFilter} selection={selection} mode={mode} commit={commit ?? null} lens={lens}
+          includeLibraries={includeLibraries} level={depLevel} reveal={reveal}
+          onLevel={setDepLevel} onToggleImports={() => toggleKind("imports")} onPin={togglePin}
+          onClearAll={clearAll} onEscape={escape}
+          overlay={colourCodeOpen ? <ColourCode map={loaded} view={view} /> : undefined}
+          barControls={<ViewControls mode={mode} onMode={setMode} kindFilter={kindFilter} onToggleKind={toggleKind} />}
+        />
+      );
+    }
     if (view === "render") {
       return (
         <RenderTree map={loaded} kinds={kindFilter} selection={selection} mode={mode} commit={commit ?? null} lens={lens}

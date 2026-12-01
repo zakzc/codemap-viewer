@@ -30,14 +30,14 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 | M15.5 | Nested view (concentric boxes, from diagram-design's `nested`) | **Built** (2026-12-01); not seen in a real window |
 | M16 | Sidebar: full and icon-only layout, grouped controls, Open recent, Light/Dark switch | **Built** (2026-12-01); not seen in a real window |
 | M17 | Render tree (flow chart) | **Built** (2026-12-01); not seen in a real window |
-| M18 | Dependencies (arc diagram, hubs, cycles) | Not started |
+| M18 | Dependencies (arc diagram, hubs, cycles) | **Built** (2026-12-01); not seen in a real window |
 | M19 | Treemap (size, language/changes) | Not started |
 | M20 | Layers | Not started |
 | M21 | Insights (no AI) in Details + a copy-paste brief for Claude | Not started |
 
 ## Doing
 
-- Nothing yet (Spec 4 written; M11.5–M13.5 done, M14, M15, M15.5, M16 and M17 built (need your check), M18–M21 not started). M10 stays open for the UI items you add after use tests (OQ 21).
+- Nothing yet (Spec 4 written; M11.5–M13.5 done, M14, M15, M15.5, M16–M18 built (need your check), M19–M21 not started). M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -235,11 +235,12 @@ M17 — Render tree (flow chart)
 
 M18 — Dependencies (arc diagram)
 
-* [ ] Test + `stronglyConnected` (iterative Tarjan): cycle, self-loop, disconnected, 10k-node chain without stack overflow
-* [ ] Test + `arcItems(map, level)` for package/directory/file; fan-in/out; `arcLayout` order = tree order
-* [ ] `Dependencies.tsx`: axis, arcs (thickness = count, capped), node size = fan-in, cycles in the accent, level selector (default `file`), Include Libraries adds libraries on the axis, Kinds filter and a one-click Imports toggle (same `kindFilter`) hide arcs by kind
-* [ ] Hover/pin path tints; arcs dimmed at rest; "N not loaded" note for unloaded shards
-* [ ] Milestone review
+* [x] Test + `stronglyConnected` (iterative Tarjan): cycle, self-loop, disconnected, 10k-node chain without stack overflow
+* [x] Test + `arcNodeIds` for package/directory/file (nested directories, libraries first), `arcItems` fan-in/out, `arcLayout` order = tree order
+* [x] `Dependencies.tsx`: axis, arcs (thickness = count, capped), node size = fan-in, cycles in the accent, level selector (default `file`), Include Libraries adds libraries on the axis, Kinds filter and a one-click Imports toggle (same `kindFilter`) hide arcs by kind
+* [~] Click path tints (before/after, accent border on the clicked item), dimming of the rest; arcs are drawn normally at rest, not dimmed (they are only dimmed when something is lit); the "N not loaded" note for unloaded shards is **not done** (the axis only holds loaded nodes)
+* [~] Check in the real app (not seen on screen)
+* [x] Milestone review (tests: 158 pass (14 new: Tarjan, axis levels, lines, cycles, items, layout), tsc and `vite build` clean; checked by data on news-hub, diagramma and frostwire at every level; security: all text rendered as text, no new command or dependency)
 
 M19 — Treemap
 

@@ -65,6 +65,7 @@ The **View** group of the sidebar switches how the same map is shown; the pinned
 - **File tree**: the repo as an indented tree (folders, files, symbols). Each row shows its language dot, size bar and `↓ used by ↑ uses` counts; every folder collapses on its own, and **◎ Show only this** isolates a subtree (breadcrumb ✕ or Esc leaves it). Click a row to light its whole path (orange before, blue after); the pinned row lists what uses it and what it uses right under it.
 
 - **Render tree**: a top-down flow chart of what renders what (components, hooks, stores; turn on `calls` or `uses` in Kinds for more), coloured by role, with `lazy` / `if` labels on the edges. `+N` / `−` opens and closes a node.
+- **Dependencies**: an arc diagram; items in tree order on one axis (level: Package, Directory, File), one arc per dependency, circle size = used by, cycles in a separate colour. The **Imports** button hides or shows the imports.
 - **Nested**: containment as boxes inside boxes (project ⊃ package ⊃ folder ⊃ file ⊃ symbols), the label on each box's border and a darker fill per level, so the depth of the nesting reads at a glance. It has its own open/closed state, so it can differ from the File tree.
 
 Click an item to light its path; hovering lights nothing. **Recent** (next to *Open codemap…*) reopens maps opened before.

@@ -13,6 +13,8 @@ import type { ShardRef } from "../model/types.ts";
 import { DEFAULT_VIEW } from "../model/views.ts";
 import type { ViewMode } from "../model/views.ts";
 import { initialNestedExpanded } from "../nested/nestedBoxes.ts";
+import { DEFAULT_DEP_LEVEL } from "../graph/arcs.ts";
+import type { DepLevel } from "../graph/arcs.ts";
 import { allExpanders, initialRenderExpanded, revealInRender } from "../render/renderGraph.ts";
 import { initialTreeExpanded, revealManyInTree } from "../tree/treeRows.ts";
 import { closeCard, initialOpenCards, openCard, revealNode } from "./openCards.ts";
@@ -30,6 +32,8 @@ export interface ViewerState {
   nestedExpanded: ReadonlySet<NodeId>;
   /** Nested view: show only this box and what is inside it; null = everything. */
   nestedIsolated: NodeId | null;
+  /** Dependencies: what one item on the axis stands for. */
+  depLevel: DepLevel;
   /** Render tree: nodes that are open; null = the first view (roots and two levels). */
   renderExpanded: ReadonlySet<NodeId> | null;
   /** Card shown with only what comes after it (to its right); null = whole map. */
@@ -54,7 +58,7 @@ export interface ViewerState {
   error: string | null;
 }
 
-let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), treeExpanded: new Set(), treeIsolated: null, nestedExpanded: new Set(), nestedIsolated: null, renderExpanded: null, focusedCard: null, includeLibraries: false, selection: { pinned: null }, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
+let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), treeExpanded: new Set(), treeIsolated: null, nestedExpanded: new Set(), nestedIsolated: null, renderExpanded: null, depLevel: DEFAULT_DEP_LEVEL, focusedCard: null, includeLibraries: false, selection: { pinned: null }, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
 const listeners = new Set<() => void>();
 
 /** Bumped whenever another map is shown: shard reads that finish later belong to the old map and are dropped. */
@@ -202,6 +206,11 @@ function renderReveal(id: NodeId, map: LoadedMap): Pick<ViewerState, "renderExpa
   const next = revealInRender(base, id, map, state.kindFilter, state.includeLibraries);
   if (next.size === base.size) return {};
   return { renderExpanded: next };
+}
+
+/** Dependencies: package, directory or file on the axis. */
+export function setDepLevel(depLevel: DepLevel): void {
+  if (state.depLevel !== depLevel) setState({ ...state, depLevel });
 }
 
 /** Render tree: open or close a node. */

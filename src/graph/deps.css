@@ -1,0 +1,20 @@
+.dp-axis { stroke: var(--line); stroke-width: 1; }
+.dp-arc path { fill: none; stroke: var(--line); opacity: 0.55; }
+.dp-arc-out path { stroke: var(--out); opacity: 1; }
+.dp-arc-in path { stroke: var(--in); opacity: 1; }
+.dp-arc-dim path { opacity: 0.06; }
+.dp-arc-cycle path { stroke: var(--cycle); opacity: 0.9; }
+.arrowhead-cycle { fill: var(--cycle); }
+.dp-item { cursor: pointer; transition: opacity 120ms; }
+.dp-item circle { fill: var(--card); stroke: var(--muted); stroke-width: 1.5; }
+.dp-item:hover circle { stroke: var(--text); }
+.dp-item:focus-visible circle { stroke: var(--accent); stroke-width: 3; outline: none; }
+.dp-item.dp-cycle circle { stroke: var(--cycle); stroke-width: 2.5; }
+.dp-item.row-selected circle { fill: var(--accent); stroke: var(--accent); }
+.dp-item.row-before circle { stroke: var(--in); fill: color-mix(in srgb, var(--in) 30%, var(--card)); stroke-width: 2.5; }
+.dp-item.row-after circle { stroke: var(--out); fill: color-mix(in srgb, var(--out) 30%, var(--card)); stroke-width: 2.5; }
+.dp-item.row-both circle { stroke: var(--in); stroke-dasharray: 4 2; stroke-width: 2.5; }
+.dp-item.dimmed { opacity: 0.2; }
+.dp-label { fill: var(--text); font-size: 11px; pointer-events: none; }
+.dp-item.dimmed .dp-label { opacity: 0.6; }
+@media (prefers-reduced-motion: reduce) { .dp-item { transition: none; } }

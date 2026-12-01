@@ -11,6 +11,7 @@
   --in: #c2410c;
   --library: #b7791f;
   --library-bg: #fdf6e7;
+  --cycle: #c2255c;
   color-scheme: light;
 }
 
@@ -28,6 +29,7 @@
   --in: #ff8a4c;
   --library: #e0b252;
   --library-bg: #272319;
+  --cycle: #ff6b9d;
   color-scheme: dark;
 }
 

@@ -23,6 +23,19 @@ function legendGroup(view: ViewMode) {
       </>
     );
   }
+  if (view === "deps") {
+    return (
+      <>
+        <h3>Dependencies</h3>
+        <ul>
+          <li>Left to right: tree order (libraries first, when on)</li>
+          <li>Bigger circle: used by more items</li>
+          <li>Arc: A depends on B (arrow at B); thicker = more links</li>
+          <li><span className="dot" style={{ background: "var(--cycle)" }} aria-hidden="true" />In a cycle</li>
+        </ul>
+      </>
+    );
+  }
   if (view === "render") {
     return (
       <>
