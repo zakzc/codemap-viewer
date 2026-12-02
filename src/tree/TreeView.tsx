@@ -9,12 +9,13 @@ import type { Selection, Sel } from "../highlight/selection.ts";
 import type { Lens } from "../highlight/lens.ts";
 import type { HighlightMode } from "../highlight/traverse.ts";
 import { linkEdges } from "../model/sharding.ts";
-import type { Commit, EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
+import type { CodeNode, Commit, EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
 import { openInEditor, projectKeyOf } from "../tauri/commands.ts";
 import { ROW_HEIGHT, RELATION_LIMIT, treeItems, visibleRange } from "./items.ts";
 import { litLibraryGroups, treeEdges } from "./libraryLinks.ts";
 import { relationRows } from "./relations.ts";
 import { RelationRowView } from "./RelationRows.tsx";
+import type { PeekTarget } from "../store/peek.ts";
 import { TreeRowView } from "./TreeRowView.tsx";
 import { Breadcrumb } from "./Breadcrumb.tsx";
 import { treeGuides } from "./guides.ts";
@@ -35,6 +36,9 @@ interface TreeViewProps {
   commit: Commit | null;
   lens: Lens | null;
   includeLibraries: boolean;
+  /** Nodes to leave out (Public only). */
+  hide?: (node: CodeNode) => boolean;
+  showDescriptions: boolean;
   expanded: ReadonlySet<NodeId>;
   isolated: NodeId | null;
   reveal: { id: NodeId; token: number } | null;
@@ -44,6 +48,7 @@ interface TreeViewProps {
   onPin: (sel: Sel) => void;
   /** Pin another node and show it (a relation row was clicked). */
   onSelectNode: (id: NodeId) => void;
+  onPeek: (target: PeekTarget) => void;
   onClearAll: () => void;
   onEscape: () => void;
   onCollapseAll: () => void;
@@ -55,10 +60,10 @@ interface TreeViewProps {
 
 /** The repo as an indented tree: folders, files and symbols, with what uses what shown by counts and the path tints. */
 export function TreeView({
-  map, kinds, selection, mode, commit, lens, includeLibraries, expanded, isolated, reveal, repoPath,
-  onToggle, onIsolate, onPin, onSelectNode, onClearAll, onEscape, onCollapseAll, onExpandLevel, barControls, overlay, onError,
+  map, kinds, selection, mode, commit, lens, includeLibraries, hide, showDescriptions, expanded, isolated, reveal, repoPath,
+  onToggle, onIsolate, onPin, onSelectNode, onPeek, onClearAll, onEscape, onCollapseAll, onExpandLevel, barControls, overlay, onError,
 }: TreeViewProps) {
-  const rows = useMemo(() => buildTreeRows(map, expanded, { isolated, includeLibraries }), [map, expanded, isolated, includeLibraries]);
+  const rows = useMemo(() => buildTreeRows(map, expanded, { isolated, includeLibraries, hide }), [map, expanded, isolated, includeLibraries, hide]);
   const visible = useMemo(() => new Set<NodeId>(rows.map((row) => row.id)), [rows]);
   const collapsed = useMemo(() => new Set<NodeId>(rows.filter((row) => row.canExpand && !row.expanded).map((row) => row.id)), [rows]);
   const edges = useMemo(() => treeEdges(map, linkEdges(map), visible), [map, visible]);
@@ -191,7 +196,8 @@ export function TreeView({
             {items.slice(range.start, range.end).map((item, offset) => {
               const y = (range.start + offset) * ROW_HEIGHT;
               if (item.type !== "row") {
-                return <RelationRowView key={item.key} item={item} y={y} depth={relationDepth} verticals={relationVerticals} onOpenAt={openAt} onSelect={onSelectNode} />;
+                return <RelationRowView key={item.key} item={item} y={y} depth={relationDepth} verticals={relationVerticals} onOpenAt={openAt} onSelect={onSelectNode} onPeek={onPeek}
+                  pinnedName={(pinnedId === null || pinnedId === undefined ? undefined : map.nodes.get(pinnedId)?.name) ?? ""} />;
               }
               const { row } = item;
               const guide = guides.get(row.id) ?? NO_GUIDE;
@@ -200,6 +206,7 @@ export function TreeView({
                 <TreeRowView
                   key={item.key}
                   row={row}
+                  showDescription={showDescriptions}
                   y={y}
                   tabbable={row.id === tabKey}
                   guide={guide}

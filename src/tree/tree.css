@@ -21,6 +21,7 @@
 .tree-lang { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .tree-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .tree-marks, .tree-meta { color: var(--muted); font-size: 11px; }
+.tree-desc { flex: 0 100 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; font-style: italic; }
 .tree-fill { flex: 1; }
 .tree-counts { font-size: 11px; }
 .tree-isolate { visibility: hidden; padding: 0 4px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 16px; line-height: 1; }

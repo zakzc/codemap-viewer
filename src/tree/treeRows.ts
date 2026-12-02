@@ -1,4 +1,5 @@
 import { badgesFor, childNodes, hasText, libraryVersion, TOOLS_CARD_PREFIX } from "../canvas/cards.ts";
+import { describe } from "../model/describe.ts";
 import { libraryCategories } from "../model/libraries.ts";
 import { languageColour, languageOfPath } from "../model/palette.ts";
 import { needsShard } from "../model/sharding.ts";
@@ -21,6 +22,8 @@ export interface TreeRow {
   expanded: boolean;
   badges: string[];
   hasNote: boolean;
+  /** First sentence of the note or doc. */
+  description?: string;
   loc?: number;
   /** A library's version. */
   detail?: string;
@@ -34,6 +37,8 @@ export interface TreeOptions {
   /** Show only this node and what is below it. */
   isolated?: NodeId | null;
   includeLibraries?: boolean;
+  /** Nodes to leave out (Public only). */
+  hide?: (node: CodeNode) => boolean;
 }
 
 /** Folders and files select with everything below them (like a card header); symbols and libraries select alone. */
@@ -100,7 +105,7 @@ export function buildTreeRows(map: LoadedMap, expanded: ReadonlySet<NodeId>, opt
   function visit(node: CodeNode, depth: number, siblingsLargest: number, colour: string | undefined): void {
     if (visited.has(node.id)) return;
     visited.add(node.id);
-    const children = childNodes(map, node.id);
+    const children = childNodes(map, node.id, options.hide);
     const canExpand = children.length > 0 || needsShard(map, node) !== undefined;
     const open = canExpand && expanded.has(node.id);
     const language = node.kind === "file" ? languageOfPath(node.path) : undefined;
@@ -115,6 +120,7 @@ export function buildTreeRows(map: LoadedMap, expanded: ReadonlySet<NodeId>, opt
       expanded: open,
       badges: badgesFor(node, entrypoints),
       hasNote: hasText(node.note),
+      description: describe(node),
       loc: node.metrics?.loc,
       sizeRatio: sizeRatio(node.metrics?.loc, FOLDER_KINDS.has(node.kind) ? 0 : siblingsLargest),
       languageColour: inherited,

@@ -30,6 +30,10 @@ interface SidebarProps {
   onPickTool: (category: string) => void;
   includeLibraries: boolean;
   onToggleLibraries: () => void;
+  showDescriptions: boolean;
+  onToggleDescriptions: () => void;
+  publicOnly: boolean;
+  onTogglePublicOnly: () => void;
   colourCodeOpen: boolean;
   onToggleColourCode: () => void;
   loadingShards: ReadonlySet<string>;
@@ -100,6 +104,8 @@ export function Sidebar(props: SidebarProps) {
         {map !== null && (
           <SidebarGroup title="Display" collapsed={collapsed}>
             <SidebarItem icon="library" label="Include Libraries" collapsed={collapsed} pressed={props.includeLibraries} disabledHint={states.libraries.hint} onClick={props.onToggleLibraries} />
+            <SidebarItem icon="description" label="Descriptions" collapsed={collapsed} pressed={props.showDescriptions} onClick={props.onToggleDescriptions} />
+            <SidebarItem icon="public" label="Public only" collapsed={collapsed} pressed={props.publicOnly} onClick={props.onTogglePublicOnly} />
             <SidebarItem icon="palette" label="Color code" collapsed={collapsed} pressed={props.colourCodeOpen} onClick={props.onToggleColourCode} />
           </SidebarGroup>
         )}

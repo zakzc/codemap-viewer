@@ -139,3 +139,27 @@ test("revealManyInTree expands the ancestors of every id and reports any outside
   assert.equal(revealManyInTree(new Set(), ["file:src/a.ts"], map, "dir:src").outsideIsolation, false);
   assert.deepEqual([...revealManyInTree(new Set(["x"]), [], map, null).expanded], ["x"]);
 });
+
+test("rows carry a description from the note or doc", async () => {
+  const map = await load();
+  const rows = buildTreeRows(map, new Set(["project:", "pkg:app", "dir:src", "file:src/a.ts"]), {});
+  assert.equal(rows.find((row) => row.id === "file:src/a.ts")?.description, "hi");
+  assert.equal(rows.find((row) => row.id === "file:src/b.ts")?.description, undefined);
+});
+
+test("a hide predicate drops those rows and does not count them as children", async () => {
+  const map = await load({ nodes: [
+    { id: "project:", kind: "project", name: "demo", parent: null },
+    { id: "file:a.ts", kind: "file", name: "a.ts", parent: "project:" },
+    { id: "sym:a#p", kind: "function", name: "p", parent: "file:a.ts", exported: true },
+    { id: "sym:a#q", kind: "function", name: "q", parent: "file:a.ts", exported: false },
+    { id: "file:b.ts", kind: "file", name: "b.ts", parent: "project:" },
+    { id: "sym:b#r", kind: "function", name: "r", parent: "file:b.ts", exported: false },
+  ] });
+  const open = new Set(["project:", "file:a.ts", "file:b.ts"]);
+  const hide = (node: { exported?: boolean }) => node.exported === false;
+  const rows = buildTreeRows(map, open, { hide });
+  assert.deepEqual(ids(rows), ["project:", "file:a.ts", "sym:a#p", "file:b.ts"]);
+  assert.equal(rows.find((row) => row.id === "file:b.ts")?.canExpand, false);
+  assert.deepEqual(ids(buildTreeRows(map, open, {})).length, 6);
+});

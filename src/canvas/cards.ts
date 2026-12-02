@@ -1,3 +1,4 @@
+import { describe } from "../model/describe.ts";
 import { needsShard } from "../model/sharding.ts";
 import { libraryCategories } from "../model/libraries.ts";
 import { partApproaches } from "../model/overview.ts";
@@ -11,6 +12,8 @@ export interface RowModel {
   name: string;
   badges: string[];
   hasNote: boolean;
+  /** First sentence of the note or doc (a tooltip). */
+  description?: string;
   loc?: number;
   /** Short text shown at the right of the row instead of `loc` (a library's version). */
   detail?: string;
@@ -31,6 +34,7 @@ export interface CardModel {
   /** The card holding this card's row; null for roots and Tools cards. */
   parentCardId: string | null;
   hasNote: boolean;
+  description?: string;
   /** Colour coding: language for code cards, framework/library/tool for library cards. */
   accent?: { kind: "language" | "framework" | "library" | "tool"; colour: string; /** Everything in the card is one language: its border takes the colour. */ solo?: boolean };
 }
@@ -41,11 +45,12 @@ export function hasText(value: string | undefined): boolean {
   return value !== undefined && value !== "";
 }
 
-export function childNodes(map: LoadedMap, id: NodeId): CodeNode[] {
+/** The nodes below `id` (not libraries), minus those `hide` says to leave out. */
+export function childNodes(map: LoadedMap, id: NodeId, hide?: (node: CodeNode) => boolean): CodeNode[] {
   const children: CodeNode[] = [];
   for (const childId of map.indexes.childrenByParent.get(id) ?? []) {
     const child = map.nodes.get(childId);
-    if (child && child.kind !== "external") children.push(child);
+    if (child && child.kind !== "external" && hide?.(child) !== true) children.push(child);
   }
   return children;
 }
@@ -115,14 +120,16 @@ function rowFor(
   openCards: ReadonlySet<NodeId>,
   entrypoints: ReadonlySet<NodeId>,
   depth: number,
+  hide?: (node: CodeNode) => boolean,
 ): RowModel {
-  const canExpand = childNodes(map, node.id).length > 0 || needsShard(map, node) !== undefined;
+  const canExpand = childNodes(map, node.id, hide).length > 0 || needsShard(map, node) !== undefined;
   return {
     id: node.id,
     kind: node.kind,
     name: node.name,
     badges: badgesFor(node, entrypoints),
     hasNote: hasText(node.note),
+    description: describe(node),
     loc: node.metrics?.loc,
     canExpand,
     expanded: canExpand && openCards.has(node.id),
@@ -239,7 +246,7 @@ function toolsCards(map: LoadedMap): CardModel[] {
  * One card per open node, parents before children (row order), then one Tools card
  * per category for `external` nodes.
  */
-export function buildCards(map: LoadedMap, openCards: ReadonlySet<NodeId>): CardModel[] {
+export function buildCards(map: LoadedMap, openCards: ReadonlySet<NodeId>, hide?: (node: CodeNode) => boolean): CardModel[] {
   const entrypoints = new Set(map.manifest.project?.entrypoints ?? []);
   const languageByRoot = primaryLanguages(map);
   const cards: CardModel[] = [];
@@ -249,15 +256,16 @@ export function buildCards(map: LoadedMap, openCards: ReadonlySet<NodeId>): Card
     const node = map.nodes.get(id);
     if (!node || visited.has(id)) return;
     visited.add(id);
-    const children = childNodes(map, id);
+    const children = childNodes(map, id, hide);
     cards.push({
       id,
       title: node.name,
       kind: node.kind,
-      rows: composeRows(children, map).map(({ node: child, depth }) => rowFor(child, map, openCards, entrypoints, depth)),
+      rows: composeRows(children, map).map(({ node: child, depth }) => rowFor(child, map, openCards, entrypoints, depth, hide)),
       hiddenSymbols: node.metrics?.hiddenSymbols ?? 0,
       parentCardId,
       hasNote: hasText(node.note),
+      description: describe(node),
       accent: codeAccent(node, map, languageByRoot),
     });
     for (const child of children) {

@@ -92,3 +92,19 @@ test("mutual use keeps every row exactly once", async () => {
   const rows = cards.find((card) => card.id === "dir:src")?.rows ?? [];
   assert.deepEqual(rows.map((row) => row.name).sort(), ["a.ts", "b.ts"]);
 });
+
+test("rows and cards carry a description; a hide predicate drops rows", async () => {
+  const cards = await cardsFor(["project:", "pkg:app", "dir:src", "file:src/a.ts"]);
+  assert.equal(cards.find((card) => card.id === "file:src/a.ts")?.description, "hi");
+  assert.equal(cards.find((card) => card.id === "dir:src")?.rows[0]?.description, "hi");
+  const map = await loadFixture({ nodes: [
+    ...nodes.slice(0, 4),
+    { id: "sym:src/a.ts#A", kind: "component", name: "A", parent: "file:src/a.ts", exported: true },
+    { id: "sym:src/a.ts#B", kind: "function", name: "B", parent: "file:src/a.ts", exported: false },
+  ], edges: [] });
+  const open = new Set(["project:", "pkg:app", "dir:src", "file:src/a.ts"]);
+  const all = buildCards(map, open).find((card) => card.id === "file:src/a.ts");
+  const some = buildCards(map, open, (node) => node.exported === false).find((card) => card.id === "file:src/a.ts");
+  assert.deepEqual(all?.rows.map((row) => row.name), ["A", "B"]);
+  assert.deepEqual(some?.rows.map((row) => row.name), ["A"]);
+});

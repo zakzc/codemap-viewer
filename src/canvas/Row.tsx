@@ -81,7 +81,7 @@ export function Row({ row, y, ix }: RowProps) {
       onClick={() => ix.onPin(sel)}
       onKeyDown={onKeyDown}
     >
-      <title>{row.name}</title>
+      <title>{row.description === undefined ? row.name : `${row.name} — ${row.description}`}</title>
       <rect className="row-bg" width={CARD_WIDTH} height={ROW_HEIGHT} />
       {side !== undefined && side !== "after" && (
         <rect className="path-bar path-bar-before" width={3} height={side === "both" ? ROW_HEIGHT / 2 : ROW_HEIGHT} />

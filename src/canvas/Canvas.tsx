@@ -5,7 +5,7 @@ import type { Selection } from "../highlight/selection.ts";
 import type { Lens } from "../highlight/lens.ts";
 import type { HighlightMode } from "../highlight/traverse.ts";
 import { nestingLinks } from "../layout/geometry.ts";
-import type { Commit, EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
+import type { CodeNode, Commit, EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
 import { Card } from "./Card.tsx";
 import { FloatingBar } from "./FloatingBar.tsx";
 import { Minimap, needsMinimap } from "./Minimap.tsx";
@@ -28,6 +28,8 @@ interface CanvasProps {
   kinds: ReadonlySet<EdgeKind>;
   focusedCard: NodeId | null;
   includeLibraries: boolean;
+  /** Nodes to leave out (Public only). */
+  hide?: (node: CodeNode) => boolean;
   selection: Selection;
   mode: HighlightMode;
   /** Commit whose changed files stay lit while the rest dims. */
@@ -60,11 +62,11 @@ function expandableRows(cards: readonly CardModel[]): NodeId[] {
 const LINE_ORDER: Record<LineState, number> = { dim: 0, normal: 1, out: 2, in: 2 };
 
 export function Canvas({
-  map, openCards, kinds, focusedCard, includeLibraries, selection, mode, commit, lens, reveal,
+  map, openCards, kinds, focusedCard, includeLibraries, hide, selection, mode, commit, lens, reveal,
   onToggle, onFocus, onPin, onClearAll, onEscape, onCollapseAll, onExpandRows, barControls, overlay,
 }: CanvasProps) {
   const viewport = useViewport();
-  const allCards = useMemo(() => buildCards(map, openCards), [map, openCards]);
+  const allCards = useMemo(() => buildCards(map, openCards, hide), [map, openCards, hide]);
   const cards = useMemo(
     () => selectCards(allCards, map, { focusedCard, includeLibraries }),
     [allCards, map, focusedCard, includeLibraries],

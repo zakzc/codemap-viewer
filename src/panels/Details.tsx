@@ -2,7 +2,9 @@ import { useState } from "react";
 import { commitsTouching } from "../model/history.ts";
 import type { CodeEdge, CodeNode, LoadedMap, NodeId } from "../model/types.ts";
 import { openInEditor, projectKeyOf } from "../tauri/commands.ts";
+import type { PeekTarget } from "../store/peek.ts";
 import { Insights } from "./Insights.tsx";
+import { Outline } from "./Outline.tsx";
 import { SourcePreview } from "./SourcePreview.tsx";
 
 const MAX_PER_GROUP = 8;
@@ -12,6 +14,7 @@ interface DetailsProps {
   node: CodeNode;
   repoPath: string | null;
   onSelect: (id: NodeId) => void;
+  onPeek: (target: PeekTarget) => void;
   onCommit: (hash: string) => void;
   onLoadPath: (id: NodeId) => void;
   onRepoPath: (path: string | null) => void;
@@ -28,13 +31,16 @@ interface ConnectionsProps {
   title: string;
   edges: readonly CodeEdge[];
   other: (edge: CodeEdge) => NodeId;
+  /** "user → used" for one connection. */
+  describeLink: (otherName: string) => string;
   map: LoadedMap;
   canOpen: boolean;
   onSelect: (id: NodeId) => void;
   onOpenAt: (path: string, line: number) => void;
+  onPeek: (target: PeekTarget) => void;
 }
 
-function Connections({ title, edges, other, map, canOpen, onSelect, onOpenAt }: ConnectionsProps) {
+function Connections({ title, edges, other, describeLink, map, canOpen, onSelect, onOpenAt, onPeek }: ConnectionsProps) {
   if (edges.length === 0) return null;
   return (
     <section>
@@ -64,6 +70,7 @@ function Connections({ title, edges, other, map, canOpen, onSelect, onOpenAt }: 
                       ↗ line {edge.at.line}
                     </button>
                   )}
+                  <button type="button" className="link small" onClick={() => onPeek({ title: describeLink(target?.name ?? id), at: edge.at })}>Peek</button>
                 </li>
               );
             })}
@@ -75,7 +82,7 @@ function Connections({ title, edges, other, map, canOpen, onSelect, onOpenAt }: 
   );
 }
 
-export function Details({ map, node, repoPath, onSelect, onCommit, onLoadPath, onRepoPath, onClose }: DetailsProps) {
+export function Details({ map, node, repoPath, onSelect, onPeek, onCommit, onLoadPath, onRepoPath, onClose }: DetailsProps) {
   const [tab, setTab] = useState<"details" | "source">("details");
   const [editorError, setEditorError] = useState<string | null>(null);
   const key = projectKeyOf(map);
@@ -142,10 +149,13 @@ export function Details({ map, node, repoPath, onSelect, onCommit, onLoadPath, o
           {(metrics.length > 0 || badges.length > 0) && (
             <p className="muted">{[...metrics, ...badges].join(" · ")}</p>
           )}
+          <Outline map={map} id={node.id} onSelect={onSelect} />
           <Connections
             title="Outgoing"
             edges={map.indexes.outgoing.get(node.id) ?? []}
             other={(edge) => edge.to}
+            describeLink={(name) => `${node.name} → ${name}`}
+            onPeek={onPeek}
             map={map}
             canOpen={canOpen}
             onSelect={onSelect}
@@ -155,6 +165,8 @@ export function Details({ map, node, repoPath, onSelect, onCommit, onLoadPath, o
             title="Incoming"
             edges={map.indexes.incoming.get(node.id) ?? []}
             other={(edge) => edge.from}
+            describeLink={(name) => `${name} → ${node.name}`}
+            onPeek={onPeek}
             map={map}
             canOpen={canOpen}
             onSelect={onSelect}

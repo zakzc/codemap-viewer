@@ -61,6 +61,7 @@ export function Card({ card, box, focused, ix }: CardProps) {
         {card.accent && <path className="card-accent-tint" d={headerPath(box.width)} style={{ fill: card.accent.colour }} />}
         {side !== undefined && side !== "after" && <path className="card-path card-path-before" d={headerPath(box.width)} />}
         {side !== undefined && side !== "before" && <path className="card-path card-path-after" d={headerPath(box.width)} />}
+        {card.description !== undefined && <title>{`${card.title} — ${card.description}`}</title>}
         <text className="card-icon" x={14} y={HEADER_HEIGHT / 2}>{kindIcon(card.kind)}</text>
         <text className="card-title" x={28} y={HEADER_HEIGHT / 2}>{card.title}</text>
         <text className="card-kind" x={CARD_WIDTH - 12} y={HEADER_HEIGHT / 2} textAnchor="end">

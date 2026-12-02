@@ -46,6 +46,7 @@ export function Guides({ verticals, branch, depth, leaf }: { verticals: readonly
 
 interface TreeRowViewProps {
   row: TreeRow;
+  showDescription: boolean;
   y: number;
   tabbable: boolean;
   guide: Guide;
@@ -65,7 +66,7 @@ interface TreeRowViewProps {
 }
 
 /** One line of the file tree. Memoised: it only re-renders when its own state changes. */
-export const TreeRowView = memo(function TreeRowView({ row, y, tabbable, guide, side, dimmed, pinned, incoming, outgoing, linked, order, onPin, onToggle, onIsolate }: TreeRowViewProps) {
+export const TreeRowView = memo(function TreeRowView({ row, showDescription, y, tabbable, guide, side, dimmed, pinned, incoming, outgoing, linked, order, onPin, onToggle, onIsolate }: TreeRowViewProps) {
   const label = `${row.name}, ${row.kind}, ${outgoing} outgoing, ${incoming} incoming${sideLabel(side)}`;
   const classes = ["tree-row", `kind-${row.kind}`, ...rowClasses(side, dimmed, pinned)];
   if (row.depth <= 1 && (row.kind === "project" || row.kind === "package")) classes.push("tree-top");
@@ -118,6 +119,7 @@ export const TreeRowView = memo(function TreeRowView({ row, y, tabbable, guide, 
       <span className="tree-name" title={row.name}>{row.name}</span>
       {tag !== null && <span className={`tree-tag ${tag.className}`}>{tag.text}</span>}
       {marks !== "" && <span className="tree-marks">{marks}</span>}
+      {showDescription && row.description !== undefined && <span className="tree-desc" title={row.description}>{row.description}</span>}
       <span className="tree-fill" />
       {row.detail !== undefined && <span className="tree-meta">{row.detail}</span>}
       {row.loc !== undefined && <span className="tree-meta">{row.loc} loc</span>}

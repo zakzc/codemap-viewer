@@ -11,7 +11,7 @@ import type { Selection, Sel } from "../highlight/selection.ts";
 import type { Lens } from "../highlight/lens.ts";
 import type { HighlightMode } from "../highlight/traverse.ts";
 import { linkEdges } from "../model/sharding.ts";
-import type { Commit, EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
+import type { CodeNode, Commit, EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
 import { Breadcrumb } from "../tree/Breadcrumb.tsx";
 import { keyAction } from "../tree/keys.ts";
 import { litLibraryGroups, treeEdges } from "../tree/libraryLinks.ts";
@@ -35,6 +35,8 @@ interface NestedViewProps {
   commit: Commit | null;
   lens: Lens | null;
   includeLibraries: boolean;
+  /** Nodes to leave out (Public only). */
+  hide?: (node: CodeNode) => boolean;
   expanded: ReadonlySet<NodeId>;
   isolated: NodeId | null;
   reveal: { id: NodeId; token: number } | null;
@@ -132,10 +134,10 @@ function BoxView({ box, ctx }: { box: NestedBox; ctx: BoxContext }) {
 
 /** Containment as boxes inside boxes: every folder, file and symbol sits inside its parent, so the depth of the nesting can be read at a glance. */
 export function NestedView({
-  map, kinds, selection, mode, commit, lens, includeLibraries, expanded, isolated, reveal,
+  map, kinds, selection, mode, commit, lens, includeLibraries, hide, expanded, isolated, reveal,
   onToggle, onIsolate, onPin, onClearAll, onEscape, onCollapseAll, onExpandLevel, barControls, overlay,
 }: NestedViewProps) {
-  const rows = useMemo(() => buildTreeRows(map, expanded, { isolated, includeLibraries }), [map, expanded, isolated, includeLibraries]);
+  const rows = useMemo(() => buildTreeRows(map, expanded, { isolated, includeLibraries, hide }), [map, expanded, isolated, includeLibraries, hide]);
   const boxes = useMemo(() => buildNestedBoxes(rows), [rows]);
   const visible = useMemo(() => new Set<NodeId>(rows.map((row) => row.id)), [rows]);
   const collapsed = useMemo(() => new Set<NodeId>(rows.filter((row) => row.canExpand && !row.expanded).map((row) => row.id)), [rows]);
@@ -208,7 +210,7 @@ export function NestedView({
 
   const ctx: BoxContext = {
     ix, pinnedId, tabKey,
-    childCount: (id) => childNodes(map, id).length,
+    childCount: (id) => childNodes(map, id, hide).length,
     onClickBox: (id, kind) => {
       const action = clickAction(pinnedId, isolated, id, kind);
       if (action.pin) onPin({ id, kind: selectionKindOf(kind) });

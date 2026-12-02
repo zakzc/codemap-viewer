@@ -287,3 +287,12 @@ svg text { dominant-baseline: central; fill: var(--text); }
 .insight-source { display: flex; gap: 6px; align-items: center; margin: 6px 0; font-size: 0.95em; }
 .insight-source input:disabled + * { opacity: 0.6; }
 textarea.brief { width: 100%; box-sizing: border-box; font: 12px ui-monospace, Menlo, monospace; resize: vertical; background: var(--card); color: var(--text); border: 1px solid var(--card-border); border-radius: 6px; padding: 8px; }
+
+/* Peek: the lines around a call, floating over the canvas (left of the side panel). */
+.peek { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 6; max-height: 45%; overflow: auto; padding: 8px 12px; background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); font-size: 13px; }
+.main.has-panel .peek { right: calc(380px + 12px); }
+.peek .panel-header > span { display: flex; gap: 10px; align-items: center; }
+.peek .source { margin: 6px 0 0; }
+.outline { list-style: none; margin: 0; padding: 0; }
+.outline li { margin-bottom: 4px; }
+.outline-text { font-size: 12px; font-style: italic; }

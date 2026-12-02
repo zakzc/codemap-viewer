@@ -13,7 +13,7 @@ import type { Selection, Sel } from "../highlight/selection.ts";
 import type { HighlightMode } from "../highlight/traverse.ts";
 import { nearestVisible } from "../model/resolve.ts";
 import { linkEdges } from "../model/sharding.ts";
-import type { Commit, EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
+import type { CodeNode, Commit, EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
 import { buildNestedBoxes } from "../nested/nestedBoxes.ts";
 import { Breadcrumb } from "../tree/Breadcrumb.tsx";
 import { litLibraryGroups, treeEdges } from "../tree/libraryLinks.ts";
@@ -35,6 +35,9 @@ interface TreeChartProps {
   commit: Commit | null;
   lens: Lens | null;
   includeLibraries: boolean;
+  /** Nodes to leave out (Public only). */
+  hide?: (node: CodeNode) => boolean;
+  showDescriptions: boolean;
   expanded: ReadonlySet<NodeId>;
   isolated: NodeId | null;
   reveal: { id: NodeId; token: number } | null;
@@ -83,10 +86,10 @@ function shortName(name: string): string {
 
 /** The containment tree as a top-down diagram (as diagram-design's `tree`): a box per folder, file and symbol, orthogonal connectors, tiers on the left. */
 export function TreeChart({
-  map, kinds, selection, mode, commit, lens, includeLibraries, expanded, isolated, reveal,
+  map, kinds, selection, mode, commit, lens, includeLibraries, hide, showDescriptions, expanded, isolated, reveal,
   onToggle, onIsolate, onPin, onClearAll, onEscape, onCollapseAll, onExpandLevel, barControls, overlay,
 }: TreeChartProps) {
-  const rows = useMemo(() => buildTreeRows(map, expanded, { isolated, includeLibraries }), [map, expanded, isolated, includeLibraries]);
+  const rows = useMemo(() => buildTreeRows(map, expanded, { isolated, includeLibraries, hide }), [map, expanded, isolated, includeLibraries, hide]);
   const layout = useMemo(() => layoutChart(buildNestedBoxes(rows)), [rows]);
   const visible = useMemo(() => new Set<NodeId>(rows.map((row) => row.id)), [rows]);
   const collapsed = useMemo(() => new Set<NodeId>(rows.filter((row) => row.canExpand && !row.expanded).map((row) => row.id)), [rows]);
@@ -150,8 +153,8 @@ export function TreeChart({
     const look = looksLike(node);
     const classes = ["ch-node", `ch-${look}`, ...rowClasses(side, isRowDimmed(row.id, ix.emphasised), pinnedId === row.id)];
     const pin = () => onPin({ id: row.id, kind: selectionKindOf(row.kind) });
-    const hidden = row.canExpand && !row.expanded ? childNodes(map, row.id).length : 0;
-    const sub = subLabel(row);
+    const hidden = row.canExpand && !row.expanded ? childNodes(map, row.id, hide).length : 0;
+    const sub = showDescriptions && row.description !== undefined ? row.description : subLabel(row);
     return (
       <g
         key={row.id}
@@ -181,7 +184,7 @@ export function TreeChart({
           }
         }}
       >
-        <title>{`${row.name} (${row.kind})${row.canExpand ? " — double-click to show only this" : ""}`}</title>
+        <title>{`${row.name} (${row.kind})${row.description === undefined ? "" : ` — ${row.description}`}${row.canExpand ? " — double-click to show only this" : ""}`}</title>
         <rect className="ch-box" width={NODE_W} height={NODE_H} rx={10} />
         <rect className="ch-tag" x={10} y={9} width={tagOf(row.kind).length * 7 + 12} height={16} rx={4} />
         <text className="ch-tag-text" x={16} y={17}>{tagOf(row.kind)}</text>

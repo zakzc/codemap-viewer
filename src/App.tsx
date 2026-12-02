@@ -9,10 +9,12 @@ import { TreeView } from "./tree/TreeView.tsx";
 import { ViewControls } from "./canvas/ViewControls.tsx";
 import { ThemeSwitch } from "./sidebar/ThemeSwitch.tsx";
 import { Sidebar } from "./sidebar/Sidebar.tsx";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { hideInternal } from "./model/describe.ts";
+import { Peek } from "./panels/Peek.tsx";
 import type { ReactNode } from "react";
 import type { Commit, LoadedMap } from "./model/types.ts";
-import { clearAll, closeCommit, escape, focusCard, revealAndPin, scrollToNode, setMode, setRepoPath, setView, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, collapseNested, collapseRender, collapseTree, expandNestedLevel, expandRenderAll, expandRenderLevel, expandRows, expandTreeLevel, setDepLevel, drillTreemap, setTreemapColour, isolateNested, isolateTree, toggleCard, toggleNestedNode, toggleRenderNode, toggleTreeNode, toggleKind, toggleLibraries, togglePin, useViewer } from "./store/viewerStore.ts";
+import { clearAll, closeCommit, closePeek, escape, focusCard, revealAndPin, scrollToNode, setMode, setRepoPath, setView, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, collapseNested, collapseRender, collapseTree, expandNestedLevel, expandRenderAll, expandRenderLevel, expandRows, expandTreeLevel, setDepLevel, drillTreemap, setTreemapColour, isolateNested, isolateTree, toggleCard, toggleNestedNode, toggleRenderNode, toggleTreeNode, toggleDescriptions, toggleKind, toggleLibraries, togglePeek, togglePin, togglePublicOnly, useViewer } from "./store/viewerStore.ts";
 import { findCommit } from "./model/history.ts";
 import { CommitPanel } from "./panels/CommitPanel.tsx";
 import { Details } from "./panels/Details.tsx";
@@ -35,8 +37,10 @@ async function openRecent(path: string): Promise<void> {
 }
 
 function App() {
-  const { map, view, openCards, treeExpanded, treeIsolated, nestedExpanded, nestedIsolated, renderExpanded, depLevel, treemapRoot, treemapColour, kindFilter, focusedCard, includeLibraries, selection, mode, activeCommit, lens, loadingShards, repoPath, reveal, error } = useViewer();
+  const { map, view, openCards, treeExpanded, treeIsolated, nestedExpanded, nestedIsolated, renderExpanded, depLevel, treemapRoot, treemapColour, kindFilter, focusedCard, includeLibraries, showDescriptions, publicOnly, peek, selection, mode, activeCommit, lens, loadingShards, repoPath, reveal, error } = useViewer();
   const notes = map?.manifest.notes;
+  const pinnedId = selection.pinned?.id ?? null;
+  const hide = useMemo(() => hideInternal(publicOnly, pinnedId), [publicOnly, pinnedId]);
   const [overviewOpen, setOverviewOpen] = useState(false);
   const [colourCodeOpen, setColourCodeOpen] = useState(false);
   const [recent, setRecent] = useState<string[]>([]);
@@ -82,6 +86,7 @@ function App() {
         node={pinnedNode}
         repoPath={repoPath}
         onSelect={revealAndPin}
+        onPeek={togglePeek}
         onCommit={showCommit}
         onLoadPath={(id) => showLens({ type: "loadPath", id })}
         onRepoPath={setRepoPath}
@@ -94,7 +99,7 @@ function App() {
     if (view === "chart") {
       return (
         <TreeChart map={loaded} kinds={kindFilter} selection={selection} mode={mode} commit={commit ?? null} lens={lens}
-          includeLibraries={includeLibraries} expanded={treeExpanded} isolated={treeIsolated} reveal={reveal}
+          includeLibraries={includeLibraries} hide={hide} showDescriptions={showDescriptions} expanded={treeExpanded} isolated={treeIsolated} reveal={reveal}
           onToggle={toggleTreeNode} onIsolate={isolateTree} onPin={togglePin}
           onClearAll={clearAll} onEscape={escape} onCollapseAll={collapseTree} onExpandLevel={expandTreeLevel}
           overlay={colourCodeOpen ? <ColourCode map={loaded} view={view} /> : undefined}
@@ -147,7 +152,7 @@ function App() {
     if (view === "nested") {
       return (
         <NestedView map={loaded} kinds={kindFilter} selection={selection} mode={mode} commit={commit ?? null} lens={lens}
-          includeLibraries={includeLibraries} expanded={nestedExpanded} isolated={nestedIsolated} reveal={reveal}
+          includeLibraries={includeLibraries} hide={hide} expanded={nestedExpanded} isolated={nestedIsolated} reveal={reveal}
           onToggle={toggleNestedNode} onIsolate={isolateNested} onPin={togglePin}
           onClearAll={clearAll} onEscape={escape} onCollapseAll={collapseNested} onExpandLevel={expandNestedLevel}
           overlay={colourCodeOpen ? <ColourCode map={loaded} view={view} /> : undefined}
@@ -158,8 +163,8 @@ function App() {
     if (view === "tree") {
       return (
         <TreeView map={loaded} kinds={kindFilter} selection={selection} mode={mode} commit={commit ?? null} lens={lens}
-          includeLibraries={includeLibraries} expanded={treeExpanded} isolated={treeIsolated} reveal={reveal} repoPath={repoPath}
-          onToggle={toggleTreeNode} onIsolate={isolateTree} onPin={togglePin} onSelectNode={revealAndPin}
+          includeLibraries={includeLibraries} hide={hide} showDescriptions={showDescriptions} expanded={treeExpanded} isolated={treeIsolated} reveal={reveal} repoPath={repoPath}
+          onToggle={toggleTreeNode} onIsolate={isolateTree} onPin={togglePin} onSelectNode={revealAndPin} onPeek={togglePeek}
           onClearAll={clearAll} onEscape={escape} onCollapseAll={collapseTree} onExpandLevel={expandTreeLevel} onError={showError}
           overlay={colourCodeOpen ? <ColourCode map={loaded} view={view} /> : undefined}
           barControls={<ViewControls mode={mode} onMode={setMode} kindFilter={kindFilter} onToggleKind={toggleKind} />}
@@ -170,6 +175,7 @@ function App() {
       <Canvas map={loaded} openCards={openCards} kinds={kindFilter}
           focusedCard={focusedCard}
           includeLibraries={includeLibraries}
+          hide={hide}
           onToggle={toggleCard}
           selection={selection}
           mode={mode}
@@ -209,12 +215,17 @@ function App() {
         onPickTool={(category) => showLens({ type: "tool", category })}
         includeLibraries={includeLibraries}
         onToggleLibraries={toggleLibraries}
+        showDescriptions={showDescriptions}
+        onToggleDescriptions={toggleDescriptions}
+        publicOnly={publicOnly}
+        onTogglePublicOnly={togglePublicOnly}
         colourCodeOpen={colourCodeOpen}
         onToggleColourCode={() => setColourCodeOpen(!colourCodeOpen)}
         loadingShards={loadingShards}
       />
       <div className={panel === null ? "main" : "main has-panel"}>
         <ThemeSwitch />
+        {map && peek && <Peek projectKey={projectKeyOf(map)} target={peek} repoPath={repoPath} onClose={closePeek} onError={showError} />}
         {map && notes && overviewOpen && (
           <Overview map={map} notes={notes} onShowPart={showPart} onClose={() => setOverviewOpen(false)} />
         )}

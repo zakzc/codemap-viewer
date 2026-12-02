@@ -1,3 +1,7 @@
+import { browserStorage } from "../sidebar/useSidebarCollapsed.ts";
+import { keepPeek, togglePeekTarget } from "./peek.ts";
+import type { PeekTarget } from "./peek.ts";
+import { DESCRIPTIONS_KEY, PUBLIC_ONLY_KEY, readFlag, writeFlag } from "./preferences.ts";
 import { useSyncExternalStore } from "react";
 import { DEFAULT_KIND_FILTER } from "../model/types.ts";
 import type { EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
@@ -44,6 +48,12 @@ export interface ViewerState {
   focusedCard: NodeId | null;
   /** Library cards (external dependencies) on the left of the code. */
   includeLibraries: boolean;
+  /** Show a one-line description on rows and boxes (remembered). */
+  showDescriptions: boolean;
+  /** Hide symbols that are not exported (remembered). */
+  publicOnly: boolean;
+  /** The call site being looked at, if any. */
+  peek: PeekTarget | null;
   /** The clicked item lights its path. */
   selection: Selection;
   mode: HighlightMode;
@@ -62,7 +72,7 @@ export interface ViewerState {
   error: string | null;
 }
 
-let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), treeExpanded: new Set(), treeIsolated: null, nestedExpanded: new Set(), nestedIsolated: null, renderExpanded: null, depLevel: DEFAULT_DEP_LEVEL, treemapRoot: null, treemapColour: "language", focusedCard: null, includeLibraries: false, selection: { pinned: null }, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
+let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), treeExpanded: new Set(), treeIsolated: null, nestedExpanded: new Set(), nestedIsolated: null, renderExpanded: null, depLevel: DEFAULT_DEP_LEVEL, treemapRoot: null, treemapColour: "language", focusedCard: null, includeLibraries: false, showDescriptions: readFlag(browserStorage(), DESCRIPTIONS_KEY, true), publicOnly: readFlag(browserStorage(), PUBLIC_ONLY_KEY, false), selection: { pinned: null }, peek: null, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
 const listeners = new Set<() => void>();
 
 /** Bumped whenever another map is shown: shard reads that finish later belong to the old map and are dropped. */
@@ -103,7 +113,9 @@ function afterShards(refs: readonly ShardRef[], action: () => void): void {
 }
 
 function setState(next: ViewerState): void {
-  state = next;
+  const context = (of: ViewerState) => ({ map: of.map?.manifest, pinned: of.selection.pinned?.id ?? null });
+  const peek = next.peek === state.peek ? keepPeek(next.peek, context(state), context(next)) : next.peek;
+  state = { ...next, peek };
   for (const listener of listeners) listener();
 }
 
@@ -352,6 +364,18 @@ export function toggleLibraries(): void {
   setState({ ...state, includeLibraries: !state.includeLibraries });
 }
 
+export function toggleDescriptions(): void {
+  const next = !state.showDescriptions;
+  writeFlag(browserStorage(), DESCRIPTIONS_KEY, next);
+  setState({ ...state, showDescriptions: next });
+}
+
+export function togglePublicOnly(): void {
+  const next = !state.publicOnly;
+  writeFlag(browserStorage(), PUBLIC_ONLY_KEY, next);
+  setState({ ...state, publicOnly: next });
+}
+
 /** Click or Enter/Space: pins the item, or unpins it if already pinned. */
 export function togglePin(sel: Sel): void {
   setState({ ...state, selection: { ...state.selection, pinned: togglePinned(state.selection.pinned, sel) } });
@@ -363,8 +387,17 @@ export function clearAll(): void {
 }
 
 /** Esc: closes the commit view, then the lens, then the tree isolation, else leaves the focus view (and its pin), else clears the pin. */
+export function togglePeek(target: PeekTarget): void {
+  setState({ ...state, peek: togglePeekTarget(state.peek, target) });
+}
+
+export function closePeek(): void {
+  if (state.peek !== null) setState({ ...state, peek: null });
+}
+
 export function escape(): void {
-  if (state.activeCommit !== null) setState({ ...state, activeCommit: null });
+  if (state.peek !== null) closePeek();
+  else if (state.activeCommit !== null) setState({ ...state, activeCommit: null });
   else if (state.lens !== null) setState({ ...state, lens: null });
   else if ((state.view === "tree" || state.view === "chart") && state.treeIsolated !== null) setState({ ...state, treeIsolated: null });
   else if (state.view === "nested" && state.nestedIsolated !== null) setState({ ...state, nestedIsolated: null });
