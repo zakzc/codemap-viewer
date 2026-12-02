@@ -27,8 +27,8 @@ Status: Approved (M24, M25 built) · Last updated: 2026-12-02 · Continues from 
 
 Common to all: no throw on missing data (R1); every colour from the CSS variables, readable in all four themes (R2); map text is rendered as text (R3).
 
-- **R1** IF the data a feature needs is missing (no `doc`, no `history`, no `at`, no `tests` edges, no repo folder, unloaded shard), THEN the feature SHALL show nothing or a one-line explanation, never an error, and SHALL NOT claim a result it cannot know (for example "0 tests").
-- **R2** The new controls and marks SHALL use CSS variables only and keep text contrast ≥ 4.5:1 in Dark, Light, Solarized and Sepia.
+- **R1** IF the data a feature needs is missing (no `doc`, no `history`, no `at`, no `tests` edges, no repo folder, unloaded shard), THEN the feature SHALL show nothing or a one-line explanation, never an error, and SHALL NOT claim a result it cannot know (for example "0 tests"). WHILE any shard is unloaded, the Outline and Details' incoming connections SHALL say they cover loaded shards only, and Insights SHALL warn that counts may be incomplete and say "Nothing loaded so far depends on it." instead of "Nothing in the map depends on it."
+- **R2** The new controls and marks SHALL use CSS variables only and keep text contrast ≥ 4.5:1 in Dark, Light, Solarized and Sepia; in Light and Sepia muted text SHALL reach 7:1 on the page and on cards.
 - **R3** Strings from the codemap or the source SHALL be rendered as text, never as markup.
 
 ### M24 — Descriptions and public API
@@ -103,7 +103,7 @@ Common to all: no throw on missing data (R1); every colour from the CSS variable
 
 **New components:** `src/panels/Issues.tsx`, `Tour.tsx`, `Bookmarks.tsx`, `Peek.tsx`, `Outline.tsx`, `Story.tsx`; `src/flow/Flow.tsx` + `flow.css`; `src/neighbourhood/Neighbourhood.tsx` + css.
 
-**Changed:** `model/views.ts` (`"flow"`, `"neighbourhood"`), `sidebar/icons.tsx` (`VIEW_ICONS` exhaustive; Issues/Tour/Bookmarks icons), `App.tsx` (`viewElement`, panels), `panels/ColourCode.tsx` (legend per new view, Hotspots), `panels/Details.tsx` (Peek, Outline, Story, Changes together, Tested by, README, star), `panels/Search.tsx` + `model/search.ts` (filters), `tree/treeRows.ts`, `tree/TreeRowView.tsx` (`description` on `TreeRow`), `chart/TreeChart.tsx`, `canvas/cards.ts` + `Card.tsx`/`Row.tsx` (tooltip, public only, zoom class), `canvas/view.ts` (`zoomLevel`), `treemap/treemap.ts` (`TreemapColour` adds `"hotspots"`), `store/viewerStore.ts` (`showDescriptions`, `publicOnly`, `peek`, `tour`, `navHistory`, `bookmarks`, `setView` reveal for the two new views, Esc order), sidebar Display/Explore groups, `canvas.css`.
+**Changed:** `model/views.ts` (`"flow"`, `"neighbourhood"`), `sidebar/icons.tsx` (`VIEW_ICONS` exhaustive; Issues/Tour/Bookmarks icons), `App.tsx` (`viewElement`, panels), `panels/ColourCode.tsx` (legend per new view, Hotspots), `panels/Details.tsx` (Peek, Outline, Story, Changes together, Tested by, README, star), `panels/Search.tsx` + `model/search.ts` (filters), `tree/treeRows.ts`, `tree/TreeRowView.tsx` (`description` on `TreeRow`), `chart/TreeChart.tsx`, `canvas/cards.ts` + `Card.tsx`/`Row.tsx` (tooltip, public only, zoom class), `model/sharding.ts` (`hasUnloadedShards`), `canvas/view.ts` (`zoomLevel`), `treemap/treemap.ts` (`TreemapColour` adds `"hotspots"`), `store/viewerStore.ts` (`showDescriptions`, `publicOnly`, `peek`, `tour`, `navHistory`, `bookmarks`, `setView` reveal for the two new views, Esc order), sidebar Display/Explore groups, `canvas.css`.
 
 **Types:**
 ```ts
@@ -128,7 +128,8 @@ Node's runner on pure modules (`npm test`); React components have no DOM tests i
 | Req | Level | File | Asserts |
 |---|---|---|---|
 | R1, R3 | unit | each module's test | missing data → empty result, no throw; markup characters stay text |
-| R2 | manual | — | the four themes (not seen on screen until you test) |
+| R1 (shards) | unit + manual | `model/shards.test.ts`, `insights/insights.test.ts` | `hasUnloadedShards`; partial insights and softened sentence; the Outline and Details notes are manual |
+| R2 | unit + manual | `sidebar/contrast.test.ts` | `--text` and `--muted` ≥ 4.5 on `--bg`, `--card`, `--header` in all themes; muted ≥ 7 in Light and Sepia; the look is manual |
 | R4 | unit | `model/describe.test.ts` | note over doc, first sentence, markers stripped, 120 cut, empty → undefined |
 | R5–R7 | manual + unit | `tree/treeRows.test.ts`, `store/preferences.test.ts` | row carries `description`; remembered flags, throwing storage; height constant unchanged (manual) |
 | R8, R9 | unit | `model/describe.test.ts`, `tree/treeRows.test.ts`, `canvas/cards.test.ts` | `isInternal`; hidden rows; pinned internal stays; undefined `exported` stays |
@@ -204,3 +205,5 @@ Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript 
 
 - 2026-12-02: M24 and M25 built. Technical sync: added `store/preferences.ts` and `store/peek.ts`; `Outline`/`PeekTarget` types; Peek is a floating box; test table updated.
 - 2026-12-02: R11 narrowed (approved): "open in editor" only where there is a location and a repo folder. R1 (Outline on sharded maps) and R2 (contrast) are open: `progress.md` T71, T72.
+- 2026-12-02: R2 tightened after your use test (gray text in light palettes); muted colours changed in `canvas.css`, plus Sepia and Solarized `--text`.
+- 2026-12-02: R1 extended for sharded maps (T72, approved): `hasUnloadedShards` in `model/sharding.ts`; Insights `partial` now means any shard is unloaded.

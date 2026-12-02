@@ -35,7 +35,7 @@ M24 — Descriptions and public API
 * [x] T7 (R5, R8): Display-group toggles **Descriptions** and **Public only** in the sidebar; Nested uses the same row builder. Verify: `npx tsc --noEmit && npm test`
 * [~] T8 (R1–R3, R5–R9): data-driven script on a real map (rows, counts); the four themes by use. Verify: script output; you test on screen (script done; your on-screen check of the four themes is open)
 * [x] T9 (—): milestone review (tests, security), sync root `spec.md`, `progress.md`, `docs/architecture.md`. Verify: `npm test`
-* [ ] T71 (R2): muted text ≥ 4.5:1 in Solarized (4.11 on `--card`) and Sepia (4.44 on `--bg`). Verify: contrast computed from `canvas.css`
+* [x] T71 (R2): palette text colours readable (4.5:1 all themes; muted 7:1 in Light and Sepia). Verify: `node --test src/sidebar/contrast.test.ts`
 
 M25 — Peek and outline
 
@@ -45,7 +45,8 @@ M25 — Peek and outline
 * [x] T13 (R10–R12): store `peek` (id of the open edge) with Esc first in the order and a request epoch; `panels/Peek.tsx` using `readSourceLines`; **Peek** button in `Details.tsx` connections and `tree/RelationRows.tsx`. Verify: `npx tsc --noEmit && npm run build`
 * [x] T14 (R11, R12, R1): failing-then-passing tests for the store rules where pure (close on pin change, one open at a time). Verify: `npm test`
 * [x] T15 (—): milestone review and doc sync. Verify: `npm test`
-* [ ] T72 (R1): Outline says its "used by" counts cover loaded shards only while shards are unloaded (found by reading the code, not reproduced). Verify: failing test first, then `npm test`
+* [x] T72 (R1): sharded maps no longer claim complete incoming counts (Outline and Details notes; Insights warns and says "Nothing loaded so far depends on it."). Verify: `node --test src/model/shards.test.ts src/insights/insights.test.ts`
+* [ ] T73 (R1): check whether Insights' "A → B, never the reverse." can be wrong while a shard is unloaded (from reading the code, not reproduced). Verify: failing test first, or record why it cannot happen
 
 M26 — Issues panel
 

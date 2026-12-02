@@ -35,13 +35,13 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 | M20 | Layers | **Done** (2026-12-01); checked by you in the app |
 | M21 | Insights (no AI) in Details + a copy-paste brief for Claude | **Done** (2026-12-01); checked by you in the app |
 | M22 | UI improvements: richer File tree, Nested click-to-focus, Tree diagram view | **Done** (2026-12-01); checked by you in the app |
-| M23 | Themes: Dark, Light, Solarized (dark), Sepia + dotted-background toggle (after Sereia) | **Partial** (2026-12-01): built, tests pass; look not yet checked in the real app |
+| M23 | Themes: Dark, Light, Solarized (dark), Sepia + dotted-background toggle (after Sereia) | **Done** (2026-12-02); checked by you in the app |
 | M24 | Descriptions (one line on rows/boxes/tooltips) and Public only; first milestone of Spec 6 (`specs/understanding-improvements/`) | **Partial** (2026-12-02): built, tests pass; look not yet checked in the real app |
 | M25 | Call-site Peek and file Outline (Spec 6) | **Partial** (2026-12-02): built, tests pass; not yet checked in the real app |
 
 ## Doing
 
-- M25 (Peek, Outline), M24 (descriptions, Public only) and M23 (themes) are built and wait for your check in the real app. M0–M22 are done; M14–M22 were checked by you in the real app (2026-12-01). M10 stays open for the UI items you add after use tests (OQ 21).
+- M25 (Peek, Outline) and M24 (descriptions, Public only) are built and wait for your check in the real app. M0–M23 are done; M14–M22 were checked by you in the real app (2026-12-01). M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -307,7 +307,7 @@ M23 — Themes (TDD for the pure parts)
 * [x] `ThemeSwitch`: four themes with round arrow swatches + dotted-background toggle; `solarized` (dark only) and `sepia` variable blocks in `canvas.css`; `data-dots` on `<html>` dots `.main`
 * [x] `spec.md`, `docs/architecture.md`, `README.md`
 * [x] Milestone review (tests: 191 pass (2 new); security: no new input, command or dependency; storage reads and writes are guarded)
-* [ ] Check the look in the real app (not seen on screen; you will test it)
+* [x] Check the look in the real app (checked by you, 2026-12-02; the gray text you found is fixed under Spec 6 T71)
 
 M23 code commit: `eb90e9a`
 
@@ -320,7 +320,7 @@ M24 — Descriptions and Public only (Spec 6, TDD for the pure parts)
 * [x] README, `spec.md`, `docs/architecture.md`
 * [x] Milestone review (tests: 201 pass (9 new); security: no new input, command or dependency; storage guarded; text rendered as text)
 * [ ] Check the look in the real app (not seen on screen)
-* [ ] Muted text contrast ≥ 4.5:1 in Solarized and Sepia (Spec 6 T71, R2; 4.11 and 4.44 now)
+* [x] Test + palette text colours (Spec 6 T71, R2): darker, palette-tinted muted text in Light and Sepia; Solarized raised; 2 tests (211 pass; security: colours only; your on-screen check is open)
 
 Notes: on the only sample map (`lettore`) no symbol has `exported: false` (the generator seems to emit only exported symbols and counts the rest in `hiddenSymbols`), so Public only changes nothing there; it will act on maps that carry `exported: false`.
 
@@ -332,8 +332,9 @@ M25 — Peek and Outline (Spec 6, TDD for the pure parts)
 * [x] README, `spec.md`, `docs/architecture.md`
 * [x] Milestone review (tests: 209 pass (8 new); security: reads go through the existing confined `read_source_lines`; source and map text rendered as text; no new command or dependency)
 * [ ] Check in the real app: Peek with a repo folder set, Outline, Esc (not seen on screen)
-* [ ] Outline on a sharded map says "used by" covers loaded shards only (Spec 6 T72, R1)
+* [x] Test + sharded maps (Spec 6 T72, R1): `hasUnloadedShards`; Outline and Details notes, softened Insights sentence; 2 tests (213 pass; security: fixed text only; not seen on screen)
+* [ ] Insights "never the reverse" with unloaded shards (Spec 6 T73, R1; not reproduced)
 
-M24 and M25 code commit: `aa1a266`
+M24 and M25 code commit: `aa1a266`; M25 sharded maps: `b6daa90`; M24 palette text: `9cb9a12`
 
 Next: M26 — Issues panel (Spec 6, T16).

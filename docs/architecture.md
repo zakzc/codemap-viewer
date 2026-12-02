@@ -49,7 +49,7 @@ Principle: **logic is pure and tested** (builders, layouts, highlight, insights)
 - `types.ts`: `CodeNode`, `CodeEdge`, `NodeKind`/`EdgeKind` (const arrays), `CodemapDocument`, `LoadedMap` (`manifest`, `nodes`, `edges`, `indexes`, `loadedShards`, `skipped`), `Result<T>`.
 - `loader.ts`: hand-written guards (`parseDocument`, `parseCodemapText`). Malformed entries are skipped and counted, never thrown. Only data a shipped feature uses is kept (the rest is dropped at load); `changes-with` edges are dropped.
 - `indexes.ts`: `childrenByParent`, `outgoing`, `incoming`, `ancestors` (stops at a missing parent or a cycle).
-- `shards.ts`, `sharding.ts`: a map can be a manifest plus `shards/`. `loadCodemap(readFile)`, `readShard`, `mergeShard` (immutable), `needsShard`, `unloadedShardOf`, `linkEdges` (loaded edges plus rollup stand-ins for unloaded shards).
+- `shards.ts`, `sharding.ts`: a map can be a manifest plus `shards/`. `loadCodemap(readFile)`, `readShard`, `mergeShard` (immutable), `needsShard`, `unloadedShardOf`, `hasUnloadedShards` (any shard missing: Outline, Details and Insights then say incoming counts may be incomplete), `linkEdges` (loaded edges plus rollup stand-ins for unloaded shards).
 - `resolve.ts`: `nearestVisible`, `resolveLines` (merge edges to the nearest visible item, sum counts, drop self-loops), `lineKey`.
 - Also: `history.ts` (commit search, `commitsTouching`), `search.ts` (fuzzy), `features.ts`, `libraries.ts`, `overview.ts`, `palette.ts` (language and role colours), `describe.ts` (`describe`: one-line description; `hideInternal`: the Public only predicate, passed as `hide` to `buildCards`/`buildTreeRows`/`childNodes`), `recent.ts`, `views.ts` (`ViewMode`, `VIEWS` registry).
 

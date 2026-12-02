@@ -26,7 +26,7 @@ A Tauri 2 + React + TypeScript desktop app that opens a codemap file and lets yo
 | Sidebar (with Light/Dark switch), Render tree, Dependencies, Treemap, Layers | M16–M20 | Built, checked by you in the app |
 | Insights + Claude brief | M21 | Built, checked by you in the app |
 | UI improvements: richer File tree, Nested click-to-focus, Tree diagram view | M22 | Built, checked by you in the app |
-| Themes: Dark, Light, Solarized, Sepia + dotted background | M23 | Built, not yet checked in the app |
+| Themes: Dark, Light, Solarized, Sepia + dotted background | M23 | Built, checked by you in the app |
 | Descriptions and Public only (Spec 6, `specs/understanding-improvements/`) | M24 | Built, not yet checked in the app |
 | Call-site Peek and file Outline (Spec 6) | M25 | Built, not yet checked in the app |
 
@@ -61,7 +61,7 @@ The top toolbar becomes a left sidebar like `docs/Refs/SideBarLayout.png`: **exp
 - **Maps:** Open codemap…; Open recent (last 10, file name + folder, Clear recent; inline list when expanded, flyout when collapsed).
 - **View:** one item per view, the current one highlighted (`aria-current`).
 - **Explore:** Search (field; collapsed icon expands and focuses it; `/` and ⌘K work), Overview, Features, Tools (inline when expanded, flyout when collapsed; disabled with a hint when the map has none).
-- **Peek and Outline:** every connection in Details and every relation row in the File tree has **Peek**: up to 9 source lines around the first place the relationship appears, in a floating box (closed by ✕, Esc first, another Peek, or a change of pin); without a location or repo folder it says why. A pinned file's Details lists its **Outline**: symbols in source order with kind, exported mark, line range, used-by count and description (first 200).
+- **Peek and Outline:** every connection in Details and every relation row in the File tree has **Peek**: up to 9 source lines around the first place the relationship appears, in a floating box (closed by ✕, Esc first, another Peek, or a change of pin); without a location or repo folder it says why. A pinned file's Details lists its **Outline**: symbols in source order with kind, exported mark, line range, used-by count and description (first 200). While any shard is unloaded, the Outline and the incoming connections say they cover loaded shards only.
 - **Display:** Include Libraries, Descriptions (default on), Public only (default off), Color code (toggles; the two new ones are remembered). A description is the first sentence of `note`, else `doc`; Public only hides symbols with `exported === false` (the pinned one stays) in the Component cards, File tree, Tree diagram and Nested view.
 - **Footer:** map info (project, nodes, edges, skipped, `loading <shard>…`). The **Dark | Light | Solarized | Sepia** switch (round arrow swatch per theme, plus a dotted-background toggle) sits at the top right of the canvas (moves left of the side panel when one is open; the colour-code panel sits under it), not in the sidebar. The theme follows the system (Light/Dark) until you pick one; Solarized is the dark variant. Theme and dots are remembered (`codemap-viewer.theme`, `codemap-viewer.dots`) and set on `<html data-theme>` / `data-dots` before the first paint.
 Path/Direct and Kinds stay in each view's floating bar. Icons are hand-written inline SVG.
@@ -69,7 +69,7 @@ Path/Direct and Kinds stay in each view's floating bar. Icons are hand-written i
 ### Insights (M21, built, no AI)
 
 Two new sections in Details, below the connection lists, for the pinned item in any view:
-- **Insights:** templated sentences from the data: composition (counts by kind, files, `loc`, language shares), who uses it and what it uses grouped by folder/package (libraries by name), direction between sibling folders ("`controllers` → `data`, never the reverse"), role signals (`entry`, `hub`, nothing uses it, fan-in rank among siblings), history (commits, last 3 subjects, most changed files); says when counts are partial (unloaded shards).
+- **Insights:** templated sentences from the data: composition (counts by kind, files, `loc`, language shares), who uses it and what it uses grouped by folder/package (libraries by name), direction between sibling folders ("`controllers` → `data`, never the reverse"), role signals (`entry`, `hub`, nothing uses it, fan-in rank among siblings), history (commits, last 3 subjects, most changed files); says when counts are partial (any shard unloaded; "nothing depends on it" then reads "Nothing loaded so far depends on it.").
 - **Ask Claude:** a read-only text box with a ready-to-paste brief (item, children, connections, history, then: why is this organised this way, what does each element do, how do they connect, what is inference) and **Copy**. Optional **Include source preview** (off by default; first 60 lines, file or symbol, repo folder set; fenced as data). Nothing is sent by the viewer.
 
 ## Explicit non-goals
