@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { THEMES } from "./theme.ts";
+import type { Theme } from "./theme.ts";
+
+const css = readFileSync(new URL("../canvas/canvas.css", import.meta.url), "utf8");
+
+/** The colour variables of a theme's block; Light is the plain `:root` block. */
+function palette(theme: Theme): Map<string, string> {
+  const selector = theme === "light" ? ":root {" : `:root[data-theme="${theme}"] {`;
+  const start = css.indexOf(selector);
+  assert.notEqual(start, -1, `no block for ${theme}`);
+  const block = css.slice(start, css.indexOf("}", start));
+  return new Map([...block.matchAll(/(--[\w-]+):\s*(#[0-9a-f]{6})/gi)].map((match) => [match[1], match[2]]));
+}
+
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((at) => {
+    const channel = parseInt(hex.slice(at, at + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(theme: Theme, text: string, background: string): number {
+  const colours = palette(theme);
+  const [a, b] = [colours.get(text), colours.get(background)];
+  assert.ok(a !== undefined && b !== undefined, `${theme}: ${text} or ${background} is missing`);
+  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (high + 0.05) / (low + 0.05);
+}
+
+function assertContrast(theme: Theme, text: string, background: string, minimum: number): void {
+  const ratio = contrast(theme, text, background);
+  assert.ok(ratio >= minimum, `${theme}: ${text} on ${background} is ${ratio.toFixed(2)}, needs ${minimum}`);
+}
+
+test("text and muted text reach 4.5:1 on every background in every theme", () => {
+  for (const theme of THEMES) {
+    for (const background of ["--bg", "--card", "--header"]) {
+      assertContrast(theme, "--text", background, 4.5);
+      assertContrast(theme, "--muted", background, 4.5);
+    }
+  }
+});
+
+test("the light palettes keep muted text dark: 7:1 on the page and on cards", () => {
+  for (const theme of ["light", "sepia"] as const) {
+    for (const background of ["--bg", "--card"]) assertContrast(theme, "--muted", background, 7);
+  }
+});
