@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { commitsTouching } from "../model/history.ts";
+import { hasUnloadedShards } from "../model/sharding.ts";
 import type { CodeEdge, CodeNode, LoadedMap, NodeId } from "../model/types.ts";
 import { openInEditor, projectKeyOf } from "../tauri/commands.ts";
 import type { PeekTarget } from "../store/peek.ts";
@@ -161,6 +162,7 @@ export function Details({ map, node, repoPath, onSelect, onPeek, onCommit, onLoa
             onSelect={onSelect}
             onOpenAt={openAt}
           />
+          {hasUnloadedShards(map) && <p className="muted">Some shards are not loaded: incoming connections cover loaded shards only.</p>}
           <Connections
             title="Incoming"
             edges={map.indexes.incoming.get(node.id) ?? []}

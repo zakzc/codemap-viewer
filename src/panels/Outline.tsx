@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { outlineOf } from "../insights/outline.ts";
 import type { OutlineItem } from "../insights/outline.ts";
+import { hasUnloadedShards } from "../model/sharding.ts";
 import type { LoadedMap, NodeId } from "../model/types.ts";
 
 function lineText(item: OutlineItem): string {
@@ -16,6 +17,7 @@ export function Outline({ map, id, onSelect }: { map: LoadedMap; id: NodeId; onS
   return (
     <section>
       <h3>Outline</h3>
+      {outline.items.length > 0 && hasUnloadedShards(map) && <p className="muted">Some shards are not loaded: “used by” covers loaded shards only.</p>}
       {outline.items.length === 0 && <p className="muted">No symbols in the map.</p>}
       <ul className="outline">
         {outline.items.map((item) => (

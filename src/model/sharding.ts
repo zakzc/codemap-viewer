@@ -18,6 +18,11 @@ export function needsShard(map: LoadedMap, node: CodeNode): ShardRef | undefined
   return CONTAINER_KINDS.has(node.kind) ? unloadedShardOf(map, node.id) : undefined;
 }
 
+/** Some part of the map is not here yet, so counts of what points at an item may be incomplete (an edge lives in its caller's shard). */
+export function hasUnloadedShards(map: LoadedMap): boolean {
+  return map.manifest.shards.some((shard) => !map.loadedShards.has(shard.id));
+}
+
 /** Path part of a node id (`file:src/a.ts`, `sym:src/a.ts#name`, `dir:src`), or null. */
 function pathOfId(id: NodeId): string | null {
   const colon = id.indexOf(":");

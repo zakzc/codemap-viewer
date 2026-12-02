@@ -1,6 +1,6 @@
 import { commitsTouching } from "../model/history.ts";
 import { languageLabel, languageOfPath } from "../model/palette.ts";
-import { needsShard } from "../model/sharding.ts";
+import { hasUnloadedShards } from "../model/sharding.ts";
 import type { CodeNode, LoadedMap, NodeId, NodeKind } from "../model/types.ts";
 
 const TOP = 8;
@@ -206,10 +206,7 @@ export function insightsFor(id: NodeId, map: LoadedMap): Insights | undefined {
       fanInRank: fanInRank(map, node, inLinks.length),
     },
     history: historyOf(map, node, inside),
-    partial: [...inside].some((member) => {
-      const found = map.nodes.get(member);
-      return found !== undefined && needsShard(map, found) !== undefined;
-    }),
+    partial: hasUnloadedShards(map),
   };
 }
 
@@ -235,12 +232,12 @@ export function insightLines(ins: Insights): string[] {
   for (const pair of ins.oneWay) lines.push(`${pair.from} → ${pair.to}, never the reverse.`);
   if (ins.signals.entry) lines.push("An entry point.");
   if (ins.signals.hubTag) lines.push("Tagged as a hub: many things depend on it.");
-  if (ins.signals.nothingUsesIt) lines.push("Nothing in the map depends on it.");
+  if (ins.signals.nothingUsesIt) lines.push(ins.partial ? "Nothing loaded so far depends on it." : "Nothing in the map depends on it.");
   if (ins.signals.fanInRank !== undefined) lines.push(`Ranks ${ins.signals.fanInRank.rank} of ${ins.signals.fanInRank.of} among its siblings by incoming links.`);
   if (ins.history.commits > 0) {
     lines.push(`Touched by ${plural(ins.history.commits, "commit")}; latest: ${ins.history.recent.map((s) => `“${s}”`).join(", ")}.`);
   }
   if (ins.history.topFiles.length > 0) lines.push(`Most changed: ${ins.history.topFiles.map((f) => `${f.name} (${f.commits})`).join(", ")}.`);
-  if (ins.partial) lines.push("Part of this is in a shard that is not loaded, so the counts may be incomplete.");
+  if (ins.partial) lines.push("Some shards are not loaded, so the counts may be incomplete.");
   return lines;
 }

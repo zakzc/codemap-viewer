@@ -98,6 +98,21 @@ test("partial is true when the item sits in an unloaded shard", async () => {
   assert.equal(insightsFor("dir:ctl", sharded as typeof map)?.partial, true);
 });
 
+test("an unloaded shard anywhere makes the counts partial and softens 'nothing depends on it'", async () => {
+  const map = await load();
+  const id = "file:ctl/b.py";
+  const lonely = { ...map, indexes: { ...map.indexes, incoming: new Map() } } as typeof map;
+  assert.ok(insightLines(insightsFor(id, lonely)!).includes("Nothing in the map depends on it."));
+  const sharded = { ...lonely, manifest: { ...map.manifest, shards: [{ id: "s", root: "dir:ui", path: "s.json" }] }, loadedShards: new Set<string>() } as typeof map;
+  const ins = insightsFor(id, sharded)!;
+  assert.equal(ins.partial, true);
+  const lines = insightLines(ins);
+  assert.ok(lines.includes("Nothing loaded so far depends on it."));
+  assert.ok(!lines.includes("Nothing in the map depends on it."));
+  assert.ok(lines.includes("Some shards are not loaded, so the counts may be incomplete."));
+  assert.equal(insightsFor(id, { ...sharded, loadedShards: new Set(["s"]) })!.partial, false);
+});
+
 test("insightLines: a sentence per non-empty fact, none for empty ones, singular and plural", async () => {
   const map = await load();
   const lines = insightLines(insightsFor("dir:ctl", map)!);

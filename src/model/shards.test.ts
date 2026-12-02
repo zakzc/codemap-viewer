@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { doc } from "./fixtures.ts";
+import { hasUnloadedShards } from "./sharding.ts";
 import { loadCodemap, loadShard } from "./shards.ts";
 import type { ReadFile } from "./shards.ts";
 
@@ -76,4 +77,17 @@ test("rejects unknown, unreadable and mismatched shards", async () => {
   assert.equal((await loadShard(loaded.value, "nope", read)).ok, false);
   assert.equal((await loadShard(loaded.value, "src", read)).ok, false);
   assert.equal((await loadShard(loaded.value, "src", reader({ "codemap.json": manifest }))).ok, false);
+});
+
+test("a map has unloaded shards until every shard is loaded; a single file has none", async () => {
+  const single = await loadCodemap(reader({ "codemap.json": doc() }));
+  assert.ok(single.ok);
+  assert.equal(hasUnloadedShards(single.value), false);
+  const read = reader({ "codemap.json": manifest, "shards/src.json": shard });
+  const loaded = await loadCodemap(read);
+  assert.ok(loaded.ok);
+  assert.equal(hasUnloadedShards(loaded.value), true);
+  const all = await loadShard(loaded.value, "src", read);
+  assert.ok(all.ok);
+  assert.equal(hasUnloadedShards(all.value), false);
 });
