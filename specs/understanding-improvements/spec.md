@@ -1,0 +1,206 @@
+# Understanding improvements (Spec 6)
+
+Status: Approved (M24, M25 built) · Last updated: 2026-12-02 · Continues from M23 · Milestones M24–M33 (M34 blocked)
+
+## Summary
+
+**Goal:** Make the viewer answer *what is this, how does it work, why is it like this* without reading code, using data the codemap already carries (`doc`, `note`, `exported`, edge `at`, `tests` edges, `history`, `entrypoints`, features) plus, where the repo folder is set, a few source lines.
+
+**Scope:** 19 improvements from the list agreed on 2026-12-02, in 10 milestones:
+
+| M | Improvements (list number) |
+|---|---|
+| M24 | One-line descriptions (1); public vs internal (3) |
+| M25 | Call-site peek (6); file outline (7) |
+| M26 | Issues panel: cycles with weakest link (16), against-the-layers, god files, orphans (4), unstable packages, untested files |
+| M27 | "Start here" tour (2) |
+| M28 | Flow view (sequence of a call chain) (5) |
+| M29 | Story of a file (11), changes-together coupling (12), Hotspots in the Treemap (13) |
+| M30 | Neighbourhood view (8); semantic zoom in the Component view (10) |
+| M31 | Tests ↔ code (9) |
+| M32 | Back/forward and bookmarks (17); query bar (18) |
+| M33 | Copy an architecture draft (19); README next to its folder (part of 14) |
+
+**Non-goals:** generator changes; AI, network, API keys; new dependencies; writing into the repo or the codemap folder; drawing links in the File tree/Nested views; and (blocked, see Open Questions) comparing two maps (20), syntax highlighting (21), extra generator data such as authors or every call site (22), SVG export, listing `docs/`/ADR files.
+
+## Requirements
+
+Common to all: no throw on missing data (R1); every colour from the CSS variables, readable in all four themes (R2); map text is rendered as text (R3).
+
+- **R1** IF the data a feature needs is missing (no `doc`, no `history`, no `at`, no `tests` edges, no repo folder, unloaded shard), THEN the feature SHALL show nothing or a one-line explanation, never an error, and SHALL NOT claim a result it cannot know (for example "0 tests").
+- **R2** The new controls and marks SHALL use CSS variables only and keep text contrast ≥ 4.5:1 in Dark, Light, Solarized and Sepia.
+- **R3** Strings from the codemap or the source SHALL be rendered as text, never as markup.
+
+### M24 — Descriptions and public API
+- **R4** `describe(node)` SHALL return the first sentence of `note`, else of `doc`, with comment markers (`/**`, `*/`, `*`, `//`, `#`) removed, cut at 120 characters with `…`; `undefined` if empty.
+- **R5** WHEN **Descriptions** is on (default on; Display group; remembered), File tree rows SHALL show `describe(node)` in muted text after the name, one line, ellipsis, row height unchanged (32 px).
+- **R6** WHEN **Descriptions** is on, a Tree diagram box SHALL show it as one clamped line; box size unchanged.
+- **R7** WHERE a Component card, header or row has a description, it SHALL be its `title` tooltip (no size change).
+- **R8** WHEN **Public only** is on (default off; Display group; remembered), the File tree, Tree diagram, Nested view and Component cards SHALL hide symbols with `exported === false`; symbols with `exported` undefined, folders and files stay.
+- **R9** IF the pinned symbol is internal while Public only is on, THEN it SHALL stay visible until unpinned.
+
+### M25 — Peek and outline
+- **R10** WHEN the user clicks **Peek** on a connection in Details or on a File tree relation row, and the edge has `at` and a repo folder is set, the UI SHALL show 9 source lines centred on `at.line` with line numbers and the call line marked.
+- **R11** IF there is no `at`, no repo folder, or the read fails, THEN Peek SHALL show a one-line reason; after a failed read (a location and a repo folder exist) it SHALL keep "open in editor" available.
+- **R12** WHEN another Peek opens, or Esc is pressed, or the pinned item changes, the open Peek SHALL close (Esc closes it before anything else).
+- **R13** WHEN a file is pinned, Details SHALL show **Outline**: its direct symbols in source order (`range.start`, then name), each with kind, name, an exported mark, `describe`, line range and number of distinct incoming sources; a click pins the symbol.
+- **R14** IF a file has no symbols THEN "No symbols in the map."; IF more than 200, THEN the first 200 and "+N more".
+
+### M26 — Issues panel
+- **R15** WHEN the user opens **Issues** (Explore group), the panel SHALL list Cycles, Against the layers, God files, Orphans, Unstable packages and (only if the map has any `tests` edge) Untested files, each with a count.
+- **R16** Cycles SHALL be strongly connected sets of ≥ 2 files from the same file-level edges as the Dependencies view; each shows its size, its first 3 members, and the **weakest link**: the edge inside the set with the lowest confidence (heuristic < inferred < exact < manual), then the lowest `count`, then the first by name. A 2-member cycle reads "A and B depend on each other."
+- **R17** Against the layers SHALL list file-to-file edges that go up the order UI → Logic → Server → Libraries (a Logic file depending on a UI file), grouped by layer pair, ≤ 50 rows.
+- **R18** God files SHALL be files whose distinct incoming and outgoing file neighbours are both ≥ max(5, the 90th percentile among files).
+- **R19** Orphans SHALL be files with no incoming edge, not tagged `entry`, not in `project.entrypoints`, not a test file (no outgoing `tests` edge), sorted by `loc` descending.
+- **R20** Unstable packages SHALL be packages with ≥ 3 distinct dependants and instability Ce / (Ca + Ce) ≥ 0.7, sorted by dependants descending.
+- **R21** Untested files SHALL be files with no incoming `tests` edge (own or from a descendant symbol), sorted by incoming links descending.
+- **R22** WHEN a row is clicked, the UI SHALL pin the item (the first member for a group) and reveal it in the current view; a cycle row also offers **Show in Dependencies** (file level).
+- **R23** WHILE the map has unloaded shards, the panel SHALL say the results cover loaded shards only (N not loaded). An empty section SHALL read "None found."
+- **R24** The computation SHALL be iterative (no recursion) and handle a 3,000-file chain without error.
+
+### M27 — Start here
+- **R25** WHEN the user opens **Start here**, the UI SHALL show up to 10 steps in this order: entry points (`project.entrypoints`, `entry`-tagged files; ≤ 3), hubs (the `hub`-tagged, then highest fan-in files; ≤ 3), core (members with role `core`; ≤ 2), shared (role `shared`; ≤ 2); an item appears once.
+- **R26** Each step SHALL show "Step n of m", the item name, its group and one sentence made from `insightLines` and `describe`.
+- **R27** WHEN Next/Previous is used, the UI SHALL pin the step's item and reveal it in the current view; Esc closes the tour and keeps the pin.
+- **R28** IF a group has no items, it SHALL be skipped; IF no step exists, THEN "Not enough information in this map for a tour."
+
+### M28 — Flow view
+- **R29** WHEN the **Flow** view is shown with a pinned item, the UI SHALL draw a sequence diagram: lifelines for the files involved (≤ 8; the rest grouped as "+N more files"), and numbered arrows for the outgoing `calls`, `renders`, `requests`, `routes`, `spawns`, `reads`, `writes` edges, followed transitively to depth 6 and at most 60 steps.
+- **R30** Steps of one caller SHALL be ordered by the edge's `at.line`; edges without `at` follow, by name. The view SHALL say "ordered by where each call first appears in the source, not by run time".
+- **R31** WHEN a step leads to an item already on the current path, it SHALL be drawn once as "↺ back to X" and not followed.
+- **R32** WHEN a step's target is clicked, it SHALL be pinned (and the diagram re-rooted only through **Make root**).
+- **R33** IF nothing is pinned, THEN "Pin an item to see its flow."; IF it has no outgoing edges, THEN "Nothing is called from here."; IF a cap is hit, THEN "+N steps not shown".
+- **R34** The walk SHALL be iterative and deterministic (same map → same steps).
+
+### M29 — History: story, coupling, hotspots
+- **R35** WHEN a file or folder is pinned and the map has `history`, Details SHALL show **Story**: first commit (date, subject), commit count, last commit, the 3 commits touching most files (bulk commits excluded), the top 5 subject groups by prefix (text before `:` or `(`, else first word, lower case) with counts, and up to 3 "why" commits whose subject contains `because`, `revert`, `instead`, `workaround`, `migrate` or `fix`.
+- **R36** IF `history.truncated`, THEN Story SHALL say it covers the last N scanned commits.
+- **R37** WHEN a file is pinned, Details SHALL show **Changes together with**: up to 5 files sharing ≥ 3 commits with it, counting only commits that are not `bulk` and touch ≤ 30 files; each marked "no link in the map" when there is no edge between them in either direction.
+- **R38** WHEN **Hotspots** is chosen in the Treemap colour radio, cells SHALL be coloured by the percentile of commits × (1 + incoming links), with a legend; IF the map has no history, THEN the option is disabled with a tooltip.
+
+### M30 — Neighbourhood and semantic zoom
+- **R39** WHEN the **Neighbourhood** view is shown with a pinned item, it SHALL draw the item in the middle, its direct sources on the left (orange) and direct targets on the right (blue), ≤ 12 per side ordered by edge `count` then name, with "+N more"; lines follow the Kinds filter and Include Libraries.
+- **R40** WHEN a neighbour is clicked, it SHALL become the pinned, centred item. IF nothing is pinned THEN "Pin an item to see what is around it."
+- **R41** WHILE the Component view zoom is below 0.5, card rows SHALL show names only (no badges, counts, notes); below 0.3, rows SHALL be hidden and headers kept. Card sizes and the layout SHALL NOT change.
+
+### M31 — Tests ↔ code
+- **R42** WHEN an item is pinned and a `tests` edge points to it or to a descendant, Details SHALL list **Tested by** (the test files, ≤ 10, with "+N more"); for a test file it SHALL list **Tests** (what it covers).
+- **R43** IF the map has no `tests` edges, THEN neither section nor any "untested" wording SHALL appear.
+
+### M32 — Navigation and query
+- **R44** WHEN the pinned item changes by a user action, it SHALL be added to a history (≤ 50; consecutive duplicates collapsed; pushing after going back drops the forward entries); **Back/Forward** buttons and the `[` and `]` keys (not in text fields) SHALL move through it, pinning and revealing; ids no longer in the map SHALL be skipped; opening a map clears it.
+- **R45** WHEN the star in Details is toggled, the item SHALL be added to or removed from **Bookmarks** (Explore group; ≤ 50 per project, saved per project key in `localStorage`); a click pins and reveals it. IF storage throws, THEN bookmarks work for the session only.
+- **R46** WHEN the search text has filter tokens `uses:X`, `usedby:X`, `in:text`, `kind:K`, `tested:yes|no`, `exported:yes|no`, the results SHALL be the nodes that satisfy all tokens and match the remaining words (fuzzy, as today); `uses:X` means an outgoing edge to a node named X (case-insensitive), `usedby:X` an incoming edge from one; ≤ 50 results.
+- **R47** IF a token is unknown, has no value, or `tested:` is used on a map without `tests` edges, THEN the UI SHALL show a one-line hint and treat the rest as words.
+
+### M33 — Architecture draft and README
+- **R48** WHEN the user chooses **Copy architecture draft** (Overview), the UI SHALL copy Markdown with: project name, languages, parts, entry points, top hubs, layers with counts, cycle count, features; no absolute paths; map strings with backticks neutralised; ≤ 20,000 characters, cut with a note. A failed clipboard write SHALL select the text and say so.
+- **R49** WHEN the repo folder is set and a project, package or directory is pinned, Details SHALL show the first 12 lines of its `README.md` (tried as `README.md`, `readme.md`, `README` under the node's `path`); IF none is readable, nothing is shown.
+
+## Implementation
+
+**New pure modules (all with tests):** `src/model/describe.ts` (`describe`, `isInternal`, `hideInternal`) · `src/store/preferences.ts` (`readFlag`, `writeFlag`) · `src/insights/outline.ts` (`outlineOf`, `peekRange`, `peekLines`) · `src/store/peek.ts` (`togglePeekTarget`, `keepPeek`) · `src/issues/issues.ts` (`issuesFor`, `weakestLink`) · `src/tour/tour.ts` (`tourSteps`) · `src/flow/flow.ts` (`flowSteps`, `layoutFlow`) · `src/insights/story.ts` (`storyOf`, `coChange`) · `src/treemap/hotspot.ts` (`hotspotScore`) · `src/neighbourhood/neighbourhood.ts` (`buildNeighbourhood`, `layoutNeighbourhood`) · `src/insights/coverage.ts` (`testedBy`, `testsOf`, `hasTests`) · `src/store/navHistory.ts`, `src/store/bookmarks.ts` · `src/model/query.ts` (`parseQuery`, `runQuery`) · `src/insights/architectureDraft.ts` · `src/insights/readme.ts` (`readmeCandidates`).
+
+**New components:** `src/panels/Issues.tsx`, `Tour.tsx`, `Bookmarks.tsx`, `Peek.tsx`, `Outline.tsx`, `Story.tsx`; `src/flow/Flow.tsx` + `flow.css`; `src/neighbourhood/Neighbourhood.tsx` + css.
+
+**Changed:** `model/views.ts` (`"flow"`, `"neighbourhood"`), `sidebar/icons.tsx` (`VIEW_ICONS` exhaustive; Issues/Tour/Bookmarks icons), `App.tsx` (`viewElement`, panels), `panels/ColourCode.tsx` (legend per new view, Hotspots), `panels/Details.tsx` (Peek, Outline, Story, Changes together, Tested by, README, star), `panels/Search.tsx` + `model/search.ts` (filters), `tree/treeRows.ts`, `tree/TreeRowView.tsx` (`description` on `TreeRow`), `chart/TreeChart.tsx`, `canvas/cards.ts` + `Card.tsx`/`Row.tsx` (tooltip, public only, zoom class), `canvas/view.ts` (`zoomLevel`), `treemap/treemap.ts` (`TreemapColour` adds `"hotspots"`), `store/viewerStore.ts` (`showDescriptions`, `publicOnly`, `peek`, `tour`, `navHistory`, `bookmarks`, `setView` reveal for the two new views, Esc order), sidebar Display/Explore groups, `canvas.css`.
+
+**Types:**
+```ts
+export interface OutlineItem { id: NodeId; kind: NodeKind; name: string; exported?: boolean; text?: string; start?: number; end?: number; usedBy: number }
+export interface Issue { id: NodeId; members: NodeId[]; text: string }
+export interface IssueSection { key: "cycles" | "layers" | "god" | "orphans" | "unstable" | "untested"; items: Issue[]; total: number }
+export interface Outline { items: OutlineItem[]; more: number }
+export interface PeekTarget { title: string; at?: { path: string; line: number } }
+export interface TourStep { id: NodeId; group: "entry" | "hub" | "core" | "shared"; text: string }
+export interface FlowStep { n: number; from: NodeId; to: NodeId; kind: EdgeKind; back: boolean }
+export type Query = { words: string; filters: QueryFilter[]; hints: string[] };
+```
+
+**Data flow:** each builder takes `LoadedMap` (and the store's `kindFilter`/`includeLibraries`) and returns plain data; components memoise per `(map, id)` like `Insights.tsx`. Peek and README call `readSourceLines(projectKey, relativePath, start, end)` (confined to the saved repo folder; 2 MB, UTF-8, 400-line caps). **No Rust change** is needed for R1–R49.
+
+**Reuse:** `stronglyConnected`, `arcNodeIds`, `arcEdges` (graph/), `fileLayers`/`layerOf` (layers/), `insightsFor`/`insightLines` (insights/), `commitsTouching` (model/history.ts), `useViewport`/`FloatingBar`, `selectionKindOf`, `revealAndPin`.
+
+## Tests
+
+Node's runner on pure modules (`npm test`); React components have no DOM tests in this repo, so their rows are checked by `tsc`, `vite build` and a data-driven script on a real map, then by use.
+
+| Req | Level | File | Asserts |
+|---|---|---|---|
+| R1, R3 | unit | each module's test | missing data → empty result, no throw; markup characters stay text |
+| R2 | manual | — | the four themes (not seen on screen until you test) |
+| R4 | unit | `model/describe.test.ts` | note over doc, first sentence, markers stripped, 120 cut, empty → undefined |
+| R5–R7 | manual + unit | `tree/treeRows.test.ts`, `store/preferences.test.ts` | row carries `description`; remembered flags, throwing storage; height constant unchanged (manual) |
+| R8, R9 | unit | `model/describe.test.ts`, `tree/treeRows.test.ts`, `canvas/cards.test.ts` | `isInternal`; hidden rows; pinned internal stays; undefined `exported` stays |
+| R10–R12 | unit + manual | `insights/outline.test.ts`, `store/peek.test.ts` | `peekRange`/`peekLines` clamp at 1 and file end; one peek at a time, closes on pin or map change; the read, the reasons and Esc manual |
+| R13, R14 | unit | `insights/outline.test.ts` | order, usedBy distinct sources, none, 200 cap |
+| R15–R24 | unit | `issues/issues.test.ts` | each section on a fixture; weakest link rules; ties; percentile; shard note; 3,000-chain |
+| R25–R28 | unit | `tour/tour.test.ts` | order, dedupe, skipped groups, empty |
+| R29–R34 | unit | `flow/flow.test.ts` | ordering by `at.line`, back-edge, caps, depth, determinism, empty cases, lanes ≤ 8 |
+| R35–R37 | unit | `insights/story.test.ts` | groups, why-commits, bulk and > 30 files ignored, hidden-link flag, truncated |
+| R38 | unit | `treemap/treemap.test.ts` | percentile colour; disabled without history |
+| R39, R40 | unit | `neighbourhood/neighbourhood.test.ts` | sides, 12 cap, order, re-centre, empty |
+| R41 | unit | `canvas/view.test.ts` | `zoomLevel` thresholds 0.5 / 0.3 |
+| R42, R43 | unit | `insights/coverage.test.ts` | descendants count; no edges → nothing |
+| R44 | unit | `store/navHistory.test.ts` | push, collapse, truncate, cap, skip missing |
+| R45 | unit | `store/bookmarks.test.ts` | toggle, cap, throwing storage |
+| R46, R47 | unit | `model/query.test.ts` | each token, combined, unknown, empty value, no tests edges |
+| R48 | unit | `insights/architectureDraft.test.ts` | sections, no absolute path, fenced, cap |
+| R49 | unit | `insights/readme.test.ts` | candidate paths per node kind; none for symbols |
+
+## Constraints for implementation
+
+- Write the test first and see it fail for the expected reason.
+- No nested ternaries. Use `if` statements or a named function.
+- Preserve graceful behavior on errors and breaking inputs.
+- If the code contradicts this spec, stop and update the spec before continuing.
+- Do not add behavior or dependencies that are not in this spec.
+
+Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript strict, no `any`; keep only data a shipped feature uses; at the end of each milestone run its review (tests and security), then update the root `spec.md`, `progress.md` and `docs/architecture.md` (this spec is the plan; they stay the record).
+
+## Assumptions & Decisions
+
+| Topic | Source | Statement | Evidence | Risk if wrong |
+|---|---|---|---|---|
+| Scope | EXPLICIT | Spec "all the elements" of the list | Request | — |
+| Blocked items | INFERRED | #20, #21, #22, SVG export and `docs/` listing wait for a decision | Spec non-goals (no generator change, no new dependency; reads are confined and write-free) | You may want some now |
+| Data available | OBSERVED | `doc`, `exported`, `tags` (entry, hub), `at` (first location), `tests` kind, `history.commits[].files`, `entrypoints` survive loading | `model/loader.ts`, `model/types.ts` | — |
+| `changes-with` | OBSERVED | Dropped at load; R37 derives coupling from `history` instead | `loader.ts` l.232 | A real `changes-with` edge may be better data |
+| `tests` direction | INFERRED | A `tests` edge goes from the test to the code | `EDGE_KINDS`; schema gives no description | Reverse → R21, R42 wrong; check on a real map first (T47) |
+| Order of calls | INFERRED | `at.line` order approximates execution order | `at` is "first place the relationship appears" | Misleading order; the view says so (R30) |
+| Description source | INFERRED | `note` (the generator's plain statement) is preferred over `doc` | `note` is written for readers, `doc` is a code comment | Reverse order reads worse |
+| Thresholds | INFERRED | God ≥ p90 and ≥ 5; unstable ≥ 0.7 with ≥ 3 dependants; co-change ≥ 3 commits, ≤ 30 files; zoom 0.5 / 0.3 | Common rules of thumb, no repo evidence | Noisy lists; constants are named and easy to tune |
+| Row height | OBSERVED | Tree rows are fixed 32 px (virtualised) and chart boxes 172 × 62, so descriptions go on the same line / one clamped line | `tree/items.ts`, `chart/chartLayout.ts` | A taller row would break windowing |
+| Component layout | OBSERVED | Card sizes feed ELK, so semantic zoom must not change sizes | `layout/layout.ts` | Re-layout while zooming |
+| Peek on lines | INFERRED | Peek is from Details and relation rows, not from canvas lines (they are not click targets today) | `Details.tsx`, `tree/RelationRows.tsx` | You may expect clicking a drawn line |
+| README | INFERRED | Only the three fixed names are tried, via the existing command | `source.rs` reads any confined text file | A README under another name is missed |
+| Peek placement | OBSERVED | Peek is one floating box over the canvas holding a `PeekTarget`; a virtualised row cannot grow | `panels/Peek.tsx`, `store/peek.ts` | You may expect it inside the row |
+| Descriptions by view | OBSERVED | File tree rows, Tree diagram sub-line (replaces loc and badges, cut at 30 characters, full text in the tooltip) and card tooltips; Nested only follows Public only | `chart/TreeChart.tsx`, `nested/NestedView.tsx` | You may want them in Nested too |
+
+## Pitfalls
+
+- Exhaustive records (`VIEW_ICONS`, `layerOf`, legends): adding two views needs every record and `viewElement` updated, or `tsc` fails.
+- Virtualised tree: no extra row height, no `nth-child` styling; descriptions must not change `ROW_HEIGHT`.
+- `setView` keeps the pin and reveals it in the target view: Flow and Neighbourhood must work from the pin and need no expansion state.
+- Esc order today: commit → lens → tree/nested isolation → focus view → pin; add Peek first and the tour next, and update `docs/architecture.md`.
+- Stale async: Peek and README reads are async; guard with an epoch so a late result for a previous pin is dropped.
+- `at` in the schema is an array (≤ 3); the loader keeps the first. Do not assume more.
+- Unloaded shards hide nodes and edges: Issues, Tour, Story and query results are partial then; say so (R23).
+- Big maps: all builders iterative and memoised per map; no per-render recomputation.
+- `localStorage` can throw: wrap reads and writes as `theme.ts` does.
+- The architecture draft and Peek show map and source text: fence and render as text; no absolute repo paths (as `claudeBrief`).
+- Public only must not hide the item the user has pinned or is reading (R9).
+
+## Open Questions
+
+1. **[NEEDS CLARIFICATION]** Compare two maps (#20, a stated non-goal): lift the non-goal and spec it as its own milestone? (Recommended: later, after M28.)
+2. **[NEEDS CLARIFICATION]** SVG export (and saving the draft to a file) needs a save dialog and a new write command to a path you choose. Allow it? (Recommended: yes, as a separate small milestone; M33 stays copy-only.)
+3. **[NEEDS CLARIFICATION]** Listing `docs/` and ADR files next to a part needs a new read-only, confined Rust command (directory listing). Allow it? (Recommended: yes.)
+4. **[NEEDS CLARIFICATION]** Syntax highlighting (#21): a small hand-written tokenizer for a few languages, or a dependency? (Recommended: skip until the view is used more.)
+5. **[NEEDS CLARIFICATION]** Authors, every call site per edge, data-flow edges (#22) need generator changes: raise them with the generator's owner? Not done here.
+6. Defaults: Descriptions on and Public only off (R5, R8), and the milestone order M24 → M33: change any?
+
+## Change log
+
+- 2026-12-02: M24 and M25 built. Technical sync: added `store/preferences.ts` and `store/peek.ts`; `Outline`/`PeekTarget` types; Peek is a floating box; test table updated.
+- 2026-12-02: R11 narrowed (approved): "open in editor" only where there is a location and a repo folder. R1 (Outline on sharded maps) and R2 (contrast) are open: `progress.md` T71, T72.

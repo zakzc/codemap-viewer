@@ -36,10 +36,12 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 | M21 | Insights (no AI) in Details + a copy-paste brief for Claude | **Done** (2026-12-01); checked by you in the app |
 | M22 | UI improvements: richer File tree, Nested click-to-focus, Tree diagram view | **Done** (2026-12-01); checked by you in the app |
 | M23 | Themes: Dark, Light, Solarized (dark), Sepia + dotted-background toggle (after Sereia) | **Partial** (2026-12-01): built, tests pass; look not yet checked in the real app |
+| M24 | Descriptions (one line on rows/boxes/tooltips) and Public only; first milestone of Spec 6 (`specs/understanding-improvements/`) | **Partial** (2026-12-02): built, tests pass; look not yet checked in the real app |
+| M25 | Call-site Peek and file Outline (Spec 6) | **Partial** (2026-12-02): built, tests pass; not yet checked in the real app |
 
 ## Doing
 
-- M23 (themes) is built and waits for your check in the real app. M0–M22 are done; M14–M22 were checked by you in the real app (2026-12-01). M10 stays open for the UI items you add after use tests (OQ 21).
+- M25 (Peek, Outline), M24 (descriptions, Public only) and M23 (themes) are built and wait for your check in the real app. M0–M22 are done; M14–M22 were checked by you in the real app (2026-12-01). M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -308,3 +310,30 @@ M23 — Themes (TDD for the pure parts)
 * [ ] Check the look in the real app (not seen on screen; you will test it)
 
 M23 code commit: `eb90e9a`
+
+M24 — Descriptions and Public only (Spec 6, TDD for the pure parts)
+
+* [x] Test + `model/describe.ts`: `describe` (note over doc, first sentence, markers stripped, 120 cut), `isInternal`, `hideInternal` (the pinned symbol stays), 5 tests
+* [x] Test + `store/preferences.ts`: remembered flags (`codemap-viewer.descriptions` default on, `codemap-viewer.public-only` default off), guarded storage, 2 tests
+* [x] `description` on `TreeRow` and `CardModel`/`RowModel`; `hide` option in `buildTreeRows`, `buildCards`, `childNodes` (3 new tests)
+* [x] UI: description after the name on File tree rows, in the sub-line of Tree diagram boxes (full text in the tooltip), tooltip on cards and rows; Display toggles **Descriptions** and **Public only**; Nested follows Public only
+* [x] README, `spec.md`, `docs/architecture.md`
+* [x] Milestone review (tests: 201 pass (9 new); security: no new input, command or dependency; storage guarded; text rendered as text)
+* [ ] Check the look in the real app (not seen on screen)
+* [ ] Muted text contrast ≥ 4.5:1 in Solarized and Sepia (Spec 6 T71, R2; 4.11 and 4.44 now)
+
+Notes: on the only sample map (`lettore`) no symbol has `exported: false` (the generator seems to emit only exported symbols and counts the rest in `hiddenSymbols`), so Public only changes nothing there; it will act on maps that carry `exported: false`.
+
+M25 — Peek and Outline (Spec 6, TDD for the pure parts)
+
+* [x] Test + `insights/outline.ts`: `outlineOf` (source order, distinct used-by, empty, 200 cap), `peekRange`, `peekLines`, 6 tests
+* [x] Test + `store/peek.ts`: one peek at a time, same one closes, closes on pin or map change, 2 tests
+* [x] `panels/Outline.tsx` in Details; `panels/Peek.tsx` floating box; **Peek** on Details connections and File tree relation rows; Esc closes it first
+* [x] README, `spec.md`, `docs/architecture.md`
+* [x] Milestone review (tests: 209 pass (8 new); security: reads go through the existing confined `read_source_lines`; source and map text rendered as text; no new command or dependency)
+* [ ] Check in the real app: Peek with a repo folder set, Outline, Esc (not seen on screen)
+* [ ] Outline on a sharded map says "used by" covers loaded shards only (Spec 6 T72, R1)
+
+M24 and M25 code commit: `aa1a266`
+
+Next: M26 — Issues panel (Spec 6, T16).

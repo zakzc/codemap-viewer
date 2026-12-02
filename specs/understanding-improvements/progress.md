@@ -1,0 +1,139 @@
+# Understanding improvements — progress
+
+Do one task at a time. Tick it only after its verification passes (for a failing-test task: it fails for the expected reason). Note deviations below.
+
+Spec: [spec.md](spec.md) · Starts after M23 · Status markers: `[ ]` not started, `[~]` partial, `[x]` done · Full suite: `npm test` · Types: `npx tsc --noEmit` · Build: `npm run build` (no lint script exists)
+
+## Milestones
+
+| M | Scope | Status |
+|---|---|---|
+| M24 | Descriptions, public only | Built (2026-12-02); look not yet checked by you |
+| M25 | Peek, outline | Built (2026-12-02); not yet checked by you |
+| M26 | Issues panel | Not started |
+| M27 | Start here | Not started |
+| M28 | Flow view | Not started |
+| M29 | Story, changes-together, Hotspots | Not started |
+| M30 | Neighbourhood view, semantic zoom | Not started |
+| M31 | Tests ↔ code | Not started |
+| M32 | Back/forward, bookmarks, query bar | Not started |
+| M33 | Architecture draft, README | Not started |
+| M34 | Compare maps, SVG export, docs listing, highlighting, generator data | BLOCKED (spec Open Questions 1–5) |
+
+Next: M26, T16 (M24 and M25 wait for your check in the real app).
+
+## Tasks
+
+M24 — Descriptions and public API
+
+* [x] T1 (R4, R8): failing tests in `src/model/describe.test.ts` (note over doc, first sentence, marker stripping, 120 cut, empty; `isInternal`). Verify: `node --test src/model/describe.test.ts` fails because the module is missing
+* [x] T2 (R4, R8): implement `src/model/describe.ts`. Verify: `node --test src/model/describe.test.ts`
+* [x] T3 (R5, R8, R9): failing tests in `src/tree/treeRows.test.ts` (row `description`; public-only hides `exported === false`, keeps undefined, keeps the pinned one). Verify: `node --test src/tree/treeRows.test.ts` fails on the new cases
+* [x] T4 (R5, R8, R9): implement in `src/tree/treeRows.ts` (`description` on `TreeRow`, `publicOnly` option) and store fields `showDescriptions`, `publicOnly` with guarded `localStorage` (`codemap-viewer.descriptions`, `codemap-viewer.public-only`) in `src/store/viewerStore.ts`. Verify: `node --test src/tree/treeRows.test.ts`
+* [x] T5 (R8, R9): failing tests then implementation for cards in `src/canvas/cards.test.ts` / `cards.ts`. Verify: `node --test src/canvas/cards.test.ts`
+* [x] T6 (R5, R6, R7): UI: `tree/TreeRowView.tsx`, `chart/TreeChart.tsx` (one clamped line, `NODE_H` unchanged), card/row `title`, CSS. Verify: `npx tsc --noEmit && npm run build`
+* [x] T7 (R5, R8): Display-group toggles **Descriptions** and **Public only** in the sidebar; Nested uses the same row builder. Verify: `npx tsc --noEmit && npm test`
+* [~] T8 (R1–R3, R5–R9): data-driven script on a real map (rows, counts); the four themes by use. Verify: script output; you test on screen (script done; your on-screen check of the four themes is open)
+* [x] T9 (—): milestone review (tests, security), sync root `spec.md`, `progress.md`, `docs/architecture.md`. Verify: `npm test`
+* [ ] T71 (R2): muted text ≥ 4.5:1 in Solarized (4.11 on `--card`) and Sepia (4.44 on `--bg`). Verify: contrast computed from `canvas.css`
+
+M25 — Peek and outline
+
+* [x] T10 (R13, R14, R10): failing tests in `src/insights/outline.test.ts` (`outlineOf` order, `usedBy` distinct sources, none, 200 cap; `peekWindow` clamps). Verify: `node --test src/insights/outline.test.ts` fails
+* [x] T11 (R13, R14, R10): implement `src/insights/outline.ts`. Verify: `node --test src/insights/outline.test.ts`
+* [x] T12 (R13, R14): `panels/Outline.tsx` in Details (file only). Verify: `npx tsc --noEmit && npm run build`
+* [x] T13 (R10–R12): store `peek` (id of the open edge) with Esc first in the order and a request epoch; `panels/Peek.tsx` using `readSourceLines`; **Peek** button in `Details.tsx` connections and `tree/RelationRows.tsx`. Verify: `npx tsc --noEmit && npm run build`
+* [x] T14 (R11, R12, R1): failing-then-passing tests for the store rules where pure (close on pin change, one open at a time). Verify: `npm test`
+* [x] T15 (—): milestone review and doc sync. Verify: `npm test`
+* [ ] T72 (R1): Outline says its "used by" counts cover loaded shards only while shards are unloaded (found by reading the code, not reproduced). Verify: failing test first, then `npm test`
+
+M26 — Issues panel
+
+* [ ] T16 (R16, R24): failing tests in `src/issues/issues.test.ts` for cycles and `weakestLink` (confidence order, count, name, 2-member sentence, 3,000-chain). Verify: `node --test src/issues/issues.test.ts` fails
+* [ ] T17 (R17, R18): failing tests for against-the-layers and god files (p90 and the floor of 5). Verify: same, new cases fail
+* [ ] T18 (R19, R20, R21): failing tests for orphans, unstable packages, untested files (only with `tests` edges). Verify: same
+* [ ] T19 (R15–R21, R23, R24): implement `src/issues/issues.ts` (reuses `stronglyConnected`, `arcNodeIds`, `arcEdges`, `fileLayers`). Verify: `node --test src/issues/issues.test.ts`
+* [ ] T20 (R15, R22, R23): `panels/Issues.tsx`, sidebar Explore entry and icon, click pins and reveals, **Show in Dependencies** sets view `deps` and level `file`, shard banner. Verify: `npx tsc --noEmit && npm run build`
+* [ ] T21 (R15–R24): run on a real map and check counts by hand for one section. Verify: script output
+* [ ] T22 (—): milestone review and doc sync. Verify: `npm test`
+
+M27 — Start here
+
+* [ ] T23 (R25, R26, R28): failing tests in `src/tour/tour.test.ts` (order, ≤ 10, dedupe, skipped groups, empty). Verify: `node --test src/tour/tour.test.ts` fails
+* [ ] T24 (R25, R26, R28): implement `src/tour/tour.ts`. Verify: `node --test src/tour/tour.test.ts`
+* [ ] T25 (R27): `panels/Tour.tsx` (Step n of m, Next/Previous pin and reveal, Esc closes keeping the pin); sidebar entry. Verify: `npx tsc --noEmit && npm run build`
+* [ ] T26 (—): milestone review and doc sync. Verify: `npm test`
+
+M28 — Flow view
+
+* [ ] T27 (R29–R31, R33, R34): failing tests in `src/flow/flow.test.ts` (`flowSteps`: kinds followed, depth 6, 60 steps, `at.line` order, back-edge, determinism, empty cases). Verify: `node --test src/flow/flow.test.ts` fails
+* [ ] T28 (R29–R31, R33, R34): implement `flowSteps` iteratively. Verify: `node --test src/flow/flow.test.ts`
+* [ ] T29 (R29, R33): failing then passing tests for `layoutFlow` (≤ 8 lanes, "+N more files", step rows). Verify: same file
+* [ ] T30 (R29–R33): `flow/Flow.tsx` + `flow.css`; register `"flow"` in `model/views.ts`, `VIEW_ICONS`, `App.tsx`, `ColourCode.tsx`, `setView` reveal; click pins, **Make root**. Verify: `npx tsc --noEmit && npm run build`
+* [ ] T31 (R30): the "ordered by where each call first appears" note on screen. Verify: you check
+* [ ] T32 (—): milestone review and doc sync. Verify: `npm test`
+
+M29 — Story, changes-together, Hotspots
+
+* [ ] T33 (R35, R36): failing tests in `src/insights/story.test.ts` (`storyOf`: first/last, counts, biggest 3 without bulk, prefix groups, why-commits, truncated). Verify: `node --test src/insights/story.test.ts` fails
+* [ ] T34 (R37): failing tests for `coChange` (≥ 3 shared, bulk and > 30 files ignored, "no link" flag, top 5). Verify: same
+* [ ] T35 (R35–R37): implement `src/insights/story.ts`. Verify: `node --test src/insights/story.test.ts`
+* [ ] T36 (R35–R37): `panels/Story.tsx` and **Changes together with** in Details. Verify: `npx tsc --noEmit && npm run build`
+* [ ] T37 (R38): failing tests in `src/treemap/treemap.test.ts` for `hotspotScore` percentile and disabled-without-history. Verify: `node --test src/treemap/treemap.test.ts` fails
+* [ ] T38 (R38): implement `src/treemap/hotspot.ts`, `TreemapColour` `"hotspots"`, radio, legend. Verify: `node --test src/treemap/treemap.test.ts && npx tsc --noEmit`
+* [ ] T39 (—): milestone review and doc sync. Verify: `npm test`
+
+M30 — Neighbourhood and semantic zoom
+
+* [ ] T40 (R39, R40): failing tests in `src/neighbourhood/neighbourhood.test.ts` (sides, 12 cap, order by count then name, re-centre, empty, Kinds and libraries). Verify: `node --test src/neighbourhood/neighbourhood.test.ts` fails
+* [ ] T41 (R39, R40): implement `buildNeighbourhood`, `layoutNeighbourhood`. Verify: same, passing
+* [ ] T42 (R39, R40): `neighbourhood/Neighbourhood.tsx`; register `"neighbourhood"` (views, icons, `App.tsx`, legend, `setView`). Verify: `npx tsc --noEmit && npm run build`
+* [ ] T43 (R41): failing test for `zoomLevel(k)` in `src/canvas/view.test.ts` (0.5 and 0.3 boundaries). Verify: `node --test src/canvas/view.test.ts` fails
+* [ ] T44 (R41): implement `zoomLevel`, a class on the canvas and CSS (no size change). Verify: `node --test src/canvas/view.test.ts && npm run build`
+* [ ] T45 (R41): check that layout and card sizes are unchanged while zooming. Verify: you check
+* [ ] T46 (—): milestone review and doc sync. Verify: `npm test`
+
+M31 — Tests ↔ code
+
+* [ ] T47 (R42, R43): check on a real map that `tests` edges exist and which way they point (resolves the inference). Verify: script prints counts and a sample; record the result in this file
+* [ ] T48 (R42, R43): failing tests in `src/insights/coverage.test.ts` (descendants count, test file lists what it covers, no edges → nothing, ≤ 10 + "+N more"). Verify: `node --test src/insights/coverage.test.ts` fails
+* [ ] T49 (R42, R43): implement `src/insights/coverage.ts`; **Tested by** / **Tests** in Details. Verify: `node --test src/insights/coverage.test.ts && npx tsc --noEmit`
+* [ ] T50 (R21, R43): make sure the Issues "Untested" section uses `hasTests`. Verify: `node --test src/issues/issues.test.ts`
+* [ ] T51 (—): milestone review and doc sync. Verify: `npm test`
+
+M32 — Navigation and query bar
+
+* [ ] T52 (R44): failing tests in `src/store/navHistory.test.ts` (push, collapse, truncate forward, cap 50, skip missing, clear). Verify: `node --test src/store/navHistory.test.ts` fails
+* [ ] T53 (R44): implement `navHistory.ts`, store wiring, Back/Forward buttons and `[` / `]` keys (not in inputs). Verify: `node --test src/store/navHistory.test.ts && npx tsc --noEmit`
+* [ ] T54 (R45): failing tests in `src/store/bookmarks.test.ts` (toggle, cap 50, per project key, throwing storage). Verify: `node --test src/store/bookmarks.test.ts` fails
+* [ ] T55 (R45): implement `bookmarks.ts`, star in Details, `panels/Bookmarks.tsx`, sidebar entry (flyout when collapsed). Verify: `node --test src/store/bookmarks.test.ts && npx tsc --noEmit`
+* [ ] T56 (R46, R47): failing tests in `src/model/query.test.ts` (each token, combined, case-insensitive names, unknown token, empty value, `tested:` without `tests` edges, 50 cap). Verify: `node --test src/model/query.test.ts` fails
+* [ ] T57 (R46, R47): implement `src/model/query.ts` and wire `panels/Search.tsx` (hint line). Verify: `node --test src/model/query.test.ts && npm run build`
+* [ ] T58 (—): milestone review and doc sync. Verify: `npm test`
+
+M33 — Architecture draft and README
+
+* [ ] T59 (R48): failing tests in `src/insights/architectureDraft.test.ts` (sections, no absolute path, backticks neutralised, 20,000 cap with note). Verify: `node --test src/insights/architectureDraft.test.ts` fails
+* [ ] T60 (R48): implement `architectureDraft`; **Copy architecture draft** in Overview with the clipboard fallback used by `Insights.tsx`. Verify: `node --test src/insights/architectureDraft.test.ts && npm run build`
+* [ ] T61 (R49): failing tests in `src/insights/readme.test.ts` (candidate paths for project/package/directory, none for symbols). Verify: `node --test src/insights/readme.test.ts` fails
+* [ ] T62 (R49): implement `readmeCandidates`; README block in Details with an epoch guard. Verify: `node --test src/insights/readme.test.ts && npx tsc --noEmit`
+* [ ] T63 (—): milestone review and doc sync. Verify: `npm test`
+
+M34 — Blocked (no work until the spec Open Questions are answered)
+
+* [ ] T64 BLOCKED (OQ 1): compare two maps
+* [ ] T65 BLOCKED (OQ 2): SVG export and saving the draft (new write command)
+* [ ] T66 BLOCKED (OQ 3): list `docs/` and ADR files (new read-only command)
+* [ ] T67 BLOCKED (OQ 4): syntax highlighting
+* [ ] T68 BLOCKED (OQ 5): generator data (authors, all call sites, data flow)
+
+## Final checks (after each milestone and at the end)
+
+* [ ] T69 (R1–R49): `npx tsc --noEmit`, `npm test`, `npm run build` all clean. Verify: the three commands
+* [ ] T70 (R2): the four themes checked in the real app by you. Verify: you check
+
+## Deviations
+
+M24: where descriptions appear: see spec.md, Assumptions (Descriptions by view).
+M24: on the sample map no symbol has `exported: false`, so Public only is a no-op there (T8 found it); R8 is unchanged.
+M25: floating Peek box and `store/peek.ts`: see spec.md, Assumptions (Peek placement).
