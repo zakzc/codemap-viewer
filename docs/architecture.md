@@ -47,7 +47,7 @@ Principle: **logic is pure and tested** (builders, layouts, highlight, insights)
 ## Data model (`src/model/`)
 
 - `types.ts`: `CodeNode`, `CodeEdge`, `NodeKind`/`EdgeKind` (const arrays), `CodemapDocument`, `LoadedMap` (`manifest`, `nodes`, `edges`, `indexes`, `loadedShards`, `skipped`), `Result<T>`.
-- `loader.ts`: hand-written guards (`parseDocument`, `parseCodemapText`). Malformed entries are skipped and counted, never thrown. Only data a shipped feature uses is kept (the rest is dropped at load); `changes-with` edges are dropped.
+- `loader.ts`: hand-written guards (`parseDocument`, `parseCodemapText`). Malformed entries are skipped and counted, never thrown. Only data a shipped feature uses is kept (the rest is dropped at load); `changes-with` edges are dropped. History keeps each commit's `bulk` mark and, if truncated, `scannedCommits`.
 - `indexes.ts`: `childrenByParent`, `outgoing`, `incoming`, `ancestors` (stops at a missing parent or a cycle).
 - `shards.ts`, `sharding.ts`: a map can be a manifest plus `shards/`. `loadCodemap(readFile)`, `readShard`, `mergeShard` (immutable), `needsShard`, `unloadedShardOf`, `hasUnloadedShards` (any shard missing: Outline, Details and Insights then say incoming counts may be incomplete), `linkEdges` (loaded edges plus rollup stand-ins for unloaded shards).
 - `resolve.ts`: `nearestVisible`, `resolveLines` (merge edges to the nearest visible item, sum counts, drop self-loops), `lineKey`.
@@ -55,15 +55,17 @@ Principle: **logic is pure and tested** (builders, layouts, highlight, insights)
 
 ## State (`src/store/`)
 
-`viewerStore.ts` is one module-level state read with `useSyncExternalStore` (`useViewer()`); actions are plain exported functions. Fields: `map`, `view`, per-view state (`openCards`, `treeExpanded`/`treeIsolated`, `nestedExpanded`/`nestedIsolated`, `renderExpanded`, `depLevel`, `treemapRoot`/`treemapColour`), `showDescriptions`/`publicOnly` (remembered in `localStorage` through `preferences.ts`), `peek` (cleared when the pin or map changes, `peek.ts`), `selection` (`{ pinned }`), `mode` (path/direct), `kindFilter`, `includeLibraries`, `activeCommit`, `lens`, `focusedCard`, `loadingShards`, `repoPath`, `reveal`, `error`.
+`viewerStore.ts` is one module-level state read with `useSyncExternalStore` (`useViewer()`); actions are plain exported functions. Fields: `map`, `view`, per-view state (`openCards`, `treeExpanded`/`treeIsolated`, `nestedExpanded`/`nestedIsolated`, `renderExpanded`, `depLevel`, `treemapRoot`/`treemapColour`), `showDescriptions`/`publicOnly` (remembered in `localStorage` through `preferences.ts`), `issuesOpen`, `tour` (step index), `flowRoot`, `peek` (cleared when the pin or map changes, `peek.ts`), `selection` (`{ pinned }`), `mode` (path/direct), `kindFilter`, `includeLibraries`, `activeCommit`, `lens`, `focusedCard`, `loadingShards`, `repoPath`, `reveal`, `error`.
 
-- **Click-to-highlight:** a click pins (`togglePin`); hover only changes CSS. Esc order: peek → commit → lens → tree/nested isolation → focus view → pin.
-- **Switching view** keeps the pin and reveals it in the target view (`setView`, `hierarchyReveal`, `renderReveal`). The File tree and the Tree diagram share `treeExpanded`/`treeIsolated`; Nested has its own.
+- **Click-to-highlight:** a click pins (`togglePin`); hover only changes CSS. Esc order: peek → tour → commit → lens → tree/nested isolation → focus view → pin.
+- **Switching view** keeps the pin and reveals it in the target view (`setView`, `hierarchyReveal`, `renderReveal`; Flow takes it as its root, `flowRoot`). The File tree and the Tree diagram share `treeExpanded`/`treeIsolated`; Nested has its own.
 - **Shards:** actions that open a folder in an unloaded shard load it first (`afterShards`; stale-request guards with an epoch).
 
 ## The highlight pipeline (shared by every view)
 
 `canvas/useInteraction.ts` → `resolveLines(edges, indexes, visibleIds, kinds)` → `highlight/traverse.ts` `computeHighlight` (Path: whole chain before and after, cycle-safe; Direct: one line away; a folder or file selects with its descendants) → `canvas/interaction.ts` `pathSides`/`rowClasses`. Views never compute highlight themselves. Colours: before = orange (`--in`), after = blue (`--out`); ancestors of lit items stay lit; the rest dims. A view may pass its own `edges` (tree views use `tree/libraryLinks.ts` `treeEdges`, so library lines land on rows and groups).
+
+The Flow view is the exception: it does not run this pipeline; it marks the pinned item and dims by lens or commit (`canvas/derive.ts`).
 
 Lenses (`highlight/lens.ts`: feature, tool, load path) and the commit view dim everything but their items, in every view.
 
@@ -79,7 +81,8 @@ One registry entry (`model/views.ts`), one component, one sidebar icon (`sidebar
 | Nested | `nested/` | Boxes inside boxes; a click pins and shows only that box, bigger, with a Back bar |
 | Render tree | `render/` | ELK top-down flow chart of what renders what, nodes coloured by role (`roles.ts`) |
 | Dependencies | `graph/` | Arc diagram on one axis (package/directory/file), fan-in sizes, cycles by iterative Tarjan (`scc.ts`) |
-| Treemap | `treemap/` | Squarified, area = `loc`, colour by language or commit count, drill-down |
+| Treemap | `treemap/` | Squarified, area = `loc`, colour by language, commit count or hotspot rank (`hotspot.ts`), drill-down |
+| Flow | `flow/` | Sequence diagram of what the root item calls (`flowSteps`, iterative, capped; `layoutFlow`); root in `flowRoot` (`keepFlowRoot`), **Make root** |
 | Layers | `layers/` | UI / Logic / Server / Libraries bands by symbol kind, aggregated arrows, against-the-flow in the accent |
 
 Common building blocks: `canvas/useViewport.ts` + `viewport.ts` (pan, wheel, pinch, fit, centre), `canvas/FloatingBar.tsx` (Fit, zoom, view-specific buttons), `canvas/ViewControls.tsx` (Path/Direct, Kinds), `canvas/StatusPill.tsx`, `panels/ColourCode.tsx` (legend per view), `tree/treeRows.ts` (`buildTreeRows`, used by tree, Nested and Tree diagram).
@@ -87,7 +90,7 @@ Common building blocks: `canvas/useViewport.ts` + `viewport.ts` (pan, wheel, pin
 ## Panels and chrome
 
 - `sidebar/`: expanded and icon-only layout, groups Maps / View / Explore / Display, recent maps, footer info. State in `localStorage`: `codemap-viewer.sidebar-collapsed`. `ThemeSwitch.tsx` (top right of the canvas) + `useTheme.ts` set `<html data-theme>` (dark, light, solarized, sepia) and `data-dots` before first paint; keys `codemap-viewer.theme`, `codemap-viewer.dots`; follows the system until a choice is made.
-- `panels/`: `Details` (pinned item; tabs Details/Source), `Insights` (facts + "Ask Claude" brief), `Outline` (a file's symbols, `insights/outline.ts`), `Peek` (lines around an edge's `at`, via `read_source_lines`), `CommitPanel`, `LensPanel`, `Overview` (language bar and parts from `notes`), `Search` (code and commits, `/` or ⌘K), `SourcePreview`, `CodeText` (one coloured source line, used by `SourcePreview` and `Peek`), `RecentMaps`, `LensMenus`.
+- `panels/`: `Details` (pinned item; tabs Details/Source), `Insights` (facts + "Ask Claude" brief), `Tour` ("Start here" card over the canvas, `tour/tour.ts`), `Story` (in Details: history of a file or folder and files changing with it, `insights/story.ts`), `Issues` (design problems, `issues/issues.ts`; open state `issuesOpen`, takes the side panel after commit and lens), `Outline` (a file's symbols, `insights/outline.ts`), `Peek` (lines around an edge's `at`, via `read_source_lines`), `CommitPanel`, `LensPanel`, `Overview` (language bar and parts from `notes`), `Search` (code and commits, `/` or ⌘K), `SourcePreview`, `CodeText` (one coloured source line, used by `SourcePreview` and `Peek`), `RecentMaps`, `LensMenus`.
 - `insights/insights.ts` (`insightsFor`, `insightLines`) and `insights/brief.ts` (`claudeBrief`): pure; nothing is sent anywhere; map strings are fenced as data; no absolute paths; source only if the box is ticked.
 
 ## Rust side (`src-tauri/src/`)

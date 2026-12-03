@@ -30,6 +30,10 @@ A Tauri 2 + React + TypeScript desktop app that opens a codemap file and lets yo
 | Descriptions and Public only (Spec 6, `specs/understanding-improvements/`) | M24 | Done; on-screen check pending (`progress.md` M35) |
 | Call-site Peek and file Outline (Spec 6) | M25 | Done; on-screen check pending (`progress.md` M35) |
 | Syntax colouring in the Source tab and Peek (Spec 6) | M25.5 | Done; on-screen check pending (`progress.md` M35) |
+| Issues panel (Spec 6) | M26 | Done; on-screen check pending (`progress.md` M35) |
+| "Start here" tour (Spec 6) | M27 | Done; on-screen check pending (`progress.md` M35) |
+| Flow view (Spec 6) | M28 | Built; on-screen check open (`progress.md` M28) |
+| Story, changes-together, Hotspots (Spec 6) | M29 | Done; on-screen check pending (`progress.md` M35) |
 
 ## Scope
 
@@ -56,6 +60,9 @@ A view is one entry in the `VIEWS` registry and one component; the pinned item, 
 - **Treemap** (built, M19): squarified; area = `loc` (folders add up their files; a file without `loc` gets a minimum cell, "no size" in its tooltip). Three levels are drawn at once, folders as a header over their children; labels only where they fit. **Colour by** Language (file extension) or Changes (commits in `history` touching the file, stronger accent = more; disabled without `history`). Click pins and lights the path (cells below the depth shown stand in for what they hold); **double-click** a folder (or Shift+Enter) draws it full size, with the breadcrumb to go back (a folder in an unloaded shard loads first). The layout is a fixed 1200×720 box scaled to the window, so there is no pan/zoom.
 - **Layers** (built, M20): horizontal bands UI / Logic / Server / Libraries (top to bottom). Items are files (and libraries with Include Libraries), each placed by the kind of its symbols: `component`/`hook` = UI; `function`/`class`/`type`/`store` = Logic; `route`/`endpoint`/`command` = Server; `external` = Libraries; the majority wins, a tie goes to the upper layer, a file with no layered symbol counts as Logic. Inside a band files are chips grouped by package. Arrows in the right gutter add up the lines between two layers (×N, respecting Kinds); **against the flow** (a lower layer using a higher one) uses the accent colour `--cycle`. Click on a chip lights its path and the arrows that carry it. Fixed 1000+170 px drawing scaled to the window; no pan/zoom.
 
+- **History** (built, M29): Details shows a **Story** for a pinned file, folder or package (count, first and last commit, 3 biggest non-bulk commits, 5 subject groups, 3 "why" commits; says when the history is truncated) and, for a file, **Changes together with** (≥ 3 shared commits, bulk and > 30-file commits ignored, 5 at most, "no link in the map"). The Treemap adds **Hotspots**: rank of commits × (1 + files depending on the file, tests aside).
+- **Flow** (built, M28): a sequence diagram of what the pinned item calls (`calls`, `renders`, `requests`, `routes`, `spawns`, `reads`, `writes`), depth first in source order, 6 deep, 60 steps, with the rest counted; a call back into the path is drawn once and not followed. Up to 8 lifelines (files; the rest grouped). A click pins the target without moving the root; **Make root** does, as does picking an item elsewhere (search, Details, tour, Issues). Libraries only with Include Libraries; the Kinds filter does not apply. It marks only the clicked item (no before/after colours); a lens or commit dims the other steps. It says when nothing is pinned, nothing is called, the map records no calls, or shards are unloaded.
+
 ### Sidebar (M16, built)
 
 The top toolbar becomes a left sidebar like `docs/Refs/SideBarLayout.png`: **expanded** (~240 px, icon + name) and **collapsed** (~56 px, icons with a tooltip on hover and focus), toggled by a button at the top and remembered between launches. Groups:
@@ -64,6 +71,8 @@ The top toolbar becomes a left sidebar like `docs/Refs/SideBarLayout.png`: **exp
 - **Explore:** Search (field; collapsed icon expands and focuses it; `/` and ⌘K work), Overview, Features, Tools (inline when expanded, flyout when collapsed; disabled with a hint when the map has none).
 - **Syntax colouring (M25.5):** the Source tab and Peek colour comments, strings, numbers and keywords in TypeScript, JavaScript and Python (`--syn-*` per theme); the text is never changed; other languages are plain. Hand-written, so approximate on rare cases, and a snippet that starts inside a block comment can be miscoloured.
 - **Peek and Outline:** every connection in Details and every relation row in the File tree has **Peek**: up to 9 source lines around the first place the relationship appears, in a floating box (closed by ✕, Esc first, another Peek, or a change of pin); without a location or repo folder it says why. A pinned file's Details lists its **Outline**: symbols in source order with kind, exported mark, line range, used-by count and description (first 200). While any shard is unloaded, the Outline and the incoming connections say they cover loaded shards only.
+- **Issues (M26):** Explore opens a side panel listing Cycles (imports/renders between files, with the weakest link and **Show in Dependencies**), Against the layers (up to 50 file links going up UI → Logic → Server), God files, Orphans, Unstable packages and, only on maps with `tests` edges, Untested files. A click pins and reveals; the panel stays until closed (✕ or the sidebar item). It says when shards are unloaded, and on a map with no links between files it says there is nothing to check. Rules and thresholds: `specs/understanding-improvements/spec.md` R15–R24.
+- **Start here (M27):** Explore opens a card over the canvas that walks up to 10 items: entry points (3), hubs (3), feature core (2) and shared (2) members. Each step pins and reveals its item and says one thing about it (its description, else who uses it, else the first insight); Previous/Next move, ✕ or Esc close it and keep the pin. It says when shards are unloaded, or that the map holds too little for a tour.
 - **Display:** Include Libraries, Descriptions (default on), Public only (default off), Color code (toggles; the two new ones are remembered). A description is the first sentence of `note`, else `doc`; Public only hides symbols with `exported === false` (the pinned one stays) in the Component cards, File tree, Tree diagram and Nested view.
 - **Footer:** map info (project, nodes, edges, skipped, `loading <shard>…`). The **Dark | Light | Solarized | Sepia** switch (round arrow swatch per theme, plus a dotted-background toggle) sits at the top right of the canvas (moves left of the side panel when one is open; the colour-code panel sits under it), not in the sidebar. The theme follows the system (Light/Dark) until you pick one; Solarized is the dark variant. Theme and dots are remembered (`codemap-viewer.theme`, `codemap-viewer.dots`) and set on `<html data-theme>` / `data-dots` before the first paint.
 Path/Direct and Kinds stay in each view's floating bar. Icons are hand-written inline SVG.
@@ -101,13 +110,17 @@ src/
   tree/       treeRows, relations, items, guides, keys, libraryLinks (pure); TreeView, TreeRowView, RelationRows, Breadcrumb
   nested/     nestedBoxes (+ clickAction, pure), NestedView
   chart/      chartLayout (pure), TreeChart                                                  (M22)
-  panels/     Search, Details, SourcePreview, CommitPanel, LensPanel, LensMenus, Overview, ColourCode, RecentMaps, Insights, Outline, Peek, CodeText
+  panels/     Search, Details, SourcePreview, CommitPanel, LensPanel, LensMenus, Overview, ColourCode, RecentMaps, Insights, Outline, Peek, CodeText, Issues, Tour
   sidebar/    Sidebar, SidebarGroup, SidebarItem, SidebarMenu, ThemeSwitch, icons, layout + theme (pure), useSidebarCollapsed, useTheme
   render/     renderGraph, renderLayout, roles (pure); RenderTree, useRenderLayout           (M17)
   graph/      arcs, scc (pure); Dependencies                                                  (M18)
   treemap/  squarify, treemap (pure); Treemap                                              (M19)
   layers/   layers (pure); Layers                                                         (M20)
   insights/ insights, brief, outline (pure); the panels are in panels/               (M21, M25)
+  issues/     issues (pure); the panel is in panels/                                        (M26)
+  insights/   story (pure: storyOf, coChange); treemap/ hotspot (pure)                     (M29)
+  flow/       flow (pure); Flow                                                            (M28)
+  tour/       tour (pure); the card is in panels/                                           (M27)
   tauri/      commands (wrappers)
 src-tauri/    open_codemap_file, read_codemap_file, get/pick_repo_path, read_source_lines, open_in_editor,
               get_recent_maps, open_recent_map, clear_recent_maps; safe_path, source, editor, repo_paths, recent_maps
@@ -127,7 +140,7 @@ export interface Guide { verticals: boolean[]; branch: "tee" | "elbow" | null }
 export interface RelationRow { id: NodeId; name: string; kind: NodeKind; edgeKind: EdgeKind; count: number; at?: { path: string; line: number }; confidence: Confidence }
 export interface NestedBox { row: TreeRow; level: number; children: NestedBox[] }
 export type RenderRole = "entry" | "provider" | "component" | "hook" | "store" | "function" | "library";
-export type TreemapColour = "language" | "changes";
+export type TreemapColour = "language" | "changes" | "hotspots";
 export type LayerId = "ui" | "logic" | "server" | "libraries";
 export interface ChartNode { id: string; row: TreeRow; depth: number; x: number; y: number }
 export type DepLevel = "package" | "directory" | "file";

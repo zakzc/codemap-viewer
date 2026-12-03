@@ -11,10 +11,10 @@ Spec: [spec.md](spec.md) · Starts after M23 · Status markers: `[ ]` not starte
 | M24 | Descriptions, public only | Done (2026-12-02); on-screen check in M35 |
 | M25 | Peek, outline | Done (2026-12-02); on-screen check in M35 |
 | M25.5 | Source syntax colouring | Done (2026-12-02); on-screen check in M35 |
-| M26 | Issues panel | Not started |
-| M27 | Start here | Not started |
-| M28 | Flow view | Not started |
-| M29 | Story, changes-together, Hotspots | Not started |
+| M26 | Issues panel | Done (2026-12-03); on-screen check in M35; commit `a7050c2` |
+| M27 | Start here | Done (2026-12-03); on-screen check in M35; commit `c536b9a` |
+| M28 | Flow view | Partial (2026-12-03): built, tests pass; T31 (your on-screen check) open; commit `35e1410` |
+| M29 | Story, changes-together, Hotspots | Done (2026-12-03); on-screen check in M35; commit `49acc85` |
 | M30 | Neighbourhood view, semantic zoom | Not started |
 | M31 | Tests ↔ code | Not started |
 | M32 | Back/forward, bookmarks, query bar | Not started |
@@ -22,7 +22,9 @@ Spec: [spec.md](spec.md) · Starts after M23 · Status markers: `[ ]` not starte
 | M34 | Compare maps, SVG export, docs listing, generator data | BLOCKED (spec Open Questions 1–5) |
 | M35 | Pending checks and fixes | Not started; done last |
 
-Next: M26, T16. M35 comes after the other open milestones.
+Open mismatches (R23–R38): Spec 6 Open Question 8.
+
+Next: M28, T31, then M30, T40. M35 comes after the other open milestones.
 
 ## Tasks
 
@@ -59,39 +61,39 @@ M25.5 — Source syntax colouring
 
 M26 — Issues panel
 
-* [ ] T16 (R16, R24): failing tests in `src/issues/issues.test.ts` for cycles and `weakestLink` (confidence order, count, name, 2-member sentence, 3,000-chain). Verify: `node --test src/issues/issues.test.ts` fails
-* [ ] T17 (R17, R18): failing tests for against-the-layers and god files (p90 and the floor of 5). Verify: same, new cases fail
-* [ ] T18 (R19, R20, R21): failing tests for orphans, unstable packages, untested files (only with `tests` edges). Verify: same
-* [ ] T19 (R15–R21, R23, R24): implement `src/issues/issues.ts` (reuses `stronglyConnected`, `arcNodeIds`, `arcEdges`, `fileLayers`). Verify: `node --test src/issues/issues.test.ts`
-* [ ] T20 (R15, R22, R23): `panels/Issues.tsx`, sidebar Explore entry and icon, click pins and reveals, **Show in Dependencies** sets view `deps` and level `file`, shard banner. Verify: `npx tsc --noEmit && npm run build`
-* [ ] T21 (R15–R24): run on a real map and check counts by hand for one section. Verify: script output
-* [ ] T22 (—): milestone review and doc sync. Verify: `npm test`
+* [x] T16 (R16, R24): failing tests for cycles and `weakestLink`
+* [x] T17 (R17, R18): failing tests for against-the-layers and god files
+* [x] T18 (R19–R21): failing tests for orphans, unstable packages, untested files
+* [x] T19 (R15–R21, R23, R24): `src/issues/issues.ts`
+* [x] T20 (R15, R22, R23): `panels/Issues.tsx`, Explore entry, **Show in Dependencies**; on-screen check is T83
+* [x] T21 (R15–R24): run on the real maps
+* [x] T22 (—): milestone review and doc sync
 
 M27 — Start here
 
-* [ ] T23 (R25, R26, R28): failing tests in `src/tour/tour.test.ts` (order, ≤ 10, dedupe, skipped groups, empty). Verify: `node --test src/tour/tour.test.ts` fails
-* [ ] T24 (R25, R26, R28): implement `src/tour/tour.ts`. Verify: `node --test src/tour/tour.test.ts`
-* [ ] T25 (R27): `panels/Tour.tsx` (Step n of m, Next/Previous pin and reveal, Esc closes keeping the pin); sidebar entry. Verify: `npx tsc --noEmit && npm run build`
-* [ ] T26 (—): milestone review and doc sync. Verify: `npm test`
+* [x] T23 (R25, R26, R28): failing tests in `src/tour/tour.test.ts`
+* [x] T24 (R25, R26, R28): `src/tour/tour.ts`
+* [x] T25 (R27): `panels/Tour.tsx`, Explore entry, Esc; on-screen check is T84
+* [x] T26 (—): milestone review and doc sync
 
 M28 — Flow view
 
-* [ ] T27 (R29–R31, R33, R34): failing tests in `src/flow/flow.test.ts` (`flowSteps`: kinds followed, depth 6, 60 steps, `at.line` order, back-edge, determinism, empty cases). Verify: `node --test src/flow/flow.test.ts` fails
-* [ ] T28 (R29–R31, R33, R34): implement `flowSteps` iteratively. Verify: `node --test src/flow/flow.test.ts`
-* [ ] T29 (R29, R33): failing then passing tests for `layoutFlow` (≤ 8 lanes, "+N more files", step rows). Verify: same file
-* [ ] T30 (R29–R33): `flow/Flow.tsx` + `flow.css`; register `"flow"` in `model/views.ts`, `VIEW_ICONS`, `App.tsx`, `ColourCode.tsx`, `setView` reveal; click pins, **Make root**. Verify: `npx tsc --noEmit && npm run build`
-* [ ] T31 (R30): the "ordered by where each call first appears" note on screen. Verify: you check
-* [ ] T32 (—): milestone review and doc sync. Verify: `npm test`
+* [x] T27 (R29–R31, R33, R34): failing tests in `src/flow/flow.test.ts` (`flowSteps`: kinds followed, depth 6, 60 steps, `at.line` order, back-edge, determinism, empty cases). Verify: `node --test src/flow/flow.test.ts` fails
+* [x] T28 (R29–R31, R33, R34): implement `flowSteps` iteratively. Verify: `node --test src/flow/flow.test.ts`
+* [x] T29 (R29, R33): failing then passing tests for `layoutFlow` (≤ 8 lanes, "+N more files", step rows). Verify: same file
+* [x] T30 (R29–R33): `flow/Flow.tsx` + `flow.css`; register `"flow"` in `model/views.ts`, `VIEW_ICONS`, `App.tsx`, `ColourCode.tsx`, `setView` reveal; click pins, **Make root**. Verify: `npx tsc --noEmit && npm run build`
+* [~] T31 (R30): the "ordered by where each call first appears" note on screen. Verify: you check (the note is in `flow/Flow.tsx`; not seen on screen)
+* [x] T32 (—): milestone review and doc sync. Verify: `npm test`
 
 M29 — Story, changes-together, Hotspots
 
-* [ ] T33 (R35, R36): failing tests in `src/insights/story.test.ts` (`storyOf`: first/last, counts, biggest 3 without bulk, prefix groups, why-commits, truncated). Verify: `node --test src/insights/story.test.ts` fails
-* [ ] T34 (R37): failing tests for `coChange` (≥ 3 shared, bulk and > 30 files ignored, "no link" flag, top 5). Verify: same
-* [ ] T35 (R35–R37): implement `src/insights/story.ts`. Verify: `node --test src/insights/story.test.ts`
-* [ ] T36 (R35–R37): `panels/Story.tsx` and **Changes together with** in Details. Verify: `npx tsc --noEmit && npm run build`
-* [ ] T37 (R38): failing tests in `src/treemap/treemap.test.ts` for `hotspotScore` percentile and disabled-without-history. Verify: `node --test src/treemap/treemap.test.ts` fails
-* [ ] T38 (R38): implement `src/treemap/hotspot.ts`, `TreemapColour` `"hotspots"`, radio, legend. Verify: `node --test src/treemap/treemap.test.ts && npx tsc --noEmit`
-* [ ] T39 (—): milestone review and doc sync. Verify: `npm test`
+* [x] T33 (R35, R36): failing tests in `src/insights/story.test.ts` (`storyOf`: first/last, counts, biggest 3 without bulk, prefix groups, why-commits, truncated). Verify: `node --test src/insights/story.test.ts` fails
+* [x] T34 (R37): failing tests for `coChange` (≥ 3 shared, bulk and > 30 files ignored, "no link" flag, top 5). Verify: same
+* [x] T35 (R35–R37): implement `src/insights/story.ts`. Verify: `node --test src/insights/story.test.ts`
+* [x] T36 (R35–R37): `panels/Story.tsx` and **Changes together with** in Details. Verify: `npx tsc --noEmit && npm run build`
+* [x] T37 (R38): failing tests in `src/treemap/treemap.test.ts` for `hotspotScore` percentile and disabled-without-history. Verify: `node --test src/treemap/treemap.test.ts` fails
+* [x] T38 (R38): implement `src/treemap/hotspot.ts`, `TreemapColour` `"hotspots"`, radio, legend. Verify: `node --test src/treemap/treemap.test.ts && npx tsc --noEmit`
+* [x] T39 (—): milestone review and doc sync. Verify: `npm test`
 
 M30 — Neighbourhood and semantic zoom
 
@@ -144,6 +146,10 @@ M35 — Pending checks and fixes (done last)
 * [ ] T79 (R2, R5–R9): you check Descriptions, Public only and the four themes in the real app (carried from T8). Verify: you check
 * [ ] T80 (R10–R14): you check Peek with a repo folder set, Outline and Esc. Verify: you check
 * [ ] T81 (R50–R55): you check the syntax colours in the Source tab and Peek in the four themes (carried from T77). Verify: you check
+* [ ] T83 (R15–R23): you check the Issues panel, row clicks and **Show in Dependencies** in the real app. Verify: you check
+* [ ] T84 (R25–R28): you check the **Start here** card, Previous/Next, Esc and its placement in the real app. Verify: you check
+* [ ] T85 (R29–R33): you check the **Flow** view, the ordering note, clicking a step and **Make root** in the real app. Verify: you check
+* [ ] T86 (R35–R38): you check **Story**, **Changes together with** and **Hotspots** in the real app. Verify: you check
 * [ ] T82 (R12): move the Esc doc comment in `src/store/viewerStore.ts` back to `escape` and mention Peek. Verify: `npx tsc --noEmit`
 
 ## Final checks (after each milestone and at the end)
@@ -152,6 +158,8 @@ M35 — Pending checks and fixes (done last)
 
 ## Deviations
 
+M26: added a note for maps with no links between files (R1; spec.md R23), found on two of your maps (539 and 196 files, only library edges).
+M26: none of your maps in `myMaps` that load has a `tests` edge, so Untested is hidden on all of them and test files show up under Orphans and Against the layers; T47 cannot be verified on them.
 M24: where descriptions appear: see spec.md, Assumptions (Descriptions by view).
 M24: on the sample map no symbol has `exported: false`, so Public only is a no-op there (T8 found it); R8 is unchanged.
 M25: floating Peek box and `store/peek.ts`: see spec.md, Assumptions (Peek placement).

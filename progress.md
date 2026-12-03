@@ -39,11 +39,15 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 | M24 | Descriptions (one line on rows/boxes/tooltips) and Public only; first milestone of Spec 6 (`specs/understanding-improvements/`) | **Done** (2026-12-02): built, tests pass; on-screen check moved to M35 |
 | M25 | Call-site Peek and file Outline (Spec 6) | **Done** (2026-12-02): built, tests pass; on-screen check moved to M35 |
 | M25.5 | Syntax colouring in the Source tab and Peek (Spec 6) | **Done** (2026-12-02): built, tests pass; on-screen check moved to M35 |
+| M26 | Issues panel (Spec 6) | **Done** (2026-12-03): built, tests pass; on-screen check in M35; commit `a7050c2` |
+| M27 | "Start here" tour (Spec 6) | **Done** (2026-12-03): built, tests pass; on-screen check in M35; commit `c536b9a` |
+| M28 | Flow view (Spec 6) | **Partial** (2026-12-03): built, tests pass; ordering note not yet checked on screen (T31); commit `35e1410` |
+| M29 | Story, changes-together, Hotspots (Spec 6) | **Done** (2026-12-03): built, tests pass; on-screen check in M35; commit `49acc85` |
 | M35 | Pending checks and fixes carried over from earlier milestones (done last) | Not started |
 
 ## Doing
 
-- M0–M25.5 are done (2026-12-02, your decision); what was still open on them is collected in M35, to be done last. M14–M23 were checked by you in the real app. M10 stays open for the UI items you add after use tests (OQ 21).
+- M26–M28 are built (2026-12-03); M28 is open until you see its ordering note on screen (T31). M29 is built (2026-12-03); next is M30. M0–M25.5 are done (2026-12-02, your decision); what was still open on them is collected in M35, to be done last. M14–M23 were checked by you in the real app. M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -344,6 +348,37 @@ M25.5 — Source syntax colouring (Spec 6, TDD for the pure parts)
 
 M25.5 code commit: `6012939`
 
+M26 — Issues panel (Spec 6, TDD for the pure parts)
+
+* [x] Test + `issues/issues.ts`: cycles with weakest link, against the layers, god files, orphans, unstable packages, untested files, shard and no-links notes, 3,000-file cycle, 16 tests (T16–T19)
+* [x] `panels/Issues.tsx`, **Issues** in Explore, **Show in Dependencies** (T20)
+* [x] Run on the real maps; orphan counts match an independent count (T21)
+* [x] README, `spec.md`, `docs/architecture.md` (T22)
+* [x] Milestone review (tests: 238 pass (16 new), `tsc` and build clean; security: map names rendered as text; no new command, dependency or storage)
+
+M27 — Start here (Spec 6, TDD for the pure parts)
+
+* [x] Test + `tour/tour.ts` (`tourSteps`): order, caps, dedupe, skipped groups, empty, fan-in, sentence, 6 tests (T23, T24)
+* [x] `panels/Tour.tsx`, **Start here** in Explore, Esc closes it keeping the pin (T25)
+* [x] README, `spec.md`, `docs/architecture.md` (T26)
+* [x] Milestone review (tests: 244 pass (6 new), `tsc` and build clean, steps checked on four real maps; security: map text rendered as text; no new command, dependency or storage)
+
+M28 — Flow view (Spec 6, TDD for the pure parts)
+
+* [x] Test + `flow/flow.ts`: `flowSteps` (source order, kinds, depth 6, 60 steps, back-edges, determinism, empty), `layoutFlow` (8 lifelines), root rule, no-calls note, 13 tests (T27–T29)
+* [x] `flow/Flow.tsx`, view registered with icon, legend, store root and **Make root** (T30)
+* [~] The "ordered by where each call first appears" note seen on screen (T31; your check)
+* [x] README, `spec.md`, `docs/architecture.md` (T32)
+* [x] Milestone review (tests: 257 pass (13 new), `tsc` and build clean, walk run on every real map; security: map names rendered as text; no new command, dependency or storage)
+
+M29 — Story, changes-together, Hotspots (Spec 6, TDD for the pure parts)
+
+* [x] Test + `insights/story.ts`: `storyOf`, `coChange`; loader keeps `bulk` and `scannedCommits` (T33–T35)
+* [x] `panels/Story.tsx` in Details: **Story**, **Changes together with** (T36)
+* [x] Test + `treemap/hotspot.ts` `hotspotScore`; Treemap **Hotspots** radio and legend (T37, T38)
+* [x] README, `spec.md`, `docs/architecture.md` (T39)
+* [x] Milestone review (tests: 271 pass, `tsc` and build clean, builders run on real maps, slowest 9 ms per file; security: commit subjects and names rendered as text, new fields type-checked by the loader; no new command, dependency or storage)
+
 M35 — Pending checks and fixes (done last)
 
 * [ ] M11.5 check on news-hub: moving the pointer lights nothing; a click lights before/after; tab focus lights nothing (by code and build only)
@@ -351,7 +386,13 @@ M35 — Pending checks and fixes (done last)
 * [ ] M24 check in the real app: Descriptions, Public only, and the new text colours in the four themes (Spec 6 T70, T79)
 * [ ] M25 check in the real app: Peek with a repo folder set, Outline, Esc (Spec 6 T80)
 * [ ] M25.5 check in the real app: syntax colours in the Source tab and Peek, four themes (Spec 6 T81)
+* [ ] M26 check in the real app: Issues panel, row clicks, Show in Dependencies (Spec 6 T83)
+* [ ] M27 check in the real app: tour card, Previous/Next, Esc, placement (Spec 6 T84)
+* [ ] M28 check in the real app: Flow view, ordering note, click, Make root (Spec 6 T31, T85)
+* [ ] M29 check in the real app: Story, Changes together with, Hotspots (Spec 6 T86)
 * [ ] Insights "never the reverse" with unloaded shards (Spec 6 T73, R1; not reproduced)
 * [ ] Move the Esc doc comment in `store/viewerStore.ts` from `togglePeek` back to `escape` and mention Peek (Spec 6 T82)
 
-Next: M26 — Issues panel (Spec 6, T16). M35 comes after the other open milestones.
+Open mismatches (R23–R38): Spec 6 Open Question 8.
+
+Next: M28 on-screen check (Spec 6, T31), then M30 — Neighbourhood and semantic zoom (T40). M35 comes after the other open milestones.

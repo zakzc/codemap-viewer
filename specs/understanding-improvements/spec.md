@@ -1,6 +1,6 @@
 # Understanding improvements (Spec 6)
 
-Status: Approved (M24, M25, M25.5 built) · Last updated: 2026-12-03 · Continues from M23 · Milestones M24–M33, including M25.5 (M34 blocked; M35 holds carried-over checks and fixes)
+Status: Approved (M24–M29 built) · Last updated: 2026-12-03 · Continues from M23 · Milestones M24–M33, including M25.5 (M34 blocked; M35 holds carried-over checks and fixes)
 
 ## Summary
 
@@ -64,7 +64,7 @@ Common to all: no throw on missing data (R1); every colour from the CSS variable
 - **R20** Unstable packages SHALL be packages with ≥ 3 distinct dependants and instability Ce / (Ca + Ce) ≥ 0.7, sorted by dependants descending.
 - **R21** Untested files SHALL be files with no incoming `tests` edge (own or from a descendant symbol), sorted by incoming links descending.
 - **R22** WHEN a row is clicked, the UI SHALL pin the item (the first member for a group) and reveal it in the current view; a cycle row also offers **Show in Dependencies** (file level).
-- **R23** WHILE the map has unloaded shards, the panel SHALL say the results cover loaded shards only (N not loaded). An empty section SHALL read "None found."
+- **R23** WHILE the map has unloaded shards, the panel SHALL say the results cover loaded shards only (N not loaded). An empty section SHALL read "None found." IF the map records no link between files, THEN the panel SHALL say so instead of listing sections.
 - **R24** The computation SHALL be iterative (no recursion) and handle a 3,000-file chain without error.
 
 ### M27 — Start here
@@ -78,7 +78,7 @@ Common to all: no throw on missing data (R1); every colour from the CSS variable
 - **R30** Steps of one caller SHALL be ordered by the edge's `at.line`; edges without `at` follow, by name. The view SHALL say "ordered by where each call first appears in the source, not by run time".
 - **R31** WHEN a step leads to an item already on the current path, it SHALL be drawn once as "↺ back to X" and not followed.
 - **R32** WHEN a step's target is clicked, it SHALL be pinned (and the diagram re-rooted only through **Make root**).
-- **R33** IF nothing is pinned, THEN "Pin an item to see its flow."; IF it has no outgoing edges, THEN "Nothing is called from here."; IF a cap is hit, THEN "+N steps not shown".
+- **R33** IF the map records no call-like link, THEN "This map records no calls, so there is no flow to draw."; IF nothing is pinned, THEN "Pin an item to see its flow."; IF it has no outgoing edges, THEN "Nothing is called from here."; IF a cap is hit, THEN "+N steps not shown".
 - **R34** The walk SHALL be iterative and deterministic (same map → same steps).
 
 ### M29 — History: story, coupling, hotspots
@@ -108,20 +108,22 @@ Common to all: no throw on missing data (R1); every colour from the CSS variable
 
 ## Implementation
 
-**New pure modules (all with tests):** `src/model/describe.ts` (`describe`, `isInternal`, `hideInternal`) · `src/model/syntax.ts` (`colourLines`) · `src/store/preferences.ts` (`readFlag`, `writeFlag`) · `src/insights/outline.ts` (`outlineOf`, `peekRange`, `peekLines`) · `src/store/peek.ts` (`togglePeekTarget`, `keepPeek`) · `src/issues/issues.ts` (`issuesFor`, `weakestLink`) · `src/tour/tour.ts` (`tourSteps`) · `src/flow/flow.ts` (`flowSteps`, `layoutFlow`) · `src/insights/story.ts` (`storyOf`, `coChange`) · `src/treemap/hotspot.ts` (`hotspotScore`) · `src/neighbourhood/neighbourhood.ts` (`buildNeighbourhood`, `layoutNeighbourhood`) · `src/insights/coverage.ts` (`testedBy`, `testsOf`, `hasTests`) · `src/store/navHistory.ts`, `src/store/bookmarks.ts` · `src/model/query.ts` (`parseQuery`, `runQuery`) · `src/insights/architectureDraft.ts` · `src/insights/readme.ts` (`readmeCandidates`).
+**New pure modules (all with tests):** `src/model/describe.ts` (`describe`, `isInternal`, `hideInternal`) · `src/model/syntax.ts` (`colourLines`) · `src/store/preferences.ts` (`readFlag`, `writeFlag`) · `src/insights/outline.ts` (`outlineOf`, `peekRange`, `peekLines`) · `src/store/peek.ts` (`togglePeekTarget`, `keepPeek`) · `src/issues/issues.ts` (`issuesFor`, `weakestLink`, `shardNote`, `noLinksNote`) · `src/tour/tour.ts` (`tourSteps`) · `src/flow/flow.ts` (`flowSteps`, `layoutFlow`) · `src/insights/story.ts` (`storyOf`, `coChange`) · `src/treemap/hotspot.ts` (`hotspotScore`) · `src/neighbourhood/neighbourhood.ts` (`buildNeighbourhood`, `layoutNeighbourhood`) · `src/insights/coverage.ts` (`testedBy`, `testsOf`, `hasTests`) · `src/store/navHistory.ts`, `src/store/bookmarks.ts` · `src/model/query.ts` (`parseQuery`, `runQuery`) · `src/insights/architectureDraft.ts` · `src/insights/readme.ts` (`readmeCandidates`).
 
 **New components:** `src/panels/Issues.tsx`, `Tour.tsx`, `Bookmarks.tsx`, `Peek.tsx`, `Outline.tsx`, `CodeText.tsx`, `Story.tsx`; `src/flow/Flow.tsx` + `flow.css`; `src/neighbourhood/Neighbourhood.tsx` + css.
 
-**Changed:** `model/views.ts` (`"flow"`, `"neighbourhood"`), `sidebar/icons.tsx` (`VIEW_ICONS` exhaustive; Issues/Tour/Bookmarks icons), `App.tsx` (`viewElement`, panels), `panels/ColourCode.tsx` (legend per new view, Hotspots), `panels/Details.tsx` (Peek, Outline, Story, Changes together, Tested by, README, star), `panels/Search.tsx` + `model/search.ts` (filters), `tree/treeRows.ts`, `tree/TreeRowView.tsx` (`description` on `TreeRow`), `chart/TreeChart.tsx`, `canvas/cards.ts` + `Card.tsx`/`Row.tsx` (tooltip, public only, zoom class), `panels/SourcePreview.tsx` and `panels/Peek.tsx` (lines drawn through `CodeText`), `model/sharding.ts` (`hasUnloadedShards`), `canvas/view.ts` (`zoomLevel`), `treemap/treemap.ts` (`TreemapColour` adds `"hotspots"`), `store/viewerStore.ts` (`showDescriptions`, `publicOnly`, `peek`, `tour`, `navHistory`, `bookmarks`, `setView` reveal for the two new views, Esc order), sidebar Display/Explore groups, `canvas.css`.
+**Changed:** `model/views.ts` (`"flow"`, `"neighbourhood"`), `sidebar/icons.tsx` (`VIEW_ICONS` exhaustive; Issues/Tour/Bookmarks icons), `App.tsx` (`viewElement`, panels), `panels/ColourCode.tsx` (legend per new view, Hotspots), `panels/Details.tsx` (Peek, Outline, Story, Changes together, Tested by, README, star), `panels/Search.tsx` + `model/search.ts` (filters), `tree/treeRows.ts`, `tree/TreeRowView.tsx` (`description` on `TreeRow`), `chart/TreeChart.tsx`, `canvas/cards.ts` + `Card.tsx`/`Row.tsx` (tooltip, public only, zoom class), `panels/SourcePreview.tsx` and `panels/Peek.tsx` (lines drawn through `CodeText`), `model/sharding.ts` (`hasUnloadedShards`), `store/viewerStore.ts` (`flowRoot`, `pinItem`, `makeFlowRoot`), `canvas/view.ts` (`zoomLevel`), `treemap/treemap.ts` (`TreemapColour` adds `"hotspots"`), `model/types.ts` and `loader.ts` (`Commit.bulk`, `scannedCommits`), `tour/tour.ts` (`fanInOf` exported), `store/viewerStore.ts` (`showDescriptions`, `publicOnly`, `peek`, `tour`, `navHistory`, `bookmarks`, `setView` reveal for the two new views, Esc order), sidebar Display/Explore groups, `canvas.css`.
 
 **Types:**
 ```ts
 export interface OutlineItem { id: NodeId; kind: NodeKind; name: string; exported?: boolean; text?: string; start?: number; end?: number; usedBy: number }
-export interface Issue { id: NodeId; members: NodeId[]; text: string }
+export interface Issue { id: NodeId; members: NodeId[]; text: string; detail?: string; group?: string }
 export interface IssueSection { key: "cycles" | "layers" | "god" | "orphans" | "unstable" | "untested"; items: Issue[]; total: number }
 export interface Outline { items: OutlineItem[]; more: number }
 export interface PeekTarget { title: string; at?: { path: string; line: number } }
 export interface TourStep { id: NodeId; group: "entry" | "hub" | "core" | "shared"; text: string }
+export interface Story { count: number; first: Commit; last: Commit; biggest: Commit[]; groups: SubjectGroup[]; why: Commit[]; note?: string }
+export interface CoChange { id: NodeId; shared: number; linked: boolean }
 export interface FlowStep { n: number; from: NodeId; to: NodeId; kind: EdgeKind; back: boolean }
 export type Query = { words: string; filters: QueryFilter[]; hints: string[] };
 ```
@@ -148,10 +150,14 @@ Node's runner on pure modules (`npm test`); React components have no DOM tests i
 | R54 | unit | `sidebar/contrast.test.ts` | each syntax variable ≥ 4.5 in all themes |
 | R55 | manual | — | Peek draws its lines with `panels/CodeText.tsx`; checked by `tsc`, `vite build` and by use |
 | R15–R24 | unit | `issues/issues.test.ts` | each section on a fixture; weakest link rules; ties; percentile; shard note; 3,000-chain |
-| R25–R28 | unit | `tour/tour.test.ts` | order, dedupe, skipped groups, empty |
-| R29–R34 | unit | `flow/flow.test.ts` | ordering by `at.line`, back-edge, caps, depth, determinism, empty cases, lanes ≤ 8 |
+| R25, R26, R28 | unit | `tour/tour.test.ts` | order, caps, dedupe, skipped groups, empty, fan-in, the sentence |
+| R26–R28 | manual | — | the card, Previous/Next, Esc; checked by `tsc`, `vite build` and by use |
+| R29–R31, R33, R34 | unit | `flow/flow.test.ts` | ordering by `at.line`, kinds, back-edge, caps, depth, determinism, empty cases, no-calls note, lanes ≤ 8, root rule |
+| R30, R32, R33 | manual | — | the view, ordering note, clicking, **Make root**; checked by `tsc`, `vite build` and by use |
 | R35–R37 | unit | `insights/story.test.ts` | groups, why-commits, bulk and > 30 files ignored, hidden-link flag, truncated |
-| R38 | unit | `treemap/treemap.test.ts` | percentile colour; disabled without history |
+| R38 | unit + manual | `treemap/treemap.test.ts` | percentile score, ties, nothing without history; the radio, disabled state and legend are manual |
+| R35–R37 | manual | — | the Story and Changes together with sections; checked by `tsc`, `vite build`, a script on real maps and by use |
+| R35, R36 | unit | `model/history.test.ts` | the loader keeps `bulk` and the scanned count of a truncated history |
 | R39, R40 | unit | `neighbourhood/neighbourhood.test.ts` | sides, 12 cap, order, re-centre, empty |
 | R41 | unit | `canvas/view.test.ts` | `zoomLevel` thresholds 0.5 / 0.3 |
 | R42, R43 | unit | `insights/coverage.test.ts` | descendants count; no edges → nothing |
@@ -183,6 +189,14 @@ Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript 
 | Order of calls | INFERRED | `at.line` order approximates execution order | `at` is "first place the relationship appears" | Misleading order; the view says so (R30) |
 | Description source | INFERRED | `note` (the generator's plain statement) is preferred over `doc` | `note` is written for readers, `doc` is a code comment | Reverse order reads worse |
 | Thresholds | INFERRED | God ≥ p90 and ≥ 5; unstable ≥ 0.7 with ≥ 3 dependants; co-change ≥ 3 commits, ≤ 30 files; zoom 0.5 / 0.3 | Common rules of thumb, no repo evidence | Noisy lists; constants are named and easy to tune |
+| Issues placement | INFERRED | Issues takes the side panel and stays open while rows are clicked (as lens panels do); Details returns when it is closed; Esc does not close it | `App.tsx` `sidePanel` | You may want Details beside it |
+| Issues edges | INFERRED | Cycles use `imports` and `renders` whatever the Kinds filter says; layers and God files ignore `tests` edges; Orphans counts any incoming edge; test files are left out of Untested | `graph/arcs.ts` `CYCLE_KINDS` | Counts differ from a filtered view |
+| Tour placement | INFERRED | A card over the lower left of the canvas, so Details stays beside it; opening it pins step 1 | `panels/Tour.tsx`, `store/viewerStore.ts` `toggleTour` | You may want it in the side panel |
+| Tour choices | INFERRED | Fan-in = distinct other files, `tests` edges aside; hub-tagged items first; core and shared in the order features list them; the sentence is `describe`, else the "Used by" insight, else the first insight | `tour/tour.ts` | Another choice of items or sentence may read better |
+| Flow root | INFERRED | The root is the first pin and stays while steps are clicked (a click never unpins); picking an item elsewhere (search, Details, tour, Issues) or switching to the view re-roots | `store/viewerStore.ts`, `flow/flow.ts` `keepFlowRoot` | You may want only **Make root** to move it |
+| Flow walk | INFERRED | Depth first; an item speaks for what is inside it, and calls staying inside are not steps; libraries only with Include Libraries; the Kinds filter does not apply; beyond the caps the count stops at about 1,000 or at the depth limit and says "or more" | `flow/flow.ts` | Calls inside one file are not shown when the file is the root |
+| Story choices | INFERRED | Story covers files, folders, packages and the project, and is hidden when no commit touches the item; "biggest" is the whole commit's file count; "why" words match inside other words (`prefix` counts for `fix`) | `insights/story.ts` | Some "why" commits may be noise |
+| Coupling and hotspot links | INFERRED | A symbol-level edge links its files; "incoming links" in R38 means distinct other files, `tests` edges aside; files that never changed are uncoloured | `insights/story.ts`, `treemap/hotspot.ts` | Counting every edge would rank differently |
 | Row height | OBSERVED | Tree rows are fixed 32 px (virtualised) and chart boxes 172 × 62, so descriptions go on the same line / one clamped line | `tree/items.ts`, `chart/chartLayout.ts` | A taller row would break windowing |
 | Component layout | OBSERVED | Card sizes feed ELK, so semantic zoom must not change sizes | `layout/layout.ts` | Re-layout while zooming |
 | Peek on lines | INFERRED | Peek is from Details and relation rows, not from canvas lines (they are not click targets today) | `Details.tsx`, `tree/RelationRows.tsx` | You may expect clicking a drawn line |
@@ -217,6 +231,15 @@ Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript 
 5. **[NEEDS CLARIFICATION]** Authors, every call site per edge, data-flow edges (#22) need generator changes: raise them with the generator's owner? Not done here.
 6. Defaults: Descriptions on and Public only off (R5, R8), and the milestone order M24 → M33: change any?
 7. Resolved (2026-12-02): Peek is coloured too (R55); no other languages yet.
+8. **[NEEDS CLARIFICATION]** Open mismatches between code and requirements, committed as built (2026-12-03). Is the code or the requirement right? (Recommended: the code.)
+   - R23: the Issues panel also says when the map records no links between files.
+   - R27: opening the tour pins step 1; clicking the step's name pins it again.
+   - R29: calls inside a root file are omitted; over 8 files shows 7 lifelines plus "+N more files"; libraries need Include Libraries; the Kinds filter is ignored.
+   - R32: picking an item elsewhere or switching to Flow also re-roots; clicking a file heading pins it.
+   - R33: adds a "no calls" message and "+N or more steps not shown"; a lens or commit also dims steps (no requirement).
+   - R35: Story also appears for packages and the project, and is hidden when no commit touches the item.
+   - R36: the truncated-history note appears only with a Story.
+   - R38: only files are coloured; "incoming links" is distinct other files, `tests` edges aside; never-changed files stay uncoloured.
 
 ## Change log
 
@@ -228,4 +251,10 @@ Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript 
 - 2026-12-02: M25.5 approved: OQ 4 and OQ 7 resolved, R55 added.
 - 2026-12-02: M25.5 built (`model/syntax.ts`, `panels/CodeText.tsx`).
 - 2026-12-02: your decision: M24, M25 and M25.5 are done; their open checks and fixes moved to M35 (T70, T73, T79–T82).
+- 2026-12-03: M26 built; R23 extended for maps with no links between files (R1); `Issue` gained `detail` and `group`.
 - 2026-12-03: M25.5 consolidated: technical sync only (R55 test row, changed files).
+- 2026-12-03: M27 built (`tour/tour.ts`, `panels/Tour.tsx`).
+- 2026-12-03: M26 and M27 consolidated: technical sync of the test table.
+- 2026-12-03: M28 built (`flow/`); R33 extended for maps with no call-like links (R1); `keepFlowRoot`, `noCallsNote` and `FlowResult` added.
+- 2026-12-03: M28 consolidated: technical sync (test table, store fields); T31 open.
+- 2026-12-03: M29 built (`insights/story.ts`, `panels/Story.tsx`, `treemap/hotspot.ts`).
