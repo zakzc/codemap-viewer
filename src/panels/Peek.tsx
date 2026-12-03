@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { peekLines, peekRange } from "../insights/outline.ts";
+import { colourLines } from "../model/syntax.ts";
+import { CodeText } from "./CodeText.tsx";
 import type { PeekLine } from "../insights/outline.ts";
 import type { PeekTarget } from "../store/peek.ts";
 import { openInEditor, readSourceLines } from "../tauri/commands.ts";
@@ -52,12 +54,13 @@ export function Peek({ projectKey, target, repoPath, onClose, onError }: PeekPro
     if (loaded.status === "loading") return <p className="muted">Loading…</p>;
     if (loaded.status === "error") return <p className="error-text" role="alert">{loaded.message}</p>;
     if (loaded.lines.length === 0) return <p className="muted">Line {target.at.line} is not in the file any more.</p>;
+    const rows = colourLines(loaded.lines.map((row) => row.text), target.at.path);
     return (
       <pre className="source">
-        {loaded.lines.map((row) => (
+        {loaded.lines.map((row, index) => (
           <div key={row.number} className={row.call ? "source-line in-range" : "source-line"}>
             <span className="source-number">{row.number}</span>
-            {row.text}
+            <CodeText tokens={rows[index]} />
           </div>
         ))}
       </pre>

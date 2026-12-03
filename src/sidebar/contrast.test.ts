@@ -27,6 +27,10 @@ function contrast(theme: Theme, text: string, background: string): number {
   const colours = palette(theme);
   const [a, b] = [colours.get(text), colours.get(background)];
   assert.ok(a !== undefined && b !== undefined, `${theme}: ${text} or ${background} is missing`);
+  return ratioOf(a, b);
+}
+
+function ratioOf(a: string, b: string): number {
   const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (high + 0.05) / (low + 0.05);
 }
@@ -48,5 +52,27 @@ test("text and muted text reach 4.5:1 on every background in every theme", () =>
 test("the light palettes keep muted text dark: 7:1 on the page and on cards", () => {
   for (const theme of ["light", "sepia"] as const) {
     for (const background of ["--bg", "--card"]) assertContrast(theme, "--muted", background, 7);
+  }
+});
+
+/** `percent` of `over` mixed into `under`, as `color-mix(in srgb, …)` does. */
+function mix(over: string, under: string, percent: number): string {
+  const part = (hex: string, at: number) => parseInt(hex.slice(at, at + 2), 16);
+  return `#${[1, 3, 5].map((at) => Math.round(part(over, at) * percent + part(under, at) * (1 - percent)).toString(16).padStart(2, "0")).join("")}`;
+}
+
+test("syntax colours reach 4.5:1 on the source background, marked lines included", () => {
+  for (const theme of THEMES) {
+    const colours = palette(theme);
+    const [card, accent] = [colours.get("--card"), colours.get("--accent")];
+    assert.ok(card !== undefined && accent !== undefined, `${theme}: --card or --accent is missing`);
+    const marked = mix(accent, card, 0.14);
+    for (const name of ["--syn-comment", "--syn-string", "--syn-number", "--syn-keyword"]) {
+      assertContrast(theme, name, "--card", 4.5);
+      const colour = colours.get(name);
+      assert.ok(colour !== undefined);
+      const ratio = ratioOf(colour, marked);
+      assert.ok(ratio >= 4.5, `${theme}: ${name} on a marked line is ${ratio.toFixed(2)}`);
+    }
   }
 });

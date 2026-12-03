@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { colourLines } from "../model/syntax.ts";
+import { CodeText } from "./CodeText.tsx";
 import { pickRepoPath, projectKeyOf, readSourceLines } from "../tauri/commands.ts";
 import type { SourceSlice } from "../tauri/commands.ts";
 import type { CodeNode, LoadedMap } from "../model/types.ts";
@@ -37,6 +39,8 @@ export function SourcePreview({ map, node, repoPath, onRepoPath }: SourcePreview
     };
   }, [key, path, start, end, repoPath, previewable]);
 
+  const rows = useMemo(() => (loaded.status === "ready" ? colourLines(loaded.slice.lines, path) : []), [loaded, path]);
+
   if (!previewable) return <p className="muted">No source for this item.</p>;
   if (repoPath === null) {
     return (
@@ -61,13 +65,13 @@ export function SourcePreview({ map, node, repoPath, onRepoPath }: SourcePreview
   return (
     <div>
       <pre className="source" aria-label={`Source of ${node.name}`}>
-        {loaded.slice.lines.map((line, index) => {
+        {rows.map((tokens, index) => {
           const number = loaded.slice.startLine + index;
           const inRange = node.range !== undefined && number >= start && number <= end;
           return (
             <div key={number} className={inRange ? "source-line in-range" : "source-line"}>
               <span className="source-number">{number}</span>
-              {line}
+              <CodeText tokens={tokens} />
             </div>
           );
         })}
