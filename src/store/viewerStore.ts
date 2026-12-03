@@ -188,6 +188,11 @@ export function setView(view: ViewMode): void {
     setState({ ...state, view, flowRoot: pinned.id, reveal });
     return;
   }
+  if (view === "neighbourhood") {
+    // The pinned item is always in the middle: there is nothing to open or scroll to.
+    setState({ ...state, view, reveal: null });
+    return;
+  }
   setState({ ...state, view, openCards: revealNode(state.openCards, pinned.id, map), reveal });
 }
 

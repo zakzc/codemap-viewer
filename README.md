@@ -75,6 +75,7 @@ The **View** group of the sidebar switches how the same map is shown; the pinned
 - **Story** (Details of a file or folder, when the map has `history`): commit count, first and last commit, the commits touching most files, subject groups and commits that say why; for a file also **Changes together with** (up to 5 files sharing 3 or more commits, marked when the map draws no link between them).
 - **Nested**: containment as boxes inside boxes (project ⊃ package ⊃ folder ⊃ file ⊃ symbols), the label on each box's border and a darker fill per level, so the depth of the nesting reads at a glance. It has its own open/closed state, so it can differ from the File tree. A click on a box shows only that box, bigger, with a **← Back** button (or Esc) to the full view.
 - **Flow**: what the pinned item calls, as a sequence diagram: a lifeline per file, numbered arrows (calls, renders, requests, routes, spawns, reads, writes) up to 6 deep and 60 steps, in source order, not run-time order. Click an arrow to pin its target; **Make root** starts the diagram from it.
+- **Neighbourhood**: the clicked item in the middle, what uses it on the left and what it uses on the right (12 a side, most links first). Click a neighbour to move it to the middle. In the **Component** view, zooming out below 50 % leaves only row names, and below 30 % only card headers.
 
 Click an item to light its path; hovering lights nothing. **Recent** (next to *Open codemap…*) reopens maps opened before.
 

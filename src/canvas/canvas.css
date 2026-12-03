@@ -102,6 +102,8 @@ body {
 .canvas-view.panning { cursor: grabbing; }
 .canvas-view.panning .card { pointer-events: none; }
 .canvas-view svg { display: block; }
+/* Semantic zoom: what is hidden keeps its place, so cards and layout never change size. */
+.zoom-names .row-badges, .zoom-names .row-loc, .zoom-names .row-internal, .zoom-headers .row, .zoom-headers .row-internal { visibility: hidden; }
 
 .floating-bar {
   position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; flex-wrap: wrap;

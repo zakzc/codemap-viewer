@@ -75,7 +75,7 @@ One registry entry (`model/views.ts`), one component, one sidebar icon (`sidebar
 
 | View | Folder | How |
 |---|---|---|
-| Component (default) | `canvas/`, `layout/` | Expandable cards with rows; ELK layered layout in a worker (`layout/elk.worker.ts`), animated re-layout, minimap, nesting and relationship lines |
+| Component (default) | `canvas/`, `layout/` | Expandable cards with rows; ELK layered layout in a worker (`layout/elk.worker.ts`), animated re-layout, minimap, nesting and relationship lines; semantic zoom by CSS class (`zoomLevel` in `view.ts`, sizes unchanged) |
 | File tree | `tree/` | Virtualised `role="tree"` list in the `tree` command style plus tags, extension badges, size bars, relation rows under the pinned row, isolation with breadcrumb |
 | Tree diagram | `chart/` | Top-down boxes with orthogonal connectors and tiers (after diagram-design `tree.png`); `layoutChart` is pure and iterative |
 | Nested | `nested/` | Boxes inside boxes; a click pins and shows only that box, bigger, with a Back bar |
@@ -83,6 +83,7 @@ One registry entry (`model/views.ts`), one component, one sidebar icon (`sidebar
 | Dependencies | `graph/` | Arc diagram on one axis (package/directory/file), fan-in sizes, cycles by iterative Tarjan (`scc.ts`) |
 | Treemap | `treemap/` | Squarified, area = `loc`, colour by language, commit count or hotspot rank (`hotspot.ts`), drill-down |
 | Flow | `flow/` | Sequence diagram of what the root item calls (`flowSteps`, iterative, capped; `layoutFlow`); root in `flowRoot` (`keepFlowRoot`), **Make root** |
+| Neighbourhood | `neighbourhood/` | The pinned item between its direct sources and targets (`buildNeighbourhood`, `layoutNeighbourhood`); needs no state of its own |
 | Layers | `layers/` | UI / Logic / Server / Libraries bands by symbol kind, aggregated arrows, against-the-flow in the accent |
 
 Common building blocks: `canvas/useViewport.ts` + `viewport.ts` (pan, wheel, pinch, fit, centre), `canvas/FloatingBar.tsx` (Fit, zoom, view-specific buttons), `canvas/ViewControls.tsx` (Path/Direct, Kinds), `canvas/StatusPill.tsx`, `panels/ColourCode.tsx` (legend per view), `tree/treeRows.ts` (`buildTreeRows`, used by tree, Nested and Tree diagram).

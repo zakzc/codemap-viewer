@@ -19,7 +19,7 @@ import { StatusPill } from "./StatusPill.tsx";
 import { useInteraction } from "./useInteraction.ts";
 import { ANIMATION_MS, useAnimatedLayout, useLayout } from "./useLayout.ts";
 import { useViewport } from "./useViewport.ts";
-import { hasTooManyRows, selectCards } from "./view.ts";
+import { hasTooManyRows, selectCards, zoomLevel } from "./view.ts";
 import "./canvas.css";
 
 interface CanvasProps {
@@ -136,7 +136,7 @@ export function Canvas({
     <div className="canvas-wrap">
       <div
         ref={viewport.ref}
-        className={viewport.panning ? "canvas-view panning" : "canvas-view"}
+        className={`canvas-view zoom-${zoomLevel(viewport.transform.k)}${viewport.panning ? " panning" : ""}`}
         onClick={clearOnEmptyArea}
         {...viewport.handlers}
       >

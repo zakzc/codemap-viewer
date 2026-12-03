@@ -2,6 +2,7 @@ import { Canvas } from "./canvas/Canvas.tsx";
 import { TreeChart } from "./chart/TreeChart.tsx";
 import { Layers } from "./layers/Layers.tsx";
 import { Flow } from "./flow/Flow.tsx";
+import { Neighbourhood } from "./neighbourhood/Neighbourhood.tsx";
 import { Treemap } from "./treemap/Treemap.tsx";
 import { Dependencies } from "./graph/Dependencies.tsx";
 import { RenderTree } from "./render/RenderTree.tsx";
@@ -115,6 +116,14 @@ function App() {
       return (
         <Flow map={loaded} root={flowRoot} pinnedId={pinnedId} includeLibraries={includeLibraries} commit={commit ?? null} lens={lens}
           onPin={pinItem} onMakeRoot={makeFlowRoot} onClearAll={clearAll} onEscape={escape}
+          overlay={colourCodeOpen ? <ColourCode map={loaded} view={view} /> : undefined}
+        />
+      );
+    }
+    if (view === "neighbourhood") {
+      return (
+        <Neighbourhood map={loaded} pinnedId={pinnedId} kinds={kindFilter} includeLibraries={includeLibraries} commit={commit ?? null} lens={lens}
+          onPin={pinItem} onToggleKind={toggleKind} onClearAll={clearAll} onEscape={escape}
           overlay={colourCodeOpen ? <ColourCode map={loaded} view={view} /> : undefined}
         />
       );

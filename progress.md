@@ -43,11 +43,12 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 | M27 | "Start here" tour (Spec 6) | **Done** (2026-12-03): built, tests pass; checked by you (M35); commit `c536b9a` |
 | M28 | Flow view (Spec 6) | **Done** (2026-12-03): checked by you in the app; commit `35e1410` |
 | M29 | Story, changes-together, Hotspots (Spec 6) | **Done** (2026-12-03): built, tests pass; checked by you (M35); commit `49acc85` |
+| M30 | Neighbourhood view and semantic zoom (Spec 6) | **Done** (2026-12-03): built, tests pass; checked by you in the app |
 | M35 | Pending checks and fixes carried over from earlier milestones | **Done** (2026-12-03): fixes done; checked by you in the app |
 
 ## Doing
 
-- M0–M29 and M35 are done (2026-12-03, checked by you in the app); next is M30. M10 stays open for the UI items you add after use tests (OQ 21).
+- M0–M30 and M35 are done (2026-12-03, checked by you in the app); next is M31. M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -383,6 +384,15 @@ M29 — Story, changes-together, Hotspots (Spec 6, TDD for the pure parts)
 * [x] README, `spec.md`, `docs/architecture.md` (T39)
 * [x] Milestone review (tests: 271 pass, `tsc` and build clean, builders run on real maps, slowest 9 ms per file; security: commit subjects and names rendered as text, new fields type-checked by the loader; no new command, dependency or storage)
 
+M30 — Neighbourhood and semantic zoom (Spec 6, TDD for the pure parts)
+
+* [x] Test + `neighbourhood/neighbourhood.ts`: `buildNeighbourhood` (sides, 12 cap, order, Kinds, libraries), `layoutNeighbourhood`, 8 tests (T40, T41)
+* [x] `neighbourhood/Neighbourhood.tsx`, view registered with icon, legend and `setView` (T42)
+* [x] Test + `zoomLevel`; Component view hides row details below 50 % and rows below 30 % (T43, T44)
+* [x] Layout and card sizes unchanged while zooming, and the view seen on screen (T45; checked by you)
+* [x] README, `spec.md`, `docs/architecture.md` (T46)
+* [x] Milestone review (tests: 282 pass (9 new), `tsc` and build clean; builders run on five real maps, slowest 8 ms; security: map text rendered as text; no new command, dependency or storage)
+
 M35 — Pending checks and fixes (done last)
 
 * [x] M11.5 check on news-hub: moving the pointer lights nothing; a click lights before/after; tab focus lights nothing (by code and build only)
@@ -400,4 +410,4 @@ M35 — Pending checks and fixes (done last)
 
 Open mismatches (R23–R38): Spec 6 Open Question 8.
 
-Next: M30 — Neighbourhood and semantic zoom (T40).
+Next: M31 — Tests ↔ code (T47).

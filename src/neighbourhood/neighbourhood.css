@@ -1,0 +1,20 @@
+.nb-wrap { flex-direction: column; }
+.nb-wrap .canvas-view { min-height: 0; }
+/* A strip of its own, below the theme switch. */
+.nb-notes { min-height: 16px; padding: 56px 12px 6px; text-align: center; font-size: 12px; border-bottom: 1px solid var(--card-border); }
+.nb-notes p { margin: 2px 0; overflow-wrap: anywhere; }
+.nb-box { cursor: pointer; outline: none; }
+.nb-box rect { fill: var(--card); stroke-width: 1.5; }
+.nb-source rect { stroke: var(--in); }
+.nb-target rect { stroke: var(--out); }
+.nb-center rect { fill: var(--header); stroke: var(--accent); stroke-width: 2.5; }
+.nb-box:hover rect, .nb-box:focus-visible rect { stroke-width: 3; }
+.nb-name { font: 600 12px ui-monospace, Menlo, monospace; fill: var(--text); }
+.nb-sub { font-size: 11px; fill: var(--muted); }
+.nb-more { font-size: 12px; fill: var(--muted); }
+.nb-link { fill: none; stroke-width: 1.5; }
+.nb-link-source { stroke: var(--in); }
+.nb-link-target { stroke: var(--out); }
+.nb-arrow-source { fill: var(--in); }
+.nb-arrow-target { fill: var(--out); }
+.nb-box.dimmed, .nb-link.dimmed { opacity: 0.25; }

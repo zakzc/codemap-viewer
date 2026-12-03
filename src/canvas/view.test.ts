@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadFixture } from "../model/fixtures.ts";
 import { buildCards } from "./cards.ts";
-import { focusSubtree, selectCards } from "./view.ts";
+import { focusSubtree, selectCards, zoomLevel } from "./view.ts";
 
 const nodes = [
   { id: "project:", kind: "project", name: "demo", parent: null },
@@ -59,4 +59,13 @@ test("when focused, only libraries used by the visible code remain", async () =>
   const view = selectCards(cards, map, { focusedCard: "pkg:a", includeLibraries: true });
   assert.deepEqual(ids(view), ["pkg:a", "dir:a/src", "tools:ui"]);
   assert.deepEqual(view.find((card) => card.id === "tools:ui")?.rows.map((row) => row.name), ["react"]);
+});
+
+test("zoomLevel: full from 0.5, names only below it, headers only below 0.3", () => {
+  assert.equal(zoomLevel(1), "full");
+  assert.equal(zoomLevel(0.5), "full");
+  assert.equal(zoomLevel(0.499), "names");
+  assert.equal(zoomLevel(0.3), "names");
+  assert.equal(zoomLevel(0.299), "headers");
+  assert.equal(zoomLevel(0.1), "headers");
 });

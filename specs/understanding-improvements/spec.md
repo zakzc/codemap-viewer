@@ -222,6 +222,13 @@ Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript 
 - The Source tab shows a slice: if it starts inside a block comment or multi-line string, the colouring cannot know and may be wrong for those lines.
 - Public only must not hide the item the user has pinned or is reading (R9).
 
+## Assumptions added with M30
+
+| Topic | Confidence | Assumption | Evidence | If wrong |
+|---|---|---|---|---|
+| Neighbour | INFERRED | The item speaks for what is inside it; a neighbour is the other end of the edge as it is (file or symbol, not rolled up); one that both uses and is used shows on both sides | `neighbourhood/neighbourhood.ts` | You may want neighbours grouped by file |
+| Neighbourhood controls | INFERRED | Only the Kinds filter (no Path/Direct: the view is direct by definition); the **+/−** boxes stay at names-only zoom | `neighbourhood/Neighbourhood.tsx`, `canvas.css` | You may want Path there, or the boxes hidden |
+
 ## Open Questions
 
 1. **[NEEDS CLARIFICATION]** Compare two maps (#20, a stated non-goal): lift the non-goal and spec it as its own milestone? (Recommended: later, after M28.)
@@ -259,3 +266,4 @@ Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript 
 - 2026-12-03: M28 consolidated: technical sync (test table, store fields); T31 open.
 - 2026-12-03: M29 built (`insights/story.ts`, `panels/Story.tsx`, `treemap/hotspot.ts`).
 - 2026-12-03: M35 (T73): R1 extended: a one-way pair is not claimed as "never the reverse" while a shard is unloaded.
+- 2026-12-03: M30 built (`neighbourhood/`, `zoomLevel`); checked by you in the app.

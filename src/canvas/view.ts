@@ -50,6 +50,14 @@ export function selectCards(allCards: readonly CardModel[], map: LoadedMap, opti
   return [...code, ...usedLibraries(libraries, code, map)];
 }
 
+export type ZoomLevel = "full" | "names" | "headers";
+
+/** How much of a card is worth drawing at a zoom factor: everything, row names only, or headers only. Sizes never change. */
+export function zoomLevel(k: number): ZoomLevel {
+  if (k < 0.3) return "headers";
+  return k < 0.5 ? "names" : "full";
+}
+
 /** Above this many rows on screen, panning and zooming may stutter: the canvas shows a notice. */
 export const ROW_NOTICE_LIMIT = 2000;
 

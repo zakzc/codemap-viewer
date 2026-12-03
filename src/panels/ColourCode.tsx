@@ -49,6 +49,19 @@ function legendGroup(view: ViewMode) {
       </>
     );
   }
+  if (view === "neighbourhood") {
+    return (
+      <>
+        <h3>Neighbourhood</h3>
+        <ul>
+          <li><span className="dot" style={{ background: "var(--accent)" }} aria-hidden="true" />Middle: the clicked item</li>
+          <li><span className="dot" style={{ background: "var(--in)" }} aria-hidden="true" />Left: what uses it directly</li>
+          <li><span className="dot" style={{ background: "var(--out)" }} aria-hidden="true" />Right: what it uses directly</li>
+          <li>×N: number of links; most first, 12 a side</li>
+        </ul>
+      </>
+    );
+  }
   if (view === "layers") {
     return (
       <>
@@ -159,7 +172,7 @@ export function ColourCode({ map, view }: { map: LoadedMap; view: ViewMode }) {
         </>
       )}
       {legendGroup(view)}
-      {view !== "flow" && (
+      {view !== "flow" && view !== "neighbourhood" && (
         <>
           <h3>On click</h3>
           <ul>

@@ -15,7 +15,7 @@ Spec: [spec.md](spec.md) · Starts after M23 · Status markers: `[ ]` not starte
 | M27 | Start here | Done (2026-12-03); checked by you (M35); commit `c536b9a` |
 | M28 | Flow view | Done (2026-12-03): checked by you; commit `35e1410` |
 | M29 | Story, changes-together, Hotspots | Done (2026-12-03); checked by you (M35); commit `49acc85` |
-| M30 | Neighbourhood view, semantic zoom | Not started |
+| M30 | Neighbourhood view, semantic zoom | Done (2026-12-03): built, tests pass; checked by you |
 | M31 | Tests ↔ code | Not started |
 | M32 | Back/forward, bookmarks, query bar | Not started |
 | M33 | Architecture draft, README | Not started |
@@ -24,7 +24,7 @@ Spec: [spec.md](spec.md) · Starts after M23 · Status markers: `[ ]` not starte
 
 Open mismatches (R23–R38): Spec 6 Open Question 8.
 
-Next: M30, T40.
+Next: M31, T47.
 
 ## Tasks
 
@@ -97,13 +97,13 @@ M29 — Story, changes-together, Hotspots
 
 M30 — Neighbourhood and semantic zoom
 
-* [ ] T40 (R39, R40): failing tests in `src/neighbourhood/neighbourhood.test.ts` (sides, 12 cap, order by count then name, re-centre, empty, Kinds and libraries). Verify: `node --test src/neighbourhood/neighbourhood.test.ts` fails
-* [ ] T41 (R39, R40): implement `buildNeighbourhood`, `layoutNeighbourhood`. Verify: same, passing
-* [ ] T42 (R39, R40): `neighbourhood/Neighbourhood.tsx`; register `"neighbourhood"` (views, icons, `App.tsx`, legend, `setView`). Verify: `npx tsc --noEmit && npm run build`
-* [ ] T43 (R41): failing test for `zoomLevel(k)` in `src/canvas/view.test.ts` (0.5 and 0.3 boundaries). Verify: `node --test src/canvas/view.test.ts` fails
-* [ ] T44 (R41): implement `zoomLevel`, a class on the canvas and CSS (no size change). Verify: `node --test src/canvas/view.test.ts && npm run build`
-* [ ] T45 (R41): check that layout and card sizes are unchanged while zooming. Verify: you check
-* [ ] T46 (—): milestone review and doc sync. Verify: `npm test`
+* [x] T40 (R39, R40): failing tests in `src/neighbourhood/neighbourhood.test.ts` (sides, 12 cap, order by count then name, re-centre, empty, Kinds and libraries). Verify: `node --test src/neighbourhood/neighbourhood.test.ts` fails
+* [x] T41 (R39, R40): implement `buildNeighbourhood`, `layoutNeighbourhood`. Verify: same, passing
+* [x] T42 (R39, R40): `neighbourhood/Neighbourhood.tsx`; register `"neighbourhood"` (views, icons, `App.tsx`, legend, `setView`). Verify: `npx tsc --noEmit && npm run build`
+* [x] T43 (R41): failing test for `zoomLevel(k)` in `src/canvas/view.test.ts` (0.5 and 0.3 boundaries). Verify: `node --test src/canvas/view.test.ts` fails
+* [x] T44 (R41): implement `zoomLevel`, a class on the canvas and CSS (no size change). Verify: `node --test src/canvas/view.test.ts && npm run build`
+* [x] T45 (R41): check that layout and card sizes are unchanged while zooming. Verify: you check
+* [x] T46 (—): milestone review and doc sync (282 tests, `tsc` and build clean; builders run on five real maps, slowest 8 ms; security: map text rendered as text, no new command, dependency or storage)
 
 M31 — Tests ↔ code
 

@@ -3,7 +3,7 @@ import type { ViewMode } from "../model/views.ts";
 
 export type IconName =
   | "panel" | "open" | "recent" | "boxes" | "tree" | "nested" | "flow" | "arcs" | "treemap" | "layers" | "orgchart" | "search" | "overview"
-  | "features" | "tools" | "library" | "palette" | "info" | "sun" | "moon" | "dots" | "description" | "public" | "issues" | "compass" | "sequence" | "arrow-right" | "chevron-right" | "chevron-down" | "folder" | "folder-open";
+  | "features" | "tools" | "library" | "palette" | "info" | "sun" | "moon" | "dots" | "description" | "public" | "issues" | "compass" | "sequence" | "arrow-right" | "chevron-right" | "chevron-down" | "folder" | "folder-open" | "around";
 
 /** Hand-written 24×24 line icons (no icon dependency). Decorative: the control carries the name. */
 const PATHS: Record<IconName, ReactNode> = {
@@ -37,6 +37,7 @@ const PATHS: Record<IconName, ReactNode> = {
   "chevron-right": <path d="M9 6l6 6-6 6" />,
   "chevron-down": <path d="M6 9l6 6 6-6" />,
   folder: <path className="folder-fill" d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
+  around: <><circle cx="12" cy="12" r="3.5" /><circle cx="4" cy="6" r="2" /><circle cx="4" cy="18" r="2" /><circle cx="20" cy="6" r="2" /><circle cx="20" cy="18" r="2" /><path d="M5.7 7.2L9 10M5.7 16.8L9 14M15 10l3.3-2.8M15 14l3.3 2.8" /></>,
   "folder-open": <><path d="M3 17V7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v2" /><path className="folder-fill" d="M3 18l3-7h16l-3 7a1.5 1.5 0 0 1-1.4 1H4.4A1.4 1.4 0 0 1 3 18z" /></>,
 };
 
@@ -59,4 +60,5 @@ export const VIEW_ICONS: Record<ViewMode, IconName> = {
   layers: "layers",
   chart: "orgchart",
   flow: "sequence",
+  neighbourhood: "around",
 };
