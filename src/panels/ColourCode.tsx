@@ -36,6 +36,19 @@ function legendGroup(view: ViewMode) {
       </>
     );
   }
+  if (view === "flow") {
+    return (
+      <>
+        <h3>Flow</h3>
+        <ul>
+          <li>Lifeline: a file (or a library)</li>
+          <li>Numbered arrow: a call, render, request, route, spawn, read or write, in reading order</li>
+          <li>Dashed arrow ↺: back to something already on the way; not followed</li>
+          <li><span className="dot" style={{ background: "var(--accent)" }} aria-hidden="true" />The clicked item</li>
+        </ul>
+      </>
+    );
+  }
   if (view === "layers") {
     return (
       <>
@@ -145,11 +158,15 @@ export function ColourCode({ map, view }: { map: LoadedMap; view: ViewMode }) {
         </>
       )}
       {legendGroup(view)}
-      <h3>On click</h3>
-      <ul>
-        <li><span className="dot" style={{ background: "var(--in)" }} aria-hidden="true" />Before (incoming)</li>
-        <li><span className="dot" style={{ background: "var(--out)" }} aria-hidden="true" />After (outgoing)</li>
-      </ul>
+      {view !== "flow" && (
+        <>
+          <h3>On click</h3>
+          <ul>
+            <li><span className="dot" style={{ background: "var(--in)" }} aria-hidden="true" />Before (incoming)</li>
+            <li><span className="dot" style={{ background: "var(--out)" }} aria-hidden="true" />After (outgoing)</li>
+          </ul>
+        </>
+      )}
     </aside>
   );
 }

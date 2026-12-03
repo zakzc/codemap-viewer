@@ -1,6 +1,7 @@
 import { Canvas } from "./canvas/Canvas.tsx";
 import { TreeChart } from "./chart/TreeChart.tsx";
 import { Layers } from "./layers/Layers.tsx";
+import { Flow } from "./flow/Flow.tsx";
 import { Treemap } from "./treemap/Treemap.tsx";
 import { Dependencies } from "./graph/Dependencies.tsx";
 import { RenderTree } from "./render/RenderTree.tsx";
@@ -14,7 +15,7 @@ import { hideInternal } from "./model/describe.ts";
 import { Peek } from "./panels/Peek.tsx";
 import type { ReactNode } from "react";
 import type { Commit, LoadedMap } from "./model/types.ts";
-import { clearAll, closeCommit, closeIssues, closeTour, showInDependencies, showTourStep, toggleIssues, toggleTour, closePeek, escape, focusCard, revealAndPin, scrollToNode, setMode, setRepoPath, setView, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, collapseNested, collapseRender, collapseTree, expandNestedLevel, expandRenderAll, expandRenderLevel, expandRows, expandTreeLevel, setDepLevel, drillTreemap, setTreemapColour, isolateNested, isolateTree, toggleCard, toggleNestedNode, toggleRenderNode, toggleTreeNode, toggleDescriptions, toggleKind, toggleLibraries, togglePeek, togglePin, togglePublicOnly, useViewer } from "./store/viewerStore.ts";
+import { clearAll, closeCommit, closeIssues, closeTour, makeFlowRoot, pinItem, showInDependencies, showTourStep, toggleIssues, toggleTour, closePeek, escape, focusCard, revealAndPin, scrollToNode, setMode, setRepoPath, setView, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, collapseNested, collapseRender, collapseTree, expandNestedLevel, expandRenderAll, expandRenderLevel, expandRows, expandTreeLevel, setDepLevel, drillTreemap, setTreemapColour, isolateNested, isolateTree, toggleCard, toggleNestedNode, toggleRenderNode, toggleTreeNode, toggleDescriptions, toggleKind, toggleLibraries, togglePeek, togglePin, togglePublicOnly, useViewer } from "./store/viewerStore.ts";
 import { findCommit } from "./model/history.ts";
 import { CommitPanel } from "./panels/CommitPanel.tsx";
 import { Details } from "./panels/Details.tsx";
@@ -39,7 +40,7 @@ async function openRecent(path: string): Promise<void> {
 }
 
 function App() {
-  const { map, view, openCards, treeExpanded, treeIsolated, nestedExpanded, nestedIsolated, renderExpanded, depLevel, treemapRoot, treemapColour, kindFilter, focusedCard, includeLibraries, showDescriptions, publicOnly, peek, issuesOpen, tour, selection, mode, activeCommit, lens, loadingShards, repoPath, reveal, error } = useViewer();
+  const { map, view, openCards, treeExpanded, treeIsolated, nestedExpanded, nestedIsolated, renderExpanded, depLevel, treemapRoot, treemapColour, kindFilter, focusedCard, includeLibraries, showDescriptions, publicOnly, peek, issuesOpen, tour, flowRoot, selection, mode, activeCommit, lens, loadingShards, repoPath, reveal, error } = useViewer();
   const notes = map?.manifest.notes;
   const pinnedId = selection.pinned?.id ?? null;
   const hide = useMemo(() => hideInternal(publicOnly, pinnedId), [publicOnly, pinnedId]);
@@ -107,6 +108,14 @@ function App() {
           onClearAll={clearAll} onEscape={escape} onCollapseAll={collapseTree} onExpandLevel={expandTreeLevel}
           overlay={colourCodeOpen ? <ColourCode map={loaded} view={view} /> : undefined}
           barControls={<ViewControls mode={mode} onMode={setMode} kindFilter={kindFilter} onToggleKind={toggleKind} />}
+        />
+      );
+    }
+    if (view === "flow") {
+      return (
+        <Flow map={loaded} root={flowRoot} pinnedId={pinnedId} includeLibraries={includeLibraries} commit={commit ?? null} lens={lens}
+          onPin={pinItem} onMakeRoot={makeFlowRoot} onClearAll={clearAll} onEscape={escape}
+          overlay={colourCodeOpen ? <ColourCode map={loaded} view={view} /> : undefined}
         />
       );
     }

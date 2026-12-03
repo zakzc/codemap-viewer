@@ -14,6 +14,7 @@ import { readCodemapFile } from "../tauri/commands.ts";
 import { mergeShard, readShard } from "../model/shards.ts";
 import { needsShard, shardsForIds } from "../model/sharding.ts";
 import type { ShardRef } from "../model/types.ts";
+import { keepFlowRoot } from "../flow/flow.ts";
 import { tourSteps } from "../tour/tour.ts";
 import { DEFAULT_VIEW } from "../model/views.ts";
 import type { ViewMode } from "../model/views.ts";
@@ -59,6 +60,8 @@ export interface ViewerState {
   issuesOpen: boolean;
   /** The step of the "Start here" tour being shown; null = no tour. */
   tour: number | null;
+  /** Flow view: what the diagram starts from; follows `keepFlowRoot`. */
+  flowRoot: NodeId | null;
   /** The clicked item lights its path. */
   selection: Selection;
   mode: HighlightMode;
@@ -77,7 +80,7 @@ export interface ViewerState {
   error: string | null;
 }
 
-let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), treeExpanded: new Set(), treeIsolated: null, nestedExpanded: new Set(), nestedIsolated: null, renderExpanded: null, depLevel: DEFAULT_DEP_LEVEL, treemapRoot: null, treemapColour: "language", focusedCard: null, includeLibraries: false, showDescriptions: readFlag(browserStorage(), DESCRIPTIONS_KEY, true), publicOnly: readFlag(browserStorage(), PUBLIC_ONLY_KEY, false), selection: { pinned: null }, peek: null, issuesOpen: false, tour: null, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
+let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), treeExpanded: new Set(), treeIsolated: null, nestedExpanded: new Set(), nestedIsolated: null, renderExpanded: null, depLevel: DEFAULT_DEP_LEVEL, treemapRoot: null, treemapColour: "language", focusedCard: null, includeLibraries: false, showDescriptions: readFlag(browserStorage(), DESCRIPTIONS_KEY, true), publicOnly: readFlag(browserStorage(), PUBLIC_ONLY_KEY, false), selection: { pinned: null }, peek: null, issuesOpen: false, tour: null, flowRoot: null, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
 const listeners = new Set<() => void>();
 
 /** Bumped whenever another map is shown: shard reads that finish later belong to the old map and are dropped. */
@@ -120,7 +123,7 @@ function afterShards(refs: readonly ShardRef[], action: () => void): void {
 function setState(next: ViewerState): void {
   const context = (of: ViewerState) => ({ map: of.map?.manifest, pinned: of.selection.pinned?.id ?? null });
   const peek = next.peek === state.peek ? keepPeek(next.peek, context(state), context(next)) : next.peek;
-  state = { ...next, peek };
+  state = { ...next, peek, flowRoot: keepFlowRoot(next.flowRoot, next.selection.pinned?.id ?? null) };
   for (const listener of listeners) listener();
 }
 
@@ -140,7 +143,7 @@ export function useViewer(): ViewerState {
 export function showMap(map: LoadedMap): void {
   epoch += 1;
   inFlight.clear();
-  setState({ ...state, map, view: DEFAULT_VIEW, openCards: initialOpenCards(map), treeExpanded: initialTreeExpanded(map), treeIsolated: null, nestedExpanded: initialNestedExpanded(map), nestedIsolated: null, renderExpanded: null, treemapRoot: null, focusedCard: null, selection: { pinned: null }, activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, error: null, issuesOpen: false, tour: null });
+  setState({ ...state, map, view: DEFAULT_VIEW, openCards: initialOpenCards(map), treeExpanded: initialTreeExpanded(map), treeIsolated: null, nestedExpanded: initialNestedExpanded(map), nestedIsolated: null, renderExpanded: null, treemapRoot: null, focusedCard: null, selection: { pinned: null }, activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, error: null, issuesOpen: false, tour: null, flowRoot: null });
 }
 
 export function showError(error: string): void {
@@ -179,6 +182,10 @@ export function setView(view: ViewMode): void {
   }
   if (view === "render") {
     setState({ ...state, view, ...renderReveal(pinned.id, map), reveal });
+    return;
+  }
+  if (view === "flow") {
+    setState({ ...state, view, flowRoot: pinned.id, reveal });
     return;
   }
   setState({ ...state, view, openCards: revealNode(state.openCards, pinned.id, map), reveal });
@@ -357,6 +364,7 @@ export function showPart(id: NodeId): void {
     activeCommit: null,
     lens: null,
     selection: { pinned: { id, kind: "card" } },
+    flowRoot: id,
   });
 }
 
@@ -384,6 +392,17 @@ export function togglePublicOnly(): void {
 /** Click or Enter/Space: pins the item, or unpins it if already pinned. */
 export function togglePin(sel: Sel): void {
   setState({ ...state, selection: { ...state.selection, pinned: togglePinned(state.selection.pinned, sel) } });
+}
+
+/** A click that pins and never unpins (Flow: the diagram keeps its root). */
+export function pinItem(sel: Sel): void {
+  setState({ ...state, selection: { ...state.selection, pinned: sel } });
+}
+
+/** Flow: start the diagram from the pinned item. */
+export function makeFlowRoot(): void {
+  const pinned = state.selection.pinned;
+  if (pinned !== null) setState({ ...state, flowRoot: pinned.id });
 }
 
 /** Click on empty canvas: back to the whole map with nothing pinned. */
@@ -454,6 +473,7 @@ export function revealAndPin(id: NodeId): void {
     activeCommit: null,
     lens: null,
     selection: { pinned: { id, kind: "row" } },
+    flowRoot: id,
     reveal: { id, token: revealToken },
   });
 }

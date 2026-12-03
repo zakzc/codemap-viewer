@@ -1,5 +1,5 @@
 /** The ways to lay out the same codemap. A view appears in `VIEWS` once it is built. */
-export type ViewMode = "component" | "tree" | "nested" | "render" | "deps" | "treemap" | "layers" | "chart";
+export type ViewMode = "component" | "tree" | "nested" | "render" | "deps" | "treemap" | "layers" | "chart" | "flow";
 
 export interface ViewInfo {
   id: ViewMode;
@@ -15,6 +15,7 @@ export const VIEWS: readonly ViewInfo[] = [
   { id: "deps", label: "Dependencies" },
   { id: "treemap", label: "Treemap" },
   { id: "layers", label: "Layers" },
+  { id: "flow", label: "Flow" },
 ];
 
 export const DEFAULT_VIEW: ViewMode = "component";

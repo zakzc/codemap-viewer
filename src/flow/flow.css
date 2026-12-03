@@ -1,0 +1,22 @@
+.fl-empty { position: absolute; inset: 40% 0 auto; text-align: center; }
+.fl-wrap { flex-direction: column; }
+.fl-wrap .canvas-view { min-height: 0; }
+/* A strip of its own, below the theme switch, so it never covers a lifeline. */
+.fl-notes { min-height: 16px; padding: 56px 12px 6px; text-align: center; font-size: 12px; border-bottom: 1px solid var(--card-border); }
+.fl-notes p { margin: 2px 0; overflow-wrap: anywhere; }
+.fl-life { stroke: var(--line); stroke-width: 1; stroke-dasharray: 4 4; }
+.fl-head[role="button"], .fl-step { cursor: pointer; outline: none; }
+.fl-head rect { fill: var(--header); stroke: var(--card-border); }
+.fl-head text { font: 600 12px ui-monospace, Menlo, monospace; fill: var(--text); }
+.fl-head.row-selected rect { stroke: var(--accent); stroke-width: 2.5; }
+.fl-head:focus-visible rect { stroke: var(--accent); stroke-width: 3; }
+.fl-line { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.fl-hit { fill: none; stroke: transparent; stroke-width: 16; }
+.fl-step text { font: 11px ui-monospace, Menlo, monospace; fill: var(--text); paint-order: stroke; stroke: var(--bg); stroke-width: 4; }
+.fl-head-arrow { fill: var(--muted); }
+.fl-back .fl-line { stroke-dasharray: 5 3; }
+.fl-step:hover .fl-line, .fl-step:focus-visible .fl-line { stroke: var(--text); stroke-width: 3; }
+.fl-step:focus-visible text { text-decoration: underline; }
+.fl-step.row-selected .fl-line { stroke: var(--accent); stroke-width: 3; }
+.fl-step.row-selected text { fill: var(--accent); font-weight: 600; }
+.fl-step.dimmed { opacity: 0.25; }
