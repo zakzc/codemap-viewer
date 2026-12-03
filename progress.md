@@ -315,6 +315,8 @@ M23 — Themes (TDD for the pure parts)
 
 M23 code commit: `eb90e9a`
 
+Use-test fix (2026-12-02): theme switch moved from the top right to the top center of the canvas (centered left of the side panel when open); the row notice moved down to clear it. On-screen check open.
+
 M24 — Descriptions and Public only (Spec 6, TDD for the pure parts)
 
 * [x] Test + `model/describe.ts`: `describe` (note over doc, first sentence, markers stripped, 120 cut), `isInternal`, `hideInternal` (the pinned symbol stays), 5 tests

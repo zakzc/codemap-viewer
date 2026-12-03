@@ -5,7 +5,7 @@ import { useTheme } from "./useTheme.ts";
 
 const LABELS: Record<Theme, string> = { dark: "Dark", light: "Light", solarized: "Solarized", sepia: "Sepia" };
 
-/** Dark | Light | Solarized | Sepia, plus the dotted-background toggle; top right of the canvas. */
+/** Dark | Light | Solarized | Sepia, plus the dotted-background toggle; top center of the canvas. */
 export function ThemeSwitch() {
   const { theme, choose, dots, toggleDots } = useTheme();
   return (
