@@ -7,6 +7,7 @@ import type { PeekTarget } from "../store/peek.ts";
 import { Insights } from "./Insights.tsx";
 import { Outline } from "./Outline.tsx";
 import { SourcePreview } from "./SourcePreview.tsx";
+import { Story } from "./Story.tsx";
 
 const MAX_PER_GROUP = 8;
 
@@ -175,6 +176,7 @@ export function Details({ map, node, repoPath, onSelect, onPeek, onCommit, onLoa
             onOpenAt={openAt}
           />
           <Insights map={map} node={node} repoPath={repoPath} />
+          <Story map={map} id={node.id} onSelect={onSelect} onCommit={onCommit} />
           {commits.length > 0 && (
             <section>
               <h3>Recent commits</h3>

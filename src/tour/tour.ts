@@ -22,7 +22,7 @@ function filesOf(map: LoadedMap): Set<NodeId> {
 }
 
 /** Distinct other files pointing at each file (or its symbols); a test using it does not count. */
-function fanInOf(map: LoadedMap, files: ReadonlySet<NodeId>): Map<NodeId, number> {
+export function fanInOf(map: LoadedMap, files: ReadonlySet<NodeId>): Map<NodeId, number> {
   const users = new Map<NodeId, Set<NodeId>>();
   for (const edge of linkEdges(map)) {
     if (edge.kind === "tests") continue;

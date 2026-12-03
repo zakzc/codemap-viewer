@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadFixture } from "../model/fixtures.ts";
+import { hotspotScore } from "./hotspot.ts";
 import { buildTreemap, commitCounts, layoutTreemap } from "./treemap.ts";
 
 const nodes = [
@@ -71,4 +72,36 @@ test("layout places every cell inside the box, children inside their folder, and
   assert.ok(a1 && dir);
   assert.ok(a1.x >= dir.x && a1.y >= dir.y && a1.x + a1.w <= dir.x + dir.w + 1e-6 && a1.y + a1.h <= dir.y + dir.h + 1e-6);
   assert.ok(deep.every((p) => Number.isFinite(p.x + p.y + p.w + p.h)));
+});
+
+test("hotspot score: percentile of commits × (1 + files depending on it)", async () => {
+  const map = await loadFixture({
+    nodes: [...nodes, { id: "file:calm", kind: "file", name: "calm.ts", parent: "pkg:app" }, { id: "file:test", kind: "file", name: "t.test.ts", parent: "pkg:app" }],
+    edges: [
+      { from: "sym:a1#X", to: "file:a2", kind: "calls" },
+      { from: "file:a1", to: "file:a2", kind: "imports" },
+      { from: "file:nosize", to: "file:a2", kind: "imports" },
+      { from: "file:test", to: "file:a1", kind: "tests" },
+      { from: "file:a1", to: "sym:a1#X", kind: "calls" },
+    ],
+    history: { commits: [
+      { hash: "1", date: "2026-01-01", subject: "x", files: ["file:a1", "file:a2", "file:nosize"] },
+      { hash: "2", date: "2026-01-02", subject: "y", files: ["file:a1", "file:gone"] },
+    ] },
+  });
+  // raw: a2 = 1 × 3 = 3, a1 = 2 × 1 = 2, nosize = 1 × 1 = 1; calm and test never changed (0).
+  const scores = hotspotScore(map);
+  assert.equal(scores.get("file:a2"), 1);
+  assert.equal(scores.get("file:a1"), 4 / 5);
+  assert.equal(scores.get("file:nosize"), 3 / 5);
+  assert.equal(scores.has("file:calm"), false);
+  assert.equal(scores.has("file:gone"), false);
+});
+
+test("hotspot score: equal files score the same, and without history there is nothing to colour", async () => {
+  const tied = hotspotScore(await load());
+  assert.equal(tied.get("file:a1"), 1);
+  const even = await loadFixture({ nodes, edges: [], history: { commits: [{ hash: "1", date: "2026-01-01", subject: "x", files: ["file:a1", "file:a2"] }] } });
+  assert.equal(hotspotScore(even).get("file:a1"), hotspotScore(even).get("file:a2"));
+  assert.equal(hotspotScore(await loadFixture({ nodes, edges: [] })).size, 0);
 });

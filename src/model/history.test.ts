@@ -65,3 +65,16 @@ test("node search ranks exact, prefix, substring, path, then loose matches", asy
   assert.ok(!searchNodes(map, "demo").some((r) => r.node.kind === "project"));
   assert.deepEqual(searchNodes(map, "b.t").map((r) => r.node.id), ["file:src/b.ts"]);
 });
+
+test("the bulk mark and a truncated history are kept; anything else is not", () => {
+  const commit = { hash: "a1", date: "2026-11-17T10:00:00Z", subject: "ok", files: [] };
+  const cut = parseDocument(doc({ history: { scanned: 200, truncated: true, commits: [{ ...commit, bulk: true }, { ...commit, bulk: "yes" }] } }));
+  assert.ok(cut.ok);
+  assert.deepEqual(cut.value.doc.history.map((item) => item.bulk), [true, undefined]);
+  assert.equal(cut.value.doc.scannedCommits, 200);
+  const whole = parseDocument(doc({ history: { scanned: 2, truncated: false, commits: [commit] } }));
+  assert.ok(whole.ok && whole.value.doc.scannedCommits === undefined);
+  const unsaid = parseDocument(doc({ history: { scanned: "many", truncated: true, commits: [commit] } }));
+  assert.ok(unsaid.ok);
+  assert.equal(unsaid.value.doc.scannedCommits, 1);
+});

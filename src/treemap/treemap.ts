@@ -5,7 +5,7 @@ import type { Rect } from "./squarify.ts";
 export const HEADER = 16;
 
 /** What the colour of a cell shows. */
-export type TreemapColour = "language" | "changes";
+export type TreemapColour = "language" | "changes" | "hotspots";
 const PAD = 2;
 const MIN_INNER = 12;
 const NO_SIZE_WEIGHT = 1;

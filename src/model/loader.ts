@@ -170,7 +170,15 @@ function toCommit(raw: unknown): Commit | null {
   if (!isRecord(raw)) return null;
   const { hash, date, subject } = raw;
   if (typeof hash !== "string" || typeof date !== "string" || typeof subject !== "string") return null;
-  return { hash, date, subject, files: strings(raw.files) ?? [] };
+  const commit: Commit = { hash, date, subject, files: strings(raw.files) ?? [] };
+  if (raw.bulk === true) commit.bulk = true;
+  return commit;
+}
+
+/** The generator's count when it says the history is cut short; else the commits it listed. */
+function toScanned(history: unknown, listed: number): number | undefined {
+  if (!isRecord(history) || history.truncated !== true) return undefined;
+  return int(history.scanned, 0) ?? listed;
 }
 
 function toLanguage(raw: unknown): LanguageShare | null {
@@ -250,6 +258,7 @@ export function parseDocument(raw: unknown): Result<ParsedDocument> {
     rollups: rollups.values,
     shards: shards.values,
     history: history.values,
+    scannedCommits: toScanned(raw.history, history.values.length),
     notes: toNotes(raw.notes),
   };
   return { ok: true, value: { doc, skipped } };

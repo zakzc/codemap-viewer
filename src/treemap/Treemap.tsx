@@ -13,6 +13,7 @@ import type { Commit, EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
 import { Breadcrumb } from "../tree/Breadcrumb.tsx";
 import { treeEdges } from "../tree/libraryLinks.ts";
 import { selectionKindOf } from "../tree/treeRows.ts";
+import { hotspotScore } from "./hotspot.ts";
 import { HEADER, buildTreemap, commitCounts, layoutTreemap } from "./treemap.ts";
 import type { PlacedCell, TreemapColour } from "./treemap.ts";
 import "./treemap.css";
@@ -49,19 +50,21 @@ export function fitLabel(text: string, width: number): string {
   return text.length <= chars ? text : `${text.slice(0, chars - 1)}…`;
 }
 
-/** Fill of a file cell: its language colour, or an accent whose strength is the number of commits. */
-export function fillOf(cell: PlacedCell, colour: TreemapColour, counts: ReadonlyMap<NodeId, number>, most: number): string {
+/** The accent, stronger the closer `share` is to 1; nothing for 0. */
+function accent(share: number): string {
+  return share > 0 ? `color-mix(in srgb, var(--accent) ${Math.round(20 + 80 * share)}%, var(--card))` : NEUTRAL;
+}
+
+/** Fill of a file cell: its language colour, or an accent by number of commits or by hotspot score. */
+export function fillOf(cell: PlacedCell, colour: TreemapColour, counts: ReadonlyMap<NodeId, number>, most: number, scores: ReadonlyMap<NodeId, number>): string {
   if (cell.kind !== "file") return NEUTRAL;
-  if (colour === "changes") {
-    const count = counts.get(cell.id) ?? 0;
-    if (count === 0 || most === 0) return NEUTRAL;
-    return `color-mix(in srgb, var(--accent) ${Math.round(20 + (80 * count) / most)}%, var(--card))`;
-  }
+  if (colour === "changes") return accent(most === 0 ? 0 : (counts.get(cell.id) ?? 0) / most);
+  if (colour === "hotspots") return accent(scores.get(cell.id) ?? 0);
   const language = languageOfPath(cell.path);
   return language === undefined ? NEUTRAL : languageColour(language);
 }
 
-/** Area = lines of code; folders hold their files; colour by language or by how often a file changed. */
+/** Area = lines of code; folders hold their files; colour by language, by how often a file changed, or by hotspot. */
 export function Treemap({
   map, kinds, selection, mode, commit, lens, root, colour, onDrill, onColour, onPin, onClearAll, onEscape, barControls, overlay,
 }: TreemapProps) {
@@ -71,6 +74,7 @@ export function Treemap({
   const hasHistory = map.manifest.history.length > 0;
   const shown: TreemapColour = hasHistory ? colour : "language";
   const most = useMemo(() => Math.max(0, ...counts.values()), [counts]);
+  const scores = useMemo(() => hotspotScore(map), [map]);
 
   const visible = useMemo(() => new Set<NodeId>(cells.map((cell) => cell.id)), [cells]);
   const collapsed = useMemo(() => new Set<NodeId>(cells.filter((cell) => cell.kind !== "file" && !cell.subdivided).map((cell) => cell.id)), [cells]);
@@ -103,6 +107,8 @@ export function Treemap({
     const drill = () => onDrill(cell.id);
     const changes = counts.get(cell.id);
     const size = cell.loc === undefined ? "no size" : `${cell.loc.toLocaleString()} loc`;
+    const score = shown === "hotspots" ? scores.get(cell.id) : undefined;
+    const heat = score === undefined ? "" : `, hotspot score as high as or above ${Math.round(100 * score)}% of files`;
     const label = fitLabel(cell.name, cell.w);
     const showLabel = label !== "" && (cell.subdivided ? cell.h >= HEADER : cell.h >= 14);
     return (
@@ -126,8 +132,8 @@ export function Treemap({
           else pin();
         }}
       >
-        <title>{`${cell.name} (${cell.kind}): ${size}${isFile && hasHistory ? `, ${changes ?? 0} commits` : ""}${isFile ? "" : " — double-click to open"}`}</title>
-        <rect x={cell.x} y={cell.y} width={cell.w} height={cell.h} rx={2} style={{ fill: cell.subdivided ? undefined : fillOf(cell, shown, counts, most) }} />
+        <title>{`${cell.name} (${cell.kind}): ${size}${isFile && hasHistory ? `, ${changes ?? 0} commits` : ""}${heat}${isFile ? "" : " — double-click to open"}`}</title>
+        <rect x={cell.x} y={cell.y} width={cell.w} height={cell.h} rx={2} style={{ fill: cell.subdivided ? undefined : fillOf(cell, shown, counts, most, scores) }} />
         {showLabel && <text className="tm-label" x={cell.x + 4} y={cell.y + (cell.subdivided ? HEADER / 2 : 10)}>{label}</text>}
       </g>
     );
@@ -153,6 +159,9 @@ export function Treemap({
           <label><input type="radio" name="tm-colour" checked={shown === "language"} onChange={() => onColour("language")} />Language</label>
           <label title={hasHistory ? "Commits per file" : "This map has no history"}>
             <input type="radio" name="tm-colour" checked={shown === "changes"} disabled={!hasHistory} onChange={() => onColour("changes")} />Changes
+          </label>
+          <label title={hasHistory ? "Commits × (1 + files depending on it)" : "This map has no history"}>
+            <input type="radio" name="tm-colour" checked={shown === "hotspots"} disabled={!hasHistory} onChange={() => onColour("hotspots")} />Hotspots
           </label>
         </fieldset>
         {barControls}

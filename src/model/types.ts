@@ -107,6 +107,8 @@ export interface Commit {
   date: string;
   subject: string;
   files: NodeId[];
+  /** Set by the generator on sweeping commits (initial import, mass rename). */
+  bulk?: boolean;
 }
 
 export const PART_ROLES = ["frontend", "backend", "api", "desktop", "library", "other"] as const;
@@ -148,8 +150,9 @@ export interface CodemapDocument {
   edges: CodeEdge[];
   rollups: Rollup[];
   shards: ShardRef[];
-  /** Only commits are kept (`scanned`/`truncated` are not shown anywhere). */
   history: Commit[];
+  /** How many commits the generator scanned, present only when it cut the history there. */
+  scannedCommits?: number;
   notes?: Notes;
 }
 

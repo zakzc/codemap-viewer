@@ -70,6 +70,7 @@ function legendGroup(view: ViewMode) {
           <li>Area: lines of code (files without a size get a small cell)</li>
           <li>Folders: header with the name; double-click to open one</li>
           <li>Colour: language, or how often the file changed (darker = more commits)</li>
+          <li>Hotspots: darker = higher rank of commits × (1 + files depending on it); never changed = uncoloured</li>
         </ul>
       </>
     );
