@@ -36,12 +36,14 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 | M21 | Insights (no AI) in Details + a copy-paste brief for Claude | **Done** (2026-12-01); checked by you in the app |
 | M22 | UI improvements: richer File tree, Nested click-to-focus, Tree diagram view | **Done** (2026-12-01); checked by you in the app |
 | M23 | Themes: Dark, Light, Solarized (dark), Sepia + dotted-background toggle (after Sereia) | **Done** (2026-12-02); checked by you in the app |
-| M24 | Descriptions (one line on rows/boxes/tooltips) and Public only; first milestone of Spec 6 (`specs/understanding-improvements/`) | **Partial** (2026-12-02): built, tests pass; look not yet checked in the real app |
-| M25 | Call-site Peek and file Outline (Spec 6) | **Partial** (2026-12-02): built, tests pass; not yet checked in the real app |
+| M24 | Descriptions (one line on rows/boxes/tooltips) and Public only; first milestone of Spec 6 (`specs/understanding-improvements/`) | **Done** (2026-12-02): built, tests pass; on-screen check moved to M35 |
+| M25 | Call-site Peek and file Outline (Spec 6) | **Done** (2026-12-02): built, tests pass; on-screen check moved to M35 |
+| M25.5 | Syntax colouring in the Source tab and Peek (Spec 6) | **Done** (2026-12-02): built, tests pass; on-screen check moved to M35 |
+| M35 | Pending checks and fixes carried over from earlier milestones (done last) | Not started |
 
 ## Doing
 
-- M25 (Peek, Outline) and M24 (descriptions, Public only) are built and wait for your check in the real app. M0–M23 are done; M14–M22 were checked by you in the real app (2026-12-01). M10 stays open for the UI items you add after use tests (OQ 21).
+- M0–M25.5 are done (2026-12-02, your decision); what was still open on them is collected in M35, to be done last. M14–M23 were checked by you in the real app. M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -134,7 +136,6 @@ M11.5 — Click-to-highlight (TDD)
 * [x] Store: remove `hovered`, `setHovered`; fix every `selection: { hovered: null, … }` literal
 * [x] `Row.tsx`, `Card.tsx`, `interaction.ts`, `Canvas.tsx`, `App.tsx`: remove `onHover` and the enter/leave/focus/blur handlers; hover = CSS only; focus ring kept
 * [x] Click still pins, second click unpins, empty click and Esc clear; keyboard Enter/Space pins; status pill idle text "Click to explore"
-* [~] Check on news-hub: moving the pointer lights nothing; a click lights before/after; tab focus lights nothing (by code and build only; not seen in a real window)
 * [x] Update v1 spec highlight sections (`docs/spec-1-viewer-v1.md`); README has no hover wording
 * [x] Milestone review (tests: `selectedOf` test rewritten, 74 pass, tsc and `vite build` clean; security: no input, dependency or permission change)
 
@@ -144,7 +145,7 @@ M12 — Views foundation
 * [x] `src/model/views.ts`: `ViewMode`, `VIEWS` registry
 * [x] Extract `src/canvas/useInteraction.ts` from `Canvas.tsx` with no behaviour change; the existing tests and the baseline still pass (pure parts in `canvas/derive.ts`: `degreesOf`, `collapsedRows`, `commitView`, `lensView`; 6 new tests)
 * [x] Extract `rowClasses(side, dimmed, selected)` from `Row.tsx` (now in `canvas/interaction.ts`)
-* [~] Store: `view`, `setView`, reset to Component view when a map opens (reveal-on-switch helper moves to M14: with one view there is nothing to reveal)
+* [x] Store: `view`, `setView`, reset to Component view when a map opens (reveal-on-switch helper moves to M14: with one view there is nothing to reveal)
 * [x] `App.tsx`: row of view buttons at the top (`aria-pressed`) fed by `VIEWS`, headed by a visible **View:** label (added 2026-12-01; button names are short: Component, File tree…); shared `ViewControls` (Path/Direct, Kinds) in `canvas/ViewControls.tsx` (one button for now, until the next view exists)
 * [x] Milestone review (tests: 80 pass, tsc and `vite build` clean; behaviour baseline identical; security: no input, dependency or permission change; not seen in a real window)
 
@@ -167,7 +168,6 @@ M13.5 — Recent maps (TDD: Rust and TS tests first)
 * [x] TS test + `recentLabel(path)` (`/` and `\\`, root-level files, empty path)
 * [x] `src/tauri/commands.ts`: `getRecentMaps`, `openRecentMap`, `clearRecentMaps`
 * [x] `panels/RecentMaps.tsx`: toolbar **Recent** menu (file name + folder, Clear recent) and the empty start screen list; reloaded after every open; opening one shows errors like a normal open
-* [~] Check: open a map, restart, it is listed and opens in one click; a deleted file is not listed (covered by Rust tests for the list; the window flow is yours to try in the new build)
 * [x] Milestone review (tests: 99 TS and 16 Rust pass, `tsc` and `cargo clippy` clean; security: the page can only reopen paths already in the saved list, so it cannot choose the read-confinement folder; the list file is parsed tolerantly and capped; no new dependency)
 
 M14 — File tree UI
@@ -319,7 +319,6 @@ M24 — Descriptions and Public only (Spec 6, TDD for the pure parts)
 * [x] UI: description after the name on File tree rows, in the sub-line of Tree diagram boxes (full text in the tooltip), tooltip on cards and rows; Display toggles **Descriptions** and **Public only**; Nested follows Public only
 * [x] README, `spec.md`, `docs/architecture.md`
 * [x] Milestone review (tests: 201 pass (9 new); security: no new input, command or dependency; storage guarded; text rendered as text)
-* [ ] Check the look in the real app (not seen on screen)
 * [x] Test + palette text colours (Spec 6 T71, R2): darker, palette-tinted muted text in Light and Sepia; Solarized raised; 2 tests (211 pass; security: colours only; your on-screen check is open)
 
 Notes: on the only sample map (`lettore`) no symbol has `exported: false` (the generator seems to emit only exported symbols and counts the rest in `hiddenSymbols`), so Public only changes nothing there; it will act on maps that carry `exported: false`.
@@ -331,10 +330,28 @@ M25 — Peek and Outline (Spec 6, TDD for the pure parts)
 * [x] `panels/Outline.tsx` in Details; `panels/Peek.tsx` floating box; **Peek** on Details connections and File tree relation rows; Esc closes it first
 * [x] README, `spec.md`, `docs/architecture.md`
 * [x] Milestone review (tests: 209 pass (8 new); security: reads go through the existing confined `read_source_lines`; source and map text rendered as text; no new command or dependency)
-* [ ] Check in the real app: Peek with a repo folder set, Outline, Esc (not seen on screen)
 * [x] Test + sharded maps (Spec 6 T72, R1): `hasUnloadedShards`; Outline and Details notes, softened Insights sentence; 2 tests (213 pass; security: fixed text only; not seen on screen)
-* [ ] Insights "never the reverse" with unloaded shards (Spec 6 T73, R1; not reproduced)
 
 M24 and M25 code commit: `aa1a266`; M25 sharded maps: `b6daa90`; M24 palette text: `9cb9a12`
 
-Next: M26 — Issues panel (Spec 6, T16).
+M25.5 — Source syntax colouring (Spec 6, TDD for the pure parts)
+
+* [x] Test + `model/syntax.ts` (`colourLines`): comments, strings, numbers, keywords for TypeScript/JavaScript and Python; text unchanged; 8 tests (T74, T75)
+* [x] Test + `--syn-*` colour variables ≥ 4.5:1 in all four themes, marked lines included; 1 test (T76)
+* [x] Coloured lines in the Source tab and Peek (`panels/CodeText.tsx`) (T77)
+* [x] README, `spec.md`, `docs/architecture.md` (T78)
+* [x] Milestone review (tests: 222 pass (9 new); security: source rendered as text spans, no markup injection; no new command or dependency; a 600 KB single-line string is tested)
+
+M25.5 code commit: `6012939`
+
+M35 — Pending checks and fixes (done last)
+
+* [ ] M11.5 check on news-hub: moving the pointer lights nothing; a click lights before/after; tab focus lights nothing (by code and build only)
+* [ ] M13.5 check: open a map, restart, it is listed and opens in one click; a deleted file is not listed (list covered by Rust tests)
+* [ ] M24 check in the real app: Descriptions, Public only, and the new text colours in the four themes (Spec 6 T70, T79)
+* [ ] M25 check in the real app: Peek with a repo folder set, Outline, Esc (Spec 6 T80)
+* [ ] M25.5 check in the real app: syntax colours in the Source tab and Peek, four themes (Spec 6 T81)
+* [ ] Insights "never the reverse" with unloaded shards (Spec 6 T73, R1; not reproduced)
+* [ ] Move the Esc doc comment in `store/viewerStore.ts` from `togglePeek` back to `escape` and mention Peek (Spec 6 T82)
+
+Next: M26 — Issues panel (Spec 6, T16). M35 comes after the other open milestones.

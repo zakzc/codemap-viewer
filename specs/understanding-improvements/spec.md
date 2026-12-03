@@ -1,6 +1,6 @@
 # Understanding improvements (Spec 6)
 
-Status: Approved (M24, M25 built) · Last updated: 2026-12-02 · Continues from M23 · Milestones M24–M33 (M34 blocked)
+Status: Approved (M24, M25, M25.5 built) · Last updated: 2026-12-03 · Continues from M23 · Milestones M24–M33, including M25.5 (M34 blocked; M35 holds carried-over checks and fixes)
 
 ## Summary
 
@@ -12,6 +12,7 @@ Status: Approved (M24, M25 built) · Last updated: 2026-12-02 · Continues from 
 |---|---|
 | M24 | One-line descriptions (1); public vs internal (3) |
 | M25 | Call-site peek (6); file outline (7) |
+| M25.5 | Syntax colouring in the Source tab (21) |
 | M26 | Issues panel: cycles with weakest link (16), against-the-layers, god files, orphans (4), unstable packages, untested files |
 | M27 | "Start here" tour (2) |
 | M28 | Flow view (sequence of a call chain) (5) |
@@ -21,7 +22,7 @@ Status: Approved (M24, M25 built) · Last updated: 2026-12-02 · Continues from 
 | M32 | Back/forward and bookmarks (17); query bar (18) |
 | M33 | Copy an architecture draft (19); README next to its folder (part of 14) |
 
-**Non-goals:** generator changes; AI, network, API keys; new dependencies; writing into the repo or the codemap folder; drawing links in the File tree/Nested views; and (blocked, see Open Questions) comparing two maps (20), syntax highlighting (21), extra generator data such as authors or every call site (22), SVG export, listing `docs/`/ADR files.
+**Non-goals:** generator changes; AI, network, API keys; new dependencies; writing into the repo or the codemap folder; drawing links in the File tree/Nested views; and (blocked, see Open Questions) comparing two maps (20), reformatting or re-indenting source, extra generator data such as authors or every call site (22), SVG export, listing `docs/`/ADR files.
 
 ## Requirements
 
@@ -45,6 +46,14 @@ Common to all: no throw on missing data (R1); every colour from the CSS variable
 - **R12** WHEN another Peek opens, or Esc is pressed, or the pinned item changes, the open Peek SHALL close (Esc closes it before anything else).
 - **R13** WHEN a file is pinned, Details SHALL show **Outline**: its direct symbols in source order (`range.start`, then name), each with kind, name, an exported mark, `describe`, line range and number of distinct incoming sources; a click pins the symbol.
 - **R14** IF a file has no symbols THEN "No symbols in the map."; IF more than 200, THEN the first 200 and "+N more".
+
+### M25.5 — Syntax colouring in the Source tab
+- **R50** WHEN the Source tab shows a TypeScript, JavaScript or Python file (by extension) (inferred list), comments, strings, numbers and keywords SHALL each have their own colour.
+- **R51** The shown text SHALL be character-for-character what was read; line numbers, wrapping and the marked range SHALL NOT change.
+- **R52** IF the language is not supported, or colouring fails, THEN the source SHALL be shown plain, as today, with no error.
+- **R53** A block comment, Python triple-quoted string or template literal that starts inside the shown lines SHALL keep its colour on every line it spans.
+- **R54** The syntax colours SHALL be CSS variables with contrast ≥ 4.5:1 against the source background, marked lines included, in Dark, Light, Solarized and Sepia.
+- **R55** The Peek box SHALL colour its lines the same way (R50–R54).
 
 ### M26 — Issues panel
 - **R15** WHEN the user opens **Issues** (Explore group), the panel SHALL list Cycles, Against the layers, God files, Orphans, Unstable packages and (only if the map has any `tests` edge) Untested files, each with a count.
@@ -99,11 +108,11 @@ Common to all: no throw on missing data (R1); every colour from the CSS variable
 
 ## Implementation
 
-**New pure modules (all with tests):** `src/model/describe.ts` (`describe`, `isInternal`, `hideInternal`) · `src/store/preferences.ts` (`readFlag`, `writeFlag`) · `src/insights/outline.ts` (`outlineOf`, `peekRange`, `peekLines`) · `src/store/peek.ts` (`togglePeekTarget`, `keepPeek`) · `src/issues/issues.ts` (`issuesFor`, `weakestLink`) · `src/tour/tour.ts` (`tourSteps`) · `src/flow/flow.ts` (`flowSteps`, `layoutFlow`) · `src/insights/story.ts` (`storyOf`, `coChange`) · `src/treemap/hotspot.ts` (`hotspotScore`) · `src/neighbourhood/neighbourhood.ts` (`buildNeighbourhood`, `layoutNeighbourhood`) · `src/insights/coverage.ts` (`testedBy`, `testsOf`, `hasTests`) · `src/store/navHistory.ts`, `src/store/bookmarks.ts` · `src/model/query.ts` (`parseQuery`, `runQuery`) · `src/insights/architectureDraft.ts` · `src/insights/readme.ts` (`readmeCandidates`).
+**New pure modules (all with tests):** `src/model/describe.ts` (`describe`, `isInternal`, `hideInternal`) · `src/model/syntax.ts` (`colourLines`) · `src/store/preferences.ts` (`readFlag`, `writeFlag`) · `src/insights/outline.ts` (`outlineOf`, `peekRange`, `peekLines`) · `src/store/peek.ts` (`togglePeekTarget`, `keepPeek`) · `src/issues/issues.ts` (`issuesFor`, `weakestLink`) · `src/tour/tour.ts` (`tourSteps`) · `src/flow/flow.ts` (`flowSteps`, `layoutFlow`) · `src/insights/story.ts` (`storyOf`, `coChange`) · `src/treemap/hotspot.ts` (`hotspotScore`) · `src/neighbourhood/neighbourhood.ts` (`buildNeighbourhood`, `layoutNeighbourhood`) · `src/insights/coverage.ts` (`testedBy`, `testsOf`, `hasTests`) · `src/store/navHistory.ts`, `src/store/bookmarks.ts` · `src/model/query.ts` (`parseQuery`, `runQuery`) · `src/insights/architectureDraft.ts` · `src/insights/readme.ts` (`readmeCandidates`).
 
-**New components:** `src/panels/Issues.tsx`, `Tour.tsx`, `Bookmarks.tsx`, `Peek.tsx`, `Outline.tsx`, `Story.tsx`; `src/flow/Flow.tsx` + `flow.css`; `src/neighbourhood/Neighbourhood.tsx` + css.
+**New components:** `src/panels/Issues.tsx`, `Tour.tsx`, `Bookmarks.tsx`, `Peek.tsx`, `Outline.tsx`, `CodeText.tsx`, `Story.tsx`; `src/flow/Flow.tsx` + `flow.css`; `src/neighbourhood/Neighbourhood.tsx` + css.
 
-**Changed:** `model/views.ts` (`"flow"`, `"neighbourhood"`), `sidebar/icons.tsx` (`VIEW_ICONS` exhaustive; Issues/Tour/Bookmarks icons), `App.tsx` (`viewElement`, panels), `panels/ColourCode.tsx` (legend per new view, Hotspots), `panels/Details.tsx` (Peek, Outline, Story, Changes together, Tested by, README, star), `panels/Search.tsx` + `model/search.ts` (filters), `tree/treeRows.ts`, `tree/TreeRowView.tsx` (`description` on `TreeRow`), `chart/TreeChart.tsx`, `canvas/cards.ts` + `Card.tsx`/`Row.tsx` (tooltip, public only, zoom class), `model/sharding.ts` (`hasUnloadedShards`), `canvas/view.ts` (`zoomLevel`), `treemap/treemap.ts` (`TreemapColour` adds `"hotspots"`), `store/viewerStore.ts` (`showDescriptions`, `publicOnly`, `peek`, `tour`, `navHistory`, `bookmarks`, `setView` reveal for the two new views, Esc order), sidebar Display/Explore groups, `canvas.css`.
+**Changed:** `model/views.ts` (`"flow"`, `"neighbourhood"`), `sidebar/icons.tsx` (`VIEW_ICONS` exhaustive; Issues/Tour/Bookmarks icons), `App.tsx` (`viewElement`, panels), `panels/ColourCode.tsx` (legend per new view, Hotspots), `panels/Details.tsx` (Peek, Outline, Story, Changes together, Tested by, README, star), `panels/Search.tsx` + `model/search.ts` (filters), `tree/treeRows.ts`, `tree/TreeRowView.tsx` (`description` on `TreeRow`), `chart/TreeChart.tsx`, `canvas/cards.ts` + `Card.tsx`/`Row.tsx` (tooltip, public only, zoom class), `panels/SourcePreview.tsx` and `panels/Peek.tsx` (lines drawn through `CodeText`), `model/sharding.ts` (`hasUnloadedShards`), `canvas/view.ts` (`zoomLevel`), `treemap/treemap.ts` (`TreemapColour` adds `"hotspots"`), `store/viewerStore.ts` (`showDescriptions`, `publicOnly`, `peek`, `tour`, `navHistory`, `bookmarks`, `setView` reveal for the two new views, Esc order), sidebar Display/Explore groups, `canvas.css`.
 
 **Types:**
 ```ts
@@ -135,6 +144,9 @@ Node's runner on pure modules (`npm test`); React components have no DOM tests i
 | R8, R9 | unit | `model/describe.test.ts`, `tree/treeRows.test.ts`, `canvas/cards.test.ts` | `isInternal`; hidden rows; pinned internal stays; undefined `exported` stays |
 | R10–R12 | unit + manual | `insights/outline.test.ts`, `store/peek.test.ts` | `peekRange`/`peekLines` clamp at 1 and file end; one peek at a time, closes on pin or map change; the read, the reasons and Esc manual |
 | R13, R14 | unit | `insights/outline.test.ts` | order, usedBy distinct sources, none, 200 cap |
+| R50–R53 | unit + manual | `model/syntax.test.ts` | token kinds per language; joined tokens equal the input; unknown language and unfinished constructs; multi-line spans; the look is manual |
+| R54 | unit | `sidebar/contrast.test.ts` | each syntax variable ≥ 4.5 in all themes |
+| R55 | manual | — | Peek draws its lines with `panels/CodeText.tsx`; checked by `tsc`, `vite build` and by use |
 | R15–R24 | unit | `issues/issues.test.ts` | each section on a fixture; weakest link rules; ties; percentile; shard note; 3,000-chain |
 | R25–R28 | unit | `tour/tour.test.ts` | order, dedupe, skipped groups, empty |
 | R29–R34 | unit | `flow/flow.test.ts` | ordering by `at.line`, back-edge, caps, depth, determinism, empty cases, lanes ≤ 8 |
@@ -177,6 +189,9 @@ Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript 
 | README | INFERRED | Only the three fixed names are tried, via the existing command | `source.rs` reads any confined text file | A README under another name is missed |
 | Peek placement | OBSERVED | Peek is one floating box over the canvas holding a `PeekTarget`; a virtualised row cannot grow | `panels/Peek.tsx`, `store/peek.ts` | You may expect it inside the row |
 | Descriptions by view | OBSERVED | File tree rows, Tree diagram sub-line (replaces loc and badges, cut at 30 characters, full text in the tooltip) and card tooltips; Nested only follows Public only | `chart/TreeChart.tsx`, `nested/NestedView.tsx` | You may want them in Nested too |
+| Meaning of "formatting" | INFERRED | Colouring only; the code is never re-indented or rewritten | Request: "syntax formatting when seeing the code on Sources right tab" | You may want re-indentation too |
+| Where | EXPLICIT | The Source tab of the side panel and the Peek box | Request; approval of OQ 7 | — |
+| Method | EXPLICIT | A small hand-written tokenizer (`model/syntax.ts`), no dependency | Approval of OQ 4 | Approximate on rare cases (regular expressions, nested templates) |
 
 ## Pitfalls
 
@@ -190,6 +205,7 @@ Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript 
 - Big maps: all builders iterative and memoised per map; no per-render recomputation.
 - `localStorage` can throw: wrap reads and writes as `theme.ts` does.
 - The architecture draft and Peek show map and source text: fence and render as text; no absolute repo paths (as `claudeBrief`).
+- The Source tab shows a slice: if it starts inside a block comment or multi-line string, the colouring cannot know and may be wrong for those lines.
 - Public only must not hide the item the user has pinned or is reading (R9).
 
 ## Open Questions
@@ -197,9 +213,10 @@ Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript 
 1. **[NEEDS CLARIFICATION]** Compare two maps (#20, a stated non-goal): lift the non-goal and spec it as its own milestone? (Recommended: later, after M28.)
 2. **[NEEDS CLARIFICATION]** SVG export (and saving the draft to a file) needs a save dialog and a new write command to a path you choose. Allow it? (Recommended: yes, as a separate small milestone; M33 stays copy-only.)
 3. **[NEEDS CLARIFICATION]** Listing `docs/` and ADR files next to a part needs a new read-only, confined Rust command (directory listing). Allow it? (Recommended: yes.)
-4. **[NEEDS CLARIFICATION]** Syntax highlighting (#21): a small hand-written tokenizer for a few languages, or a dependency? (Recommended: skip until the view is used more.)
+4. Resolved (2026-12-02): hand-written tokenizer, no dependency.
 5. **[NEEDS CLARIFICATION]** Authors, every call site per edge, data-flow edges (#22) need generator changes: raise them with the generator's owner? Not done here.
 6. Defaults: Descriptions on and Public only off (R5, R8), and the milestone order M24 → M33: change any?
+7. Resolved (2026-12-02): Peek is coloured too (R55); no other languages yet.
 
 ## Change log
 
@@ -207,3 +224,8 @@ Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript 
 - 2026-12-02: R11 narrowed (approved): "open in editor" only where there is a location and a repo folder. R1 (Outline on sharded maps) and R2 (contrast) are open: `progress.md` T71, T72.
 - 2026-12-02: R2 tightened after your use test (gray text in light palettes); muted colours changed in `canvas.css`, plus Sepia and Solarized `--text`.
 - 2026-12-02: R1 extended for sharded maps (T72, approved): `hasUnloadedShards` in `model/sharding.ts`; Insights `partial` now means any shard is unloaded.
+- 2026-12-02: added M25.5 (R50–R54, syntax colouring in the Source tab) at your request; replaces blocked item #21. Status back to Draft.
+- 2026-12-02: M25.5 approved: OQ 4 and OQ 7 resolved, R55 added.
+- 2026-12-02: M25.5 built (`model/syntax.ts`, `panels/CodeText.tsx`).
+- 2026-12-02: your decision: M24, M25 and M25.5 are done; their open checks and fixes moved to M35 (T70, T73, T79–T82).
+- 2026-12-03: M25.5 consolidated: technical sync only (R55 test row, changed files).

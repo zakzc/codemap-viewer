@@ -27,8 +27,9 @@ A Tauri 2 + React + TypeScript desktop app that opens a codemap file and lets yo
 | Insights + Claude brief | M21 | Built, checked by you in the app |
 | UI improvements: richer File tree, Nested click-to-focus, Tree diagram view | M22 | Built, checked by you in the app |
 | Themes: Dark, Light, Solarized, Sepia + dotted background | M23 | Built, checked by you in the app |
-| Descriptions and Public only (Spec 6, `specs/understanding-improvements/`) | M24 | Built, not yet checked in the app |
-| Call-site Peek and file Outline (Spec 6) | M25 | Built, not yet checked in the app |
+| Descriptions and Public only (Spec 6, `specs/understanding-improvements/`) | M24 | Done; on-screen check pending (`progress.md` M35) |
+| Call-site Peek and file Outline (Spec 6) | M25 | Done; on-screen check pending (`progress.md` M35) |
+| Syntax colouring in the Source tab and Peek (Spec 6) | M25.5 | Done; on-screen check pending (`progress.md` M35) |
 
 ## Scope
 
@@ -61,6 +62,7 @@ The top toolbar becomes a left sidebar like `docs/Refs/SideBarLayout.png`: **exp
 - **Maps:** Open codemap…; Open recent (last 10, file name + folder, Clear recent; inline list when expanded, flyout when collapsed).
 - **View:** one item per view, the current one highlighted (`aria-current`).
 - **Explore:** Search (field; collapsed icon expands and focuses it; `/` and ⌘K work), Overview, Features, Tools (inline when expanded, flyout when collapsed; disabled with a hint when the map has none).
+- **Syntax colouring (M25.5):** the Source tab and Peek colour comments, strings, numbers and keywords in TypeScript, JavaScript and Python (`--syn-*` per theme); the text is never changed; other languages are plain. Hand-written, so approximate on rare cases, and a snippet that starts inside a block comment can be miscoloured.
 - **Peek and Outline:** every connection in Details and every relation row in the File tree has **Peek**: up to 9 source lines around the first place the relationship appears, in a floating box (closed by ✕, Esc first, another Peek, or a change of pin); without a location or repo folder it says why. A pinned file's Details lists its **Outline**: symbols in source order with kind, exported mark, line range, used-by count and description (first 200). While any shard is unloaded, the Outline and the incoming connections say they cover loaded shards only.
 - **Display:** Include Libraries, Descriptions (default on), Public only (default off), Color code (toggles; the two new ones are remembered). A description is the first sentence of `note`, else `doc`; Public only hides symbols with `exported === false` (the pinned one stays) in the Component cards, File tree, Tree diagram and Nested view.
 - **Footer:** map info (project, nodes, edges, skipped, `loading <shard>…`). The **Dark | Light | Solarized | Sepia** switch (round arrow swatch per theme, plus a dotted-background toggle) sits at the top right of the canvas (moves left of the side panel when one is open; the colour-code panel sits under it), not in the sidebar. The theme follows the system (Light/Dark) until you pick one; Solarized is the dark variant. Theme and dots are remembered (`codemap-viewer.theme`, `codemap-viewer.dots`) and set on `<html data-theme>` / `data-dots` before the first paint.
@@ -90,7 +92,7 @@ Two new sections in Details, below the connection lists, for the pinned item in 
 ```
 src/
   model/      types, loader (guards, pruning), indexes, resolve (nearest visible, merged lines), shards, sharding,
-              history, search, features, libraries, overview, palette, describe, recent, views  (pure TS, no UI imports)
+              history, search, features, libraries, overview, palette, describe, syntax, recent, views (pure TS, no UI imports)
   highlight/  selection (pinned only), traverse (Path/Direct, before/after, ancestors), lens, loadPath    (pure)
   layout/     elk.worker, elkClient, layout, geometry (the Render tree has its own ELK graph in `render/`)
   store/      viewerStore (one store, useSyncExternalStore), openCards, preferences (remembered on/off flags), peek (open/close rules)
@@ -99,7 +101,7 @@ src/
   tree/       treeRows, relations, items, guides, keys, libraryLinks (pure); TreeView, TreeRowView, RelationRows, Breadcrumb
   nested/     nestedBoxes (+ clickAction, pure), NestedView
   chart/      chartLayout (pure), TreeChart                                                  (M22)
-  panels/     Search, Details, SourcePreview, CommitPanel, LensPanel, LensMenus, Overview, ColourCode, RecentMaps, Insights, Outline, Peek
+  panels/     Search, Details, SourcePreview, CommitPanel, LensPanel, LensMenus, Overview, ColourCode, RecentMaps, Insights, Outline, Peek, CodeText
   sidebar/    Sidebar, SidebarGroup, SidebarItem, SidebarMenu, ThemeSwitch, icons, layout + theme (pure), useSidebarCollapsed, useTheme
   render/     renderGraph, renderLayout, roles (pure); RenderTree, useRenderLayout           (M17)
   graph/      arcs, scc (pure); Dependencies                                                  (M18)

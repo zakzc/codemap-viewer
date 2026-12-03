@@ -51,7 +51,7 @@ Principle: **logic is pure and tested** (builders, layouts, highlight, insights)
 - `indexes.ts`: `childrenByParent`, `outgoing`, `incoming`, `ancestors` (stops at a missing parent or a cycle).
 - `shards.ts`, `sharding.ts`: a map can be a manifest plus `shards/`. `loadCodemap(readFile)`, `readShard`, `mergeShard` (immutable), `needsShard`, `unloadedShardOf`, `hasUnloadedShards` (any shard missing: Outline, Details and Insights then say incoming counts may be incomplete), `linkEdges` (loaded edges plus rollup stand-ins for unloaded shards).
 - `resolve.ts`: `nearestVisible`, `resolveLines` (merge edges to the nearest visible item, sum counts, drop self-loops), `lineKey`.
-- Also: `history.ts` (commit search, `commitsTouching`), `search.ts` (fuzzy), `features.ts`, `libraries.ts`, `overview.ts`, `palette.ts` (language and role colours), `describe.ts` (`describe`: one-line description; `hideInternal`: the Public only predicate, passed as `hide` to `buildCards`/`buildTreeRows`/`childNodes`), `recent.ts`, `views.ts` (`ViewMode`, `VIEWS` registry).
+- Also: `history.ts` (commit search, `commitsTouching`), `search.ts` (fuzzy), `features.ts`, `libraries.ts`, `overview.ts`, `palette.ts` (language and role colours), `describe.ts` (`describe`: one-line description; `hideInternal`: the Public only predicate, passed as `hide` to `buildCards`/`buildTreeRows`/`childNodes`), `syntax.ts` (`colourLines`: hand-written tokenizer for TypeScript/JavaScript and Python), `recent.ts`, `views.ts` (`ViewMode`, `VIEWS` registry).
 
 ## State (`src/store/`)
 
@@ -87,7 +87,7 @@ Common building blocks: `canvas/useViewport.ts` + `viewport.ts` (pan, wheel, pin
 ## Panels and chrome
 
 - `sidebar/`: expanded and icon-only layout, groups Maps / View / Explore / Display, recent maps, footer info. State in `localStorage`: `codemap-viewer.sidebar-collapsed`. `ThemeSwitch.tsx` (top right of the canvas) + `useTheme.ts` set `<html data-theme>` (dark, light, solarized, sepia) and `data-dots` before first paint; keys `codemap-viewer.theme`, `codemap-viewer.dots`; follows the system until a choice is made.
-- `panels/`: `Details` (pinned item; tabs Details/Source), `Insights` (facts + "Ask Claude" brief), `Outline` (a file's symbols, `insights/outline.ts`), `Peek` (lines around an edge's `at`, via `read_source_lines`), `CommitPanel`, `LensPanel`, `Overview` (language bar and parts from `notes`), `Search` (code and commits, `/` or ⌘K), `SourcePreview`, `RecentMaps`, `LensMenus`.
+- `panels/`: `Details` (pinned item; tabs Details/Source), `Insights` (facts + "Ask Claude" brief), `Outline` (a file's symbols, `insights/outline.ts`), `Peek` (lines around an edge's `at`, via `read_source_lines`), `CommitPanel`, `LensPanel`, `Overview` (language bar and parts from `notes`), `Search` (code and commits, `/` or ⌘K), `SourcePreview`, `CodeText` (one coloured source line, used by `SourcePreview` and `Peek`), `RecentMaps`, `LensMenus`.
 - `insights/insights.ts` (`insightsFor`, `insightLines`) and `insights/brief.ts` (`claudeBrief`): pure; nothing is sent anywhere; map strings are fenced as data; no absolute paths; source only if the box is ticked.
 
 ## Rust side (`src-tauri/src/`)

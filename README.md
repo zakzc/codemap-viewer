@@ -55,7 +55,7 @@ The app bundle is written to `src-tauri/target/release/bundle/`.
 
 ## Sidebar
 
-**Peek** (on a connection in Details or under the pinned File tree row) shows the code where one thing uses another; a pinned file also lists its **Outline**. Peek needs the repo folder (Source tab).
+**Peek** (on a connection in Details or under the pinned File tree row) shows the code where one thing uses another; a pinned file also lists its **Outline**. Peek needs the repo folder (Source tab). The Source tab and Peek colour TypeScript, JavaScript and Python.
 
 All commands are in the left sidebar, in groups: **Maps** (Open codemap…, Open recent: the last 10 maps), **View**, **Explore** (Search, Overview, Features, Tools), **Display** (Include Libraries, Descriptions: a one-line note or doc on File tree rows, Tree diagram boxes and card tooltips; Public only: hides symbols the code marks as not exported; Color code), with the map info at the foot. The **Dark | Light | Solarized | Sepia** switch (with a dotted-background toggle) is at the top right of the canvas (it moves left when the side panel is open). The toggle at the top collapses it to icons only (names show as tooltips); the choice is remembered.
 

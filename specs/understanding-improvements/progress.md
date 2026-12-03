@@ -8,8 +8,9 @@ Spec: [spec.md](spec.md) · Starts after M23 · Status markers: `[ ]` not starte
 
 | M | Scope | Status |
 |---|---|---|
-| M24 | Descriptions, public only | Built (2026-12-02); look not yet checked by you |
-| M25 | Peek, outline | Built (2026-12-02); not yet checked by you |
+| M24 | Descriptions, public only | Done (2026-12-02); on-screen check in M35 |
+| M25 | Peek, outline | Done (2026-12-02); on-screen check in M35 |
+| M25.5 | Source syntax colouring | Done (2026-12-02); on-screen check in M35 |
 | M26 | Issues panel | Not started |
 | M27 | Start here | Not started |
 | M28 | Flow view | Not started |
@@ -18,9 +19,10 @@ Spec: [spec.md](spec.md) · Starts after M23 · Status markers: `[ ]` not starte
 | M31 | Tests ↔ code | Not started |
 | M32 | Back/forward, bookmarks, query bar | Not started |
 | M33 | Architecture draft, README | Not started |
-| M34 | Compare maps, SVG export, docs listing, highlighting, generator data | BLOCKED (spec Open Questions 1–5) |
+| M34 | Compare maps, SVG export, docs listing, generator data | BLOCKED (spec Open Questions 1–5) |
+| M35 | Pending checks and fixes | Not started; done last |
 
-Next: M26, T16 (M24 and M25 wait for your check in the real app).
+Next: M26, T16. M35 comes after the other open milestones.
 
 ## Tasks
 
@@ -33,7 +35,7 @@ M24 — Descriptions and public API
 * [x] T5 (R8, R9): failing tests then implementation for cards in `src/canvas/cards.test.ts` / `cards.ts`. Verify: `node --test src/canvas/cards.test.ts`
 * [x] T6 (R5, R6, R7): UI: `tree/TreeRowView.tsx`, `chart/TreeChart.tsx` (one clamped line, `NODE_H` unchanged), card/row `title`, CSS. Verify: `npx tsc --noEmit && npm run build`
 * [x] T7 (R5, R8): Display-group toggles **Descriptions** and **Public only** in the sidebar; Nested uses the same row builder. Verify: `npx tsc --noEmit && npm test`
-* [~] T8 (R1–R3, R5–R9): data-driven script on a real map (rows, counts); the four themes by use. Verify: script output; you test on screen (script done; your on-screen check of the four themes is open)
+* [x] T8 (R1–R3, R5–R9): data-driven script on a real map (rows, counts). Verify: script output (the on-screen part is now T79)
 * [x] T9 (—): milestone review (tests, security), sync root `spec.md`, `progress.md`, `docs/architecture.md`. Verify: `npm test`
 * [x] T71 (R2): palette text colours readable (4.5:1 all themes; muted 7:1 in Light and Sepia). Verify: `node --test src/sidebar/contrast.test.ts`
 
@@ -46,7 +48,14 @@ M25 — Peek and outline
 * [x] T14 (R11, R12, R1): failing-then-passing tests for the store rules where pure (close on pin change, one open at a time). Verify: `npm test`
 * [x] T15 (—): milestone review and doc sync. Verify: `npm test`
 * [x] T72 (R1): sharded maps no longer claim complete incoming counts (Outline and Details notes; Insights warns and says "Nothing loaded so far depends on it."). Verify: `node --test src/model/shards.test.ts src/insights/insights.test.ts`
-* [ ] T73 (R1): check whether Insights' "A → B, never the reverse." can be wrong while a shard is unloaded (from reading the code, not reproduced). Verify: failing test first, or record why it cannot happen
+
+M25.5 — Source syntax colouring
+
+* [x] T74 (R50–R53): failing tests in `src/model/syntax.test.ts`
+* [x] T75 (R50–R53): `src/model/syntax.ts`
+* [x] T76 (R54): contrast tests for the syntax variables
+* [x] T77 (R50–R52, R54, R55): colour variables, coloured Source tab and Peek (`panels/CodeText.tsx`); on-screen check is T81
+* [x] T78 (—): milestone review and doc sync
 
 M26 — Issues panel
 
@@ -125,13 +134,21 @@ M34 — Blocked (no work until the spec Open Questions are answered)
 * [ ] T64 BLOCKED (OQ 1): compare two maps
 * [ ] T65 BLOCKED (OQ 2): SVG export and saving the draft (new write command)
 * [ ] T66 BLOCKED (OQ 3): list `docs/` and ADR files (new read-only command)
-* [ ] T67 BLOCKED (OQ 4): syntax highlighting
+* T67 Removed (syntax highlighting is now M25.5, T74–T78)
 * [ ] T68 BLOCKED (OQ 5): generator data (authors, all call sites, data flow)
+
+M35 — Pending checks and fixes (done last)
+
+* [ ] T70 (R2): the four themes checked in the real app by you. Verify: you check
+* [ ] T73 (R1): check whether Insights' "A → B, never the reverse." can be wrong while a shard is unloaded (from reading the code, not reproduced). Verify: failing test first, or record why it cannot happen
+* [ ] T79 (R2, R5–R9): you check Descriptions, Public only and the four themes in the real app (carried from T8). Verify: you check
+* [ ] T80 (R10–R14): you check Peek with a repo folder set, Outline and Esc. Verify: you check
+* [ ] T81 (R50–R55): you check the syntax colours in the Source tab and Peek in the four themes (carried from T77). Verify: you check
+* [ ] T82 (R12): move the Esc doc comment in `src/store/viewerStore.ts` back to `escape` and mention Peek. Verify: `npx tsc --noEmit`
 
 ## Final checks (after each milestone and at the end)
 
 * [ ] T69 (R1–R49): `npx tsc --noEmit`, `npm test`, `npm run build` all clean. Verify: the three commands
-* [ ] T70 (R2): the four themes checked in the real app by you. Verify: you check
 
 ## Deviations
 
