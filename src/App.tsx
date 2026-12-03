@@ -14,12 +14,13 @@ import { hideInternal } from "./model/describe.ts";
 import { Peek } from "./panels/Peek.tsx";
 import type { ReactNode } from "react";
 import type { Commit, LoadedMap } from "./model/types.ts";
-import { clearAll, closeCommit, closeIssues, showInDependencies, toggleIssues, closePeek, escape, focusCard, revealAndPin, scrollToNode, setMode, setRepoPath, setView, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, collapseNested, collapseRender, collapseTree, expandNestedLevel, expandRenderAll, expandRenderLevel, expandRows, expandTreeLevel, setDepLevel, drillTreemap, setTreemapColour, isolateNested, isolateTree, toggleCard, toggleNestedNode, toggleRenderNode, toggleTreeNode, toggleDescriptions, toggleKind, toggleLibraries, togglePeek, togglePin, togglePublicOnly, useViewer } from "./store/viewerStore.ts";
+import { clearAll, closeCommit, closeIssues, closeTour, showInDependencies, showTourStep, toggleIssues, toggleTour, closePeek, escape, focusCard, revealAndPin, scrollToNode, setMode, setRepoPath, setView, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, collapseNested, collapseRender, collapseTree, expandNestedLevel, expandRenderAll, expandRenderLevel, expandRows, expandTreeLevel, setDepLevel, drillTreemap, setTreemapColour, isolateNested, isolateTree, toggleCard, toggleNestedNode, toggleRenderNode, toggleTreeNode, toggleDescriptions, toggleKind, toggleLibraries, togglePeek, togglePin, togglePublicOnly, useViewer } from "./store/viewerStore.ts";
 import { findCommit } from "./model/history.ts";
 import { CommitPanel } from "./panels/CommitPanel.tsx";
 import { Details } from "./panels/Details.tsx";
 import { LensPanel } from "./panels/LensPanel.tsx";
 import { Issues } from "./panels/Issues.tsx";
+import { Tour } from "./panels/Tour.tsx";
 import { ColourCode } from "./panels/ColourCode.tsx";
 import { Overview } from "./panels/Overview.tsx";
 import { RecentList } from "./panels/RecentMaps.tsx";
@@ -38,7 +39,7 @@ async function openRecent(path: string): Promise<void> {
 }
 
 function App() {
-  const { map, view, openCards, treeExpanded, treeIsolated, nestedExpanded, nestedIsolated, renderExpanded, depLevel, treemapRoot, treemapColour, kindFilter, focusedCard, includeLibraries, showDescriptions, publicOnly, peek, issuesOpen, selection, mode, activeCommit, lens, loadingShards, repoPath, reveal, error } = useViewer();
+  const { map, view, openCards, treeExpanded, treeIsolated, nestedExpanded, nestedIsolated, renderExpanded, depLevel, treemapRoot, treemapColour, kindFilter, focusedCard, includeLibraries, showDescriptions, publicOnly, peek, issuesOpen, tour, selection, mode, activeCommit, lens, loadingShards, repoPath, reveal, error } = useViewer();
   const notes = map?.manifest.notes;
   const pinnedId = selection.pinned?.id ?? null;
   const hide = useMemo(() => hideInternal(publicOnly, pinnedId), [publicOnly, pinnedId]);
@@ -226,9 +227,12 @@ function App() {
         loadingShards={loadingShards}
         issuesOpen={issuesOpen}
         onToggleIssues={toggleIssues}
+        tourOpen={tour !== null}
+        onToggleTour={toggleTour}
       />
       <div className={panel === null ? "main" : "main has-panel"}>
         <ThemeSwitch />
+        {map && tour !== null && <Tour map={map} index={tour} onStep={showTourStep} onClose={closeTour} />}
         {map && peek && <Peek projectKey={projectKeyOf(map)} target={peek} repoPath={repoPath} onClose={closePeek} onError={showError} />}
         {map && notes && overviewOpen && (
           <Overview map={map} notes={notes} onShowPart={showPart} onClose={() => setOverviewOpen(false)} />

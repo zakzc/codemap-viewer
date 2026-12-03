@@ -324,3 +324,10 @@ textarea.brief { width: 100%; box-sizing: border-box; font: 12px ui-monospace, M
 .issues .current { font-weight: 600; }
 .issue-detail { display: block; font-size: 12px; }
 .issue-group { font-weight: 600; margin: 6px 0 2px; }
+
+/* Start here: a card over the lower left of the canvas, above the status pill. */
+.tour { position: absolute; left: 12px; bottom: 64px; z-index: 4; width: min(340px, calc(100% - 24px)); max-height: 45%; overflow: auto; padding: 10px 12px; background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); font-size: 13px; }
+.tour p { margin: 8px 0; overflow-wrap: anywhere; }
+.tour-name { font-weight: 600; overflow-wrap: anywhere; }
+.tour-buttons { display: flex; gap: 8px; margin-top: 8px; }
+.tour-buttons button { font: inherit; padding: 3px 12px; }

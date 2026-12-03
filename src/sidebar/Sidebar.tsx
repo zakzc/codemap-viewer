@@ -39,6 +39,8 @@ interface SidebarProps {
   loadingShards: ReadonlySet<string>;
   issuesOpen: boolean;
   onToggleIssues: () => void;
+  tourOpen: boolean;
+  onToggleTour: () => void;
 }
 
 function mapInfo(map: LoadedMap, loading: ReadonlySet<string>): string {
@@ -93,6 +95,7 @@ export function Sidebar(props: SidebarProps) {
             <div className={collapsed ? "sb-search sb-search-hidden" : "sb-search"}>
               <Search map={map} focusToken={searchToken} onShortcut={requestSearch} onPickNode={props.onPickNode} onPickCommit={props.onPickCommit} />
             </div>
+            <SidebarItem icon="compass" label="Start here" collapsed={collapsed} pressed={props.tourOpen} onClick={props.onToggleTour} />
             <SidebarItem icon="overview" label="Overview" collapsed={collapsed} disabledHint={states.overview.hint} onClick={props.onOverview} />
             <SidebarItem icon="issues" label="Issues" collapsed={collapsed} pressed={props.issuesOpen} onClick={props.onToggleIssues} />
             <SidebarMenu icon="features" label="Features" collapsed={collapsed} disabledHint={states.features.hint}>

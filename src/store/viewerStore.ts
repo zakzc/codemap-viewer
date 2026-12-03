@@ -14,6 +14,7 @@ import { readCodemapFile } from "../tauri/commands.ts";
 import { mergeShard, readShard } from "../model/shards.ts";
 import { needsShard, shardsForIds } from "../model/sharding.ts";
 import type { ShardRef } from "../model/types.ts";
+import { tourSteps } from "../tour/tour.ts";
 import { DEFAULT_VIEW } from "../model/views.ts";
 import type { ViewMode } from "../model/views.ts";
 import { initialNestedExpanded } from "../nested/nestedBoxes.ts";
@@ -56,6 +57,8 @@ export interface ViewerState {
   peek: PeekTarget | null;
   /** The Issues panel is open (it takes the side panel). */
   issuesOpen: boolean;
+  /** The step of the "Start here" tour being shown; null = no tour. */
+  tour: number | null;
   /** The clicked item lights its path. */
   selection: Selection;
   mode: HighlightMode;
@@ -74,7 +77,7 @@ export interface ViewerState {
   error: string | null;
 }
 
-let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), treeExpanded: new Set(), treeIsolated: null, nestedExpanded: new Set(), nestedIsolated: null, renderExpanded: null, depLevel: DEFAULT_DEP_LEVEL, treemapRoot: null, treemapColour: "language", focusedCard: null, includeLibraries: false, showDescriptions: readFlag(browserStorage(), DESCRIPTIONS_KEY, true), publicOnly: readFlag(browserStorage(), PUBLIC_ONLY_KEY, false), selection: { pinned: null }, peek: null, issuesOpen: false, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
+let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), treeExpanded: new Set(), treeIsolated: null, nestedExpanded: new Set(), nestedIsolated: null, renderExpanded: null, depLevel: DEFAULT_DEP_LEVEL, treemapRoot: null, treemapColour: "language", focusedCard: null, includeLibraries: false, showDescriptions: readFlag(browserStorage(), DESCRIPTIONS_KEY, true), publicOnly: readFlag(browserStorage(), PUBLIC_ONLY_KEY, false), selection: { pinned: null }, peek: null, issuesOpen: false, tour: null, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
 const listeners = new Set<() => void>();
 
 /** Bumped whenever another map is shown: shard reads that finish later belong to the old map and are dropped. */
@@ -137,7 +140,7 @@ export function useViewer(): ViewerState {
 export function showMap(map: LoadedMap): void {
   epoch += 1;
   inFlight.clear();
-  setState({ ...state, map, view: DEFAULT_VIEW, openCards: initialOpenCards(map), treeExpanded: initialTreeExpanded(map), treeIsolated: null, nestedExpanded: initialNestedExpanded(map), nestedIsolated: null, renderExpanded: null, treemapRoot: null, focusedCard: null, selection: { pinned: null }, activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, error: null, issuesOpen: false });
+  setState({ ...state, map, view: DEFAULT_VIEW, openCards: initialOpenCards(map), treeExpanded: initialTreeExpanded(map), treeIsolated: null, nestedExpanded: initialNestedExpanded(map), nestedIsolated: null, renderExpanded: null, treemapRoot: null, focusedCard: null, selection: { pinned: null }, activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, error: null, issuesOpen: false, tour: null });
 }
 
 export function showError(error: string): void {
@@ -399,6 +402,7 @@ export function closePeek(): void {
 
 export function escape(): void {
   if (state.peek !== null) closePeek();
+  else if (state.tour !== null) closeTour();
   else if (state.activeCommit !== null) setState({ ...state, activeCommit: null });
   else if (state.lens !== null) setState({ ...state, lens: null });
   else if ((state.view === "tree" || state.view === "chart") && state.treeIsolated !== null) setState({ ...state, treeIsolated: null });
@@ -528,6 +532,29 @@ export function showInDependencies(id: NodeId): void {
   setDepLevel("file");
   setView("deps");
   revealAndPin(id);
+}
+
+/** Opens the tour on its first step, or closes it. */
+export function toggleTour(): void {
+  const { map, tour } = state;
+  if (tour !== null) {
+    closeTour();
+    return;
+  }
+  if (!map) return;
+  setState({ ...state, tour: 0 });
+  const first = tourSteps(map)[0];
+  if (first !== undefined) revealAndPin(first.id);
+}
+
+export function showTourStep(index: number, id: NodeId): void {
+  setState({ ...state, tour: index });
+  revealAndPin(id);
+}
+
+/** Closes the tour; what it pinned stays pinned. */
+export function closeTour(): void {
+  if (state.tour !== null) setState({ ...state, tour: null });
 }
 
 export function setRepoPath(repoPath: string | null): void {
