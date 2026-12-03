@@ -113,6 +113,16 @@ test("an unloaded shard anywhere makes the counts partial and softens 'nothing d
   assert.equal(insightsFor(id, { ...sharded, loadedShards: new Set(["s"]) })!.partial, false);
 });
 
+test("with a shard unloaded, a one-way pair is not claimed to be never reversed", async () => {
+  const map = await load();
+  const whole = insightLines(insightsFor("dir:ctl", map)!).find((l) => l.includes("never the reverse"))!;
+  const pair = whole.slice(0, whole.indexOf(","));
+  const sharded = { ...map, manifest: { ...map.manifest, shards: [{ id: "s", root: "dir:data", path: "s.json" }] }, loadedShards: new Set<string>() } as typeof map;
+  const lines = insightLines(insightsFor("dir:ctl", sharded)!);
+  assert.ok(!lines.some((l) => l.includes("never the reverse")));
+  assert.ok(lines.includes(`${pair}; no link back among what is loaded.`));
+});
+
 test("insightLines: a sentence per non-empty fact, none for empty ones, singular and plural", async () => {
   const map = await load();
   const lines = insightLines(insightsFor("dir:ctl", map)!);

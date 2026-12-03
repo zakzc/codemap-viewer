@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadFixture } from "../model/fixtures.ts";
-import { LIBRARIES_ID, breadcrumb, selectionKindOf, buildTreeRows, initialTreeExpanded, revealInTree, revealManyInTree, sizeRatio } from "./treeRows.ts";
+import { LIBRARIES_ID, breadcrumb, selectionKindOf, buildTreeRows, folderIconOf, initialTreeExpanded, revealInTree, revealManyInTree, sizeRatio } from "./treeRows.ts";
 
 const nodes = [
   { id: "project:", kind: "project", name: "demo", parent: null },
@@ -162,4 +162,14 @@ test("a hide predicate drops those rows and does not count them as children", as
   assert.deepEqual(ids(rows), ["project:", "file:a.ts", "sym:a#p", "file:b.ts"]);
   assert.equal(rows.find((row) => row.id === "file:b.ts")?.canExpand, false);
   assert.deepEqual(ids(buildTreeRows(map, open, {})).length, 6);
+});
+
+test("folderIconOf: project, packages and directories get a folder, open only when expanded; nothing else does", () => {
+  for (const kind of ["project", "package", "directory"] as const) {
+    assert.equal(folderIconOf({ kind, expanded: false }), "folder");
+    assert.equal(folderIconOf({ kind, expanded: true }), "folder-open");
+  }
+  for (const kind of ["file", "function", "component", "external", "libraries", "library-group"] as const) {
+    assert.equal(folderIconOf({ kind, expanded: true }), null, kind);
+  }
 });

@@ -410,7 +410,6 @@ export function clearAll(): void {
   setState({ ...state, selection: { ...state.selection, pinned: null }, focusedCard: null, activeCommit: null, lens: null });
 }
 
-/** Esc: closes the commit view, then the lens, then the tree isolation, else leaves the focus view (and its pin), else clears the pin. */
 export function togglePeek(target: PeekTarget): void {
   setState({ ...state, peek: togglePeekTarget(state.peek, target) });
 }
@@ -419,6 +418,7 @@ export function closePeek(): void {
   if (state.peek !== null) setState({ ...state, peek: null });
 }
 
+/** Esc: closes Peek, then the tour, the commit view, the lens and the tree or nested isolation, else leaves the focus view (and its pin), else clears the pin. */
 export function escape(): void {
   if (state.peek !== null) closePeek();
   else if (state.tour !== null) closeTour();

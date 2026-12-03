@@ -49,6 +49,12 @@ export function selectionKindOf(kind: TreeRowKind): "row" | "card" {
 
 const FOLDER_KINDS: ReadonlySet<NodeKind> = new Set(["project", "package", "directory"]);
 
+/** The icon of a folder row (project, package or directory), open when its contents are listed; null for every other row. */
+export function folderIconOf({ kind, expanded }: Pick<TreeRow, "kind" | "expanded">): "folder" | "folder-open" | null {
+  if (!(FOLDER_KINDS as ReadonlySet<string>).has(kind)) return null;
+  return expanded ? "folder-open" : "folder";
+}
+
 /** Same first view as the cards: the project and its packages open. */
 export function initialTreeExpanded(map: LoadedMap): Set<NodeId> {
   return initialOpenCards(map);

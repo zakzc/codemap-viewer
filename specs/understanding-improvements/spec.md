@@ -28,7 +28,7 @@ Status: Approved (M24–M29 built) · Last updated: 2026-12-03 · Continues from
 
 Common to all: no throw on missing data (R1); every colour from the CSS variables, readable in all four themes (R2); map text is rendered as text (R3).
 
-- **R1** IF the data a feature needs is missing (no `doc`, no `history`, no `at`, no `tests` edges, no repo folder, unloaded shard), THEN the feature SHALL show nothing or a one-line explanation, never an error, and SHALL NOT claim a result it cannot know (for example "0 tests"). WHILE any shard is unloaded, the Outline and Details' incoming connections SHALL say they cover loaded shards only, and Insights SHALL warn that counts may be incomplete and say "Nothing loaded so far depends on it." instead of "Nothing in the map depends on it."
+- **R1** IF the data a feature needs is missing (no `doc`, no `history`, no `at`, no `tests` edges, no repo folder, unloaded shard), THEN the feature SHALL show nothing or a one-line explanation, never an error, and SHALL NOT claim a result it cannot know (for example "0 tests"). WHILE any shard is unloaded, the Outline and Details' incoming connections SHALL say they cover loaded shards only, and Insights SHALL warn that counts may be incomplete say "Nothing loaded so far depends on it." instead of "Nothing in the map depends on it.", and end a one-way pair with "no link back among what is loaded." instead of "never the reverse."
 - **R2** The new controls and marks SHALL use CSS variables only and keep text contrast ≥ 4.5:1 in Dark, Light, Solarized and Sepia; in Light and Sepia muted text SHALL reach 7:1 on the page and on cards.
 - **R3** Strings from the codemap or the source SHALL be rendered as text, never as markup.
 
@@ -258,3 +258,4 @@ Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript 
 - 2026-12-03: M28 built (`flow/`); R33 extended for maps with no call-like links (R1); `keepFlowRoot`, `noCallsNote` and `FlowResult` added.
 - 2026-12-03: M28 consolidated: technical sync (test table, store fields); T31 open.
 - 2026-12-03: M29 built (`insights/story.ts`, `panels/Story.tsx`, `treemap/hotspot.ts`).
+- 2026-12-03: M35 (T73): R1 extended: a one-way pair is not claimed as "never the reverse" while a shard is unloaded.

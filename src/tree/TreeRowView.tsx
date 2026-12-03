@@ -5,9 +5,10 @@ import { rowClasses } from "../canvas/interaction.ts";
 import { sideLabel } from "../canvas/Row.tsx";
 import { BASE_PAD, INDENT, LINE_X } from "./guides.ts";
 import type { Guide } from "./guides.ts";
+import { Icon } from "../sidebar/icons.tsx";
 import { layerOf } from "../layers/layers.ts";
 import type { NodeKind } from "../model/types.ts";
-import { selectionKindOf } from "./treeRows.ts";
+import { folderIconOf, selectionKindOf } from "./treeRows.ts";
 import type { TreeRow } from "./treeRows.ts";
 
 const ISOLATABLE = new Set(["project", "package", "directory", "file"]);
@@ -72,6 +73,7 @@ export const TreeRowView = memo(function TreeRowView({ row, showDescription, y, 
   if (row.depth <= 1 && (row.kind === "project" || row.kind === "package")) classes.push("tree-top");
   const tag = tagFor(row.kind);
   const ext = row.kind === "file" ? extensionOf(row.name) : null;
+  const folderIcon = folderIconOf(row);
   const marks = [order === undefined ? "" : `#${order}`, row.hasNote ? "✎" : "", ...row.badges, linked === undefined ? "" : `${linked} linked`].filter(Boolean).join(" ");
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
@@ -112,6 +114,7 @@ export const TreeRowView = memo(function TreeRowView({ row, showDescription, y, 
       ) : (
         <span className="tree-chevron" aria-hidden="true" />
       )}
+      {folderIcon !== null && <span className="tree-folder" aria-hidden="true"><Icon name={folderIcon} /></span>}
       {row.languageColour !== undefined && ext === null && <span className="tree-lang" aria-hidden="true" style={{ background: row.languageColour }} />}
       {ext !== null && (
         <span className="tree-ext" aria-hidden="true" style={row.languageColour === undefined ? undefined : { "--lang": row.languageColour } as React.CSSProperties}>{ext}</span>

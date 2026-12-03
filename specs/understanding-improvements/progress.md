@@ -8,23 +8,23 @@ Spec: [spec.md](spec.md) · Starts after M23 · Status markers: `[ ]` not starte
 
 | M | Scope | Status |
 |---|---|---|
-| M24 | Descriptions, public only | Done (2026-12-02); on-screen check in M35 |
-| M25 | Peek, outline | Done (2026-12-02); on-screen check in M35 |
-| M25.5 | Source syntax colouring | Done (2026-12-02); on-screen check in M35 |
-| M26 | Issues panel | Done (2026-12-03); on-screen check in M35; commit `a7050c2` |
-| M27 | Start here | Done (2026-12-03); on-screen check in M35; commit `c536b9a` |
-| M28 | Flow view | Partial (2026-12-03): built, tests pass; T31 (your on-screen check) open; commit `35e1410` |
-| M29 | Story, changes-together, Hotspots | Done (2026-12-03); on-screen check in M35; commit `49acc85` |
+| M24 | Descriptions, public only | Done (2026-12-02); checked by you (M35) |
+| M25 | Peek, outline | Done (2026-12-02); checked by you (M35) |
+| M25.5 | Source syntax colouring | Done (2026-12-02); checked by you (M35) |
+| M26 | Issues panel | Done (2026-12-03); checked by you (M35); commit `a7050c2` |
+| M27 | Start here | Done (2026-12-03); checked by you (M35); commit `c536b9a` |
+| M28 | Flow view | Done (2026-12-03): checked by you; commit `35e1410` |
+| M29 | Story, changes-together, Hotspots | Done (2026-12-03); checked by you (M35); commit `49acc85` |
 | M30 | Neighbourhood view, semantic zoom | Not started |
 | M31 | Tests ↔ code | Not started |
 | M32 | Back/forward, bookmarks, query bar | Not started |
 | M33 | Architecture draft, README | Not started |
 | M34 | Compare maps, SVG export, docs listing, generator data | BLOCKED (spec Open Questions 1–5) |
-| M35 | Pending checks and fixes | Not started; done last |
+| M35 | Pending checks and fixes | Done (2026-12-03): fixes (T73, T82); checked by you |
 
 Open mismatches (R23–R38): Spec 6 Open Question 8.
 
-Next: M28, T31, then M30, T40. M35 comes after the other open milestones.
+Next: M30, T40.
 
 ## Tasks
 
@@ -82,7 +82,7 @@ M28 — Flow view
 * [x] T28 (R29–R31, R33, R34): implement `flowSteps` iteratively. Verify: `node --test src/flow/flow.test.ts`
 * [x] T29 (R29, R33): failing then passing tests for `layoutFlow` (≤ 8 lanes, "+N more files", step rows). Verify: same file
 * [x] T30 (R29–R33): `flow/Flow.tsx` + `flow.css`; register `"flow"` in `model/views.ts`, `VIEW_ICONS`, `App.tsx`, `ColourCode.tsx`, `setView` reveal; click pins, **Make root**. Verify: `npx tsc --noEmit && npm run build`
-* [~] T31 (R30): the "ordered by where each call first appears" note on screen. Verify: you check (the note is in `flow/Flow.tsx`; not seen on screen)
+* [x] T31 (R30): the "ordered by where each call first appears" note on screen. Verify: you check (the note is in `flow/Flow.tsx`; not seen on screen)
 * [x] T32 (—): milestone review and doc sync. Verify: `npm test`
 
 M29 — Story, changes-together, Hotspots
@@ -141,22 +141,24 @@ M34 — Blocked (no work until the spec Open Questions are answered)
 
 M35 — Pending checks and fixes (done last)
 
-* [ ] T70 (R2): the four themes checked in the real app by you. Verify: you check
-* [ ] T73 (R1): check whether Insights' "A → B, never the reverse." can be wrong while a shard is unloaded (from reading the code, not reproduced). Verify: failing test first, or record why it cannot happen
-* [ ] T79 (R2, R5–R9): you check Descriptions, Public only and the four themes in the real app (carried from T8). Verify: you check
-* [ ] T80 (R10–R14): you check Peek with a repo folder set, Outline and Esc. Verify: you check
-* [ ] T81 (R50–R55): you check the syntax colours in the Source tab and Peek in the four themes (carried from T77). Verify: you check
-* [ ] T83 (R15–R23): you check the Issues panel, row clicks and **Show in Dependencies** in the real app. Verify: you check
-* [ ] T84 (R25–R28): you check the **Start here** card, Previous/Next, Esc and its placement in the real app. Verify: you check
-* [ ] T85 (R29–R33): you check the **Flow** view, the ordering note, clicking a step and **Make root** in the real app. Verify: you check
-* [ ] T86 (R35–R38): you check **Story**, **Changes together with** and **Hotspots** in the real app. Verify: you check
-* [ ] T82 (R12): move the Esc doc comment in `src/store/viewerStore.ts` back to `escape` and mention Peek. Verify: `npx tsc --noEmit`
+* [x] T70 (R2): the four themes checked in the real app by you. Verify: you check
+* [x] T73 (R1): Insights' "A → B, never the reverse." could be wrong with a shard unloaded (reproduced by a failing test); it now ends "no link back among what is loaded."
+* [x] T79 (R2, R5–R9): you check Descriptions, Public only and the four themes in the real app (carried from T8). Verify: you check
+* [x] T80 (R10–R14): you check Peek with a repo folder set, Outline and Esc. Verify: you check
+* [x] T81 (R50–R55): you check the syntax colours in the Source tab and Peek in the four themes (carried from T77). Verify: you check
+* [x] T83 (R15–R23): you check the Issues panel, row clicks and **Show in Dependencies** in the real app. Verify: you check
+* [x] T84 (R25–R28): you check the **Start here** card, Previous/Next, Esc and its placement in the real app. Verify: you check
+* [x] T85 (R29–R33): you check the **Flow** view, the ordering note, clicking a step and **Make root** in the real app. Verify: you check
+* [x] T86 (R35–R38): you check **Story**, **Changes together with** and **Hotspots** in the real app. Verify: you check
+* [x] T82 (R12): move the Esc doc comment in `src/store/viewerStore.ts` back to `escape` and mention Peek. Verify: `npx tsc --noEmit`
 
 ## Final checks (after each milestone and at the end)
 
 * [ ] T69 (R1–R49): `npx tsc --noEmit`, `npm test`, `npm run build` all clean. Verify: the three commands
 
 ## Deviations
+
+M35: started before M30–M34 on your request; those stay open.
 
 M26: added a note for maps with no links between files (R1; spec.md R23), found on two of your maps (539 and 196 files, only library edges).
 M26: none of your maps in `myMaps` that load has a `tests` edge, so Untested is hidden on all of them and test files show up under Orphans and Against the layers; T47 cannot be verified on them.

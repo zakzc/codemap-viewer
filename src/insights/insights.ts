@@ -229,7 +229,9 @@ export function insightLines(ins: Insights): string[] {
   if (ins.uses.length > 0) lines.push(`Uses ${groupText(ins.uses)}.`);
   if (ins.libraries.length > 0) lines.push(`Libraries: ${ins.libraries.map((l) => `${l.name} (${l.edges})`).join(", ")}.`);
   if (ins.twoWay.length > 0) lines.push(`Two-way with ${ins.twoWay.join(", ")}.`);
-  for (const pair of ins.oneWay) lines.push(`${pair.from} → ${pair.to}, never the reverse.`);
+  // A link lives in its caller's shard, so with a shard unloaded the reverse one may just not be here yet.
+  const oneWayEnd = ins.partial ? "; no link back among what is loaded." : ", never the reverse.";
+  for (const pair of ins.oneWay) lines.push(`${pair.from} → ${pair.to}${oneWayEnd}`);
   if (ins.signals.entry) lines.push("An entry point.");
   if (ins.signals.hubTag) lines.push("Tagged as a hub: many things depend on it.");
   if (ins.signals.nothingUsesIt) lines.push(ins.partial ? "Nothing loaded so far depends on it." : "Nothing in the map depends on it.");

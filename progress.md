@@ -24,7 +24,7 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 | M11.5 | Click-to-highlight: the path lights on click (pin), not on hover (all views) | **Done** (2026-12-01) |
 | M12 | Views foundation: shared `useInteraction`, `view` in the store, top view buttons (Component view unchanged) | **Done** (2026-12-01) |
 | M13 | File tree: pure model with tests (rows, isolation, relations) | **Done** (2026-12-01) |
-| M13.5 | Recent maps: reopen previously opened codemap files from a menu and the start screen | **Done** (2026-12-01), not tried in a real window |
+| M13.5 | Recent maps: reopen previously opened codemap files from a menu and the start screen | **Done** (2026-12-01), checked by you (M35) |
 | M14 | File tree: UI, windowing, keyboard, highlight, collapse/isolate | **Done** (2026-12-01); checked by you in the app |
 | M15 | File tree: libraries, lenses, search/commit reveal, docs | **Done** (2026-12-01); checked by you in the app |
 | M15.5 | Nested view (concentric boxes, from diagram-design's `nested`) | **Done** (2026-12-01); checked by you in the app |
@@ -36,18 +36,18 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 | M21 | Insights (no AI) in Details + a copy-paste brief for Claude | **Done** (2026-12-01); checked by you in the app |
 | M22 | UI improvements: richer File tree, Nested click-to-focus, Tree diagram view | **Done** (2026-12-01); checked by you in the app |
 | M23 | Themes: Dark, Light, Solarized (dark), Sepia + dotted-background toggle (after Sereia) | **Done** (2026-12-02); checked by you in the app |
-| M24 | Descriptions (one line on rows/boxes/tooltips) and Public only; first milestone of Spec 6 (`specs/understanding-improvements/`) | **Done** (2026-12-02): built, tests pass; on-screen check moved to M35 |
-| M25 | Call-site Peek and file Outline (Spec 6) | **Done** (2026-12-02): built, tests pass; on-screen check moved to M35 |
-| M25.5 | Syntax colouring in the Source tab and Peek (Spec 6) | **Done** (2026-12-02): built, tests pass; on-screen check moved to M35 |
-| M26 | Issues panel (Spec 6) | **Done** (2026-12-03): built, tests pass; on-screen check in M35; commit `a7050c2` |
-| M27 | "Start here" tour (Spec 6) | **Done** (2026-12-03): built, tests pass; on-screen check in M35; commit `c536b9a` |
-| M28 | Flow view (Spec 6) | **Partial** (2026-12-03): built, tests pass; ordering note not yet checked on screen (T31); commit `35e1410` |
-| M29 | Story, changes-together, Hotspots (Spec 6) | **Done** (2026-12-03): built, tests pass; on-screen check in M35; commit `49acc85` |
-| M35 | Pending checks and fixes carried over from earlier milestones (done last) | Not started |
+| M24 | Descriptions (one line on rows/boxes/tooltips) and Public only; first milestone of Spec 6 (`specs/understanding-improvements/`) | **Done** (2026-12-02): built, tests pass; checked by you (M35) |
+| M25 | Call-site Peek and file Outline (Spec 6) | **Done** (2026-12-02): built, tests pass; checked by you (M35) |
+| M25.5 | Syntax colouring in the Source tab and Peek (Spec 6) | **Done** (2026-12-02): built, tests pass; checked by you (M35) |
+| M26 | Issues panel (Spec 6) | **Done** (2026-12-03): built, tests pass; checked by you (M35); commit `a7050c2` |
+| M27 | "Start here" tour (Spec 6) | **Done** (2026-12-03): built, tests pass; checked by you (M35); commit `c536b9a` |
+| M28 | Flow view (Spec 6) | **Done** (2026-12-03): checked by you in the app; commit `35e1410` |
+| M29 | Story, changes-together, Hotspots (Spec 6) | **Done** (2026-12-03): built, tests pass; checked by you (M35); commit `49acc85` |
+| M35 | Pending checks and fixes carried over from earlier milestones | **Done** (2026-12-03): fixes done; checked by you in the app |
 
 ## Doing
 
-- M26–M28 are built (2026-12-03); M28 is open until you see its ordering note on screen (T31). M29 is built (2026-12-03); next is M30. M0–M25.5 are done (2026-12-02, your decision); what was still open on them is collected in M35, to be done last. M14–M23 were checked by you in the real app. M10 stays open for the UI items you add after use tests (OQ 21).
+- M0–M29 and M35 are done (2026-12-03, checked by you in the app); next is M30. M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -315,7 +315,9 @@ M23 — Themes (TDD for the pure parts)
 
 M23 code commit: `eb90e9a`
 
-Use-test fix (2026-12-02): theme switch moved from the top right to the top center of the canvas (centered left of the side panel when open); the row notice moved down to clear it. On-screen check open.
+Use-test fix (2026-12-03): File tree folder rows (project, package, directory) have a filled folder icon, open or closed (`folderIconOf`, 1 test; 273 pass, `tsc` and build clean; security: decorative icon, no new input or dependency; checked by you).
+
+Use-test fix (2026-12-02): theme switch moved from the top right to the top center of the canvas (centered left of the side panel when open); the row notice moved down to clear it. Checked by you.
 
 M24 — Descriptions and Public only (Spec 6, TDD for the pure parts)
 
@@ -369,7 +371,7 @@ M28 — Flow view (Spec 6, TDD for the pure parts)
 
 * [x] Test + `flow/flow.ts`: `flowSteps` (source order, kinds, depth 6, 60 steps, back-edges, determinism, empty), `layoutFlow` (8 lifelines), root rule, no-calls note, 13 tests (T27–T29)
 * [x] `flow/Flow.tsx`, view registered with icon, legend, store root and **Make root** (T30)
-* [~] The "ordered by where each call first appears" note seen on screen (T31; your check)
+* [x] The "ordered by where each call first appears" note seen on screen (T31; checked by you)
 * [x] README, `spec.md`, `docs/architecture.md` (T32)
 * [x] Milestone review (tests: 257 pass (13 new), `tsc` and build clean, walk run on every real map; security: map names rendered as text; no new command, dependency or storage)
 
@@ -383,18 +385,19 @@ M29 — Story, changes-together, Hotspots (Spec 6, TDD for the pure parts)
 
 M35 — Pending checks and fixes (done last)
 
-* [ ] M11.5 check on news-hub: moving the pointer lights nothing; a click lights before/after; tab focus lights nothing (by code and build only)
-* [ ] M13.5 check: open a map, restart, it is listed and opens in one click; a deleted file is not listed (list covered by Rust tests)
-* [ ] M24 check in the real app: Descriptions, Public only, and the new text colours in the four themes (Spec 6 T70, T79)
-* [ ] M25 check in the real app: Peek with a repo folder set, Outline, Esc (Spec 6 T80)
-* [ ] M25.5 check in the real app: syntax colours in the Source tab and Peek, four themes (Spec 6 T81)
-* [ ] M26 check in the real app: Issues panel, row clicks, Show in Dependencies (Spec 6 T83)
-* [ ] M27 check in the real app: tour card, Previous/Next, Esc, placement (Spec 6 T84)
-* [ ] M28 check in the real app: Flow view, ordering note, click, Make root (Spec 6 T31, T85)
-* [ ] M29 check in the real app: Story, Changes together with, Hotspots (Spec 6 T86)
-* [ ] Insights "never the reverse" with unloaded shards (Spec 6 T73, R1; not reproduced)
-* [ ] Move the Esc doc comment in `store/viewerStore.ts` from `togglePeek` back to `escape` and mention Peek (Spec 6 T82)
+* [x] M11.5 check on news-hub: moving the pointer lights nothing; a click lights before/after; tab focus lights nothing (by code and build only)
+* [x] M13.5 check: open a map, restart, it is listed and opens in one click; a deleted file is not listed (list covered by Rust tests)
+* [x] M24 check in the real app: Descriptions, Public only, and the new text colours in the four themes (Spec 6 T70, T79)
+* [x] M25 check in the real app: Peek with a repo folder set, Outline, Esc (Spec 6 T80)
+* [x] M25.5 check in the real app: syntax colours in the Source tab and Peek, four themes (Spec 6 T81)
+* [x] M26 check in the real app: Issues panel, row clicks, Show in Dependencies (Spec 6 T83)
+* [x] M27 check in the real app: tour card, Previous/Next, Esc, placement (Spec 6 T84)
+* [x] M28 check in the real app: Flow view, ordering note, click, Make root (Spec 6 T31, T85)
+* [x] M29 check in the real app: Story, Changes together with, Hotspots (Spec 6 T86)
+* [x] Insights "never the reverse" with unloaded shards (Spec 6 T73, R1; reproduced by a test, sentence softened)
+* [x] Move the Esc doc comment in `store/viewerStore.ts` from `togglePeek` back to `escape` and mention Peek (Spec 6 T82)
+* [x] Milestone review (272 tests pass, `tsc` and build clean; security: fixed text, no new input, command or dependency; on-screen checks by you)
 
 Open mismatches (R23–R38): Spec 6 Open Question 8.
 
-Next: M28 on-screen check (Spec 6, T31), then M30 — Neighbourhood and semantic zoom (T40). M35 comes after the other open milestones.
+Next: M30 — Neighbourhood and semantic zoom (T40).

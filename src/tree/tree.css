@@ -18,6 +18,9 @@
 .tree-size { position: absolute; left: 0; bottom: 1px; height: 3px; border-radius: 0 2px 2px 0; background: var(--muted); opacity: 0.55; pointer-events: none; }
 .tree-chevron { width: 22px; flex: none; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 16px; line-height: 1; cursor: pointer; text-align: center; }
 .tree-chevron:hover { color: var(--accent); }
+.tree-folder { display: flex; flex: none; color: var(--accent); }
+.tree-folder svg { width: 18px; height: 18px; }
+.tree-folder .folder-fill { fill: color-mix(in srgb, var(--accent) 30%, transparent); }
 .tree-lang { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .tree-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .tree-marks, .tree-meta { color: var(--muted); font-size: 11px; }

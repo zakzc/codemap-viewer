@@ -64,7 +64,7 @@ All commands are in the left sidebar, in groups: **Maps** (Open codemap…, Open
 The **View** group of the sidebar switches how the same map is shown; the pinned item, Path/Direct, the Kinds filter, Include Libraries, search, features, tools and commits are shared.
 
 - **Component view**: expandable cards with relationship lines.
-- **File tree**: the repo as an indented tree (folders, files, symbols). Each row shows tags (ROOT, PKG, DIR; symbols by layer), an extension badge in the language colour, a size bar and `↓ used by ↑ uses` pills; every folder collapses on its own, and **◎ Show only this** isolates a subtree (breadcrumb ✕ or Esc leaves it). Click a row to light its whole path (orange before, blue after); the pinned row lists what uses it and what it uses right under it.
+- **File tree**: the repo as an indented tree (folders, files, symbols). Folders carry a folder icon (open or closed); each row shows tags (ROOT, PKG, DIR; symbols by layer), an extension badge in the language colour, a size bar and `↓ used by ↑ uses` pills; every folder collapses on its own, and **◎ Show only this** isolates a subtree (breadcrumb ✕ or Esc leaves it). Click a row to light its whole path (orange before, blue after); the pinned row lists what uses it and what it uses right under it.
 
 - **Render tree**: a top-down flow chart of what renders what (components, hooks, stores; turn on `calls` or `uses` in Kinds for more), coloured by role, with `lazy` / `if` labels on the edges. `+N` / `−` opens and closes a node.
 - **Dependencies**: an arc diagram; items in tree order on one axis (level: Package, Directory, File), one arc per dependency, circle size = used by, cycles in a separate colour. The **Imports** button hides or shows the imports.
