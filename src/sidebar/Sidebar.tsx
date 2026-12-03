@@ -37,6 +37,8 @@ interface SidebarProps {
   colourCodeOpen: boolean;
   onToggleColourCode: () => void;
   loadingShards: ReadonlySet<string>;
+  issuesOpen: boolean;
+  onToggleIssues: () => void;
 }
 
 function mapInfo(map: LoadedMap, loading: ReadonlySet<string>): string {
@@ -92,6 +94,7 @@ export function Sidebar(props: SidebarProps) {
               <Search map={map} focusToken={searchToken} onShortcut={requestSearch} onPickNode={props.onPickNode} onPickCommit={props.onPickCommit} />
             </div>
             <SidebarItem icon="overview" label="Overview" collapsed={collapsed} disabledHint={states.overview.hint} onClick={props.onOverview} />
+            <SidebarItem icon="issues" label="Issues" collapsed={collapsed} pressed={props.issuesOpen} onClick={props.onToggleIssues} />
             <SidebarMenu icon="features" label="Features" collapsed={collapsed} disabledHint={states.features.hint}>
               <FeatureItems map={map} activeId={props.activeFeatureId} onPick={props.onPickFeature} onAll={props.onAllFeatures} />
             </SidebarMenu>

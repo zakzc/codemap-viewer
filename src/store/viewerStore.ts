@@ -54,6 +54,8 @@ export interface ViewerState {
   publicOnly: boolean;
   /** The call site being looked at, if any. */
   peek: PeekTarget | null;
+  /** The Issues panel is open (it takes the side panel). */
+  issuesOpen: boolean;
   /** The clicked item lights its path. */
   selection: Selection;
   mode: HighlightMode;
@@ -72,7 +74,7 @@ export interface ViewerState {
   error: string | null;
 }
 
-let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), treeExpanded: new Set(), treeIsolated: null, nestedExpanded: new Set(), nestedIsolated: null, renderExpanded: null, depLevel: DEFAULT_DEP_LEVEL, treemapRoot: null, treemapColour: "language", focusedCard: null, includeLibraries: false, showDescriptions: readFlag(browserStorage(), DESCRIPTIONS_KEY, true), publicOnly: readFlag(browserStorage(), PUBLIC_ONLY_KEY, false), selection: { pinned: null }, peek: null, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
+let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), treeExpanded: new Set(), treeIsolated: null, nestedExpanded: new Set(), nestedIsolated: null, renderExpanded: null, depLevel: DEFAULT_DEP_LEVEL, treemapRoot: null, treemapColour: "language", focusedCard: null, includeLibraries: false, showDescriptions: readFlag(browserStorage(), DESCRIPTIONS_KEY, true), publicOnly: readFlag(browserStorage(), PUBLIC_ONLY_KEY, false), selection: { pinned: null }, peek: null, issuesOpen: false, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
 const listeners = new Set<() => void>();
 
 /** Bumped whenever another map is shown: shard reads that finish later belong to the old map and are dropped. */
@@ -135,7 +137,7 @@ export function useViewer(): ViewerState {
 export function showMap(map: LoadedMap): void {
   epoch += 1;
   inFlight.clear();
-  setState({ ...state, map, view: DEFAULT_VIEW, openCards: initialOpenCards(map), treeExpanded: initialTreeExpanded(map), treeIsolated: null, nestedExpanded: initialNestedExpanded(map), nestedIsolated: null, renderExpanded: null, treemapRoot: null, focusedCard: null, selection: { pinned: null }, activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, error: null });
+  setState({ ...state, map, view: DEFAULT_VIEW, openCards: initialOpenCards(map), treeExpanded: initialTreeExpanded(map), treeIsolated: null, nestedExpanded: initialNestedExpanded(map), nestedIsolated: null, renderExpanded: null, treemapRoot: null, focusedCard: null, selection: { pinned: null }, activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, error: null, issuesOpen: false });
 }
 
 export function showError(error: string): void {
@@ -509,6 +511,23 @@ export function showLens(lens: Lens): void {
 
 export function closeLens(): void {
   if (state.lens !== null) setState({ ...state, lens: null });
+}
+
+/** Opens or closes the Issues panel; opening it leaves the lens and commit views, which would cover it. */
+export function toggleIssues(): void {
+  if (state.issuesOpen) closeIssues();
+  else setState({ ...state, issuesOpen: true, activeCommit: null, lens: null });
+}
+
+export function closeIssues(): void {
+  if (state.issuesOpen) setState({ ...state, issuesOpen: false });
+}
+
+/** A cycle in the Dependencies view, file level, with the given file pinned. */
+export function showInDependencies(id: NodeId): void {
+  setDepLevel("file");
+  setView("deps");
+  revealAndPin(id);
 }
 
 export function setRepoPath(repoPath: string | null): void {

@@ -316,3 +316,11 @@ textarea.brief { width: 100%; box-sizing: border-box; font: 12px ui-monospace, M
 .outline { list-style: none; margin: 0; padding: 0; }
 .outline li { margin-bottom: 4px; }
 .outline-text { font-size: 12px; font-style: italic; }
+
+.issues { list-style: none; margin: 0; padding: 0; }
+.side-panel .issues { padding: 0; }
+.issues li { margin-bottom: 6px; }
+.issues .link { overflow-wrap: anywhere; }
+.issues .current { font-weight: 600; }
+.issue-detail { display: block; font-size: 12px; }
+.issue-group { font-weight: 600; margin: 6px 0 2px; }
