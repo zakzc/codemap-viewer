@@ -1,6 +1,6 @@
 # Spec 3 — Codemap visualiser
 
-Status: **draft v0.2** (2026-11-26) — aligned with Spec 2 v0.2 (notes, manual edges, hidden-symbol counts, codemap folder outside the repo). Reads files in the format of [Spec 2](../../codemap-generator/specs/spec-2-codemap-schema.md). First build: **Tauri 2 + React + TypeScript** (same stack as Lettore). The interaction model is written to port to **SwiftUI** later; the highlight logic already exists in Swift in Sereia.
+Status: **draft v0.2** (2026-11-26) — aligned with Spec 2 v0.2 (notes, manual edges, hidden-symbol counts, codemap folder outside the repo). Reads files in the format of [Spec 2](../../../../codemap-generator/specs/spec-2-codemap-schema.md). First build: **Tauri 2 + React + TypeScript** (same stack as Lettore). The interaction model is written to port to **SwiftUI** later; the highlight logic already exists in Swift in Sereia.
 
 ## 1. Goal
 

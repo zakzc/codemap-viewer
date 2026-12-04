@@ -1,10 +1,10 @@
 # Codemap Viewer — v1 spec
 
-Source: [docs/spec-3-visualiser.md](spec-3-visualiser.md) (v0.2). Input format: `codemap/1` from the sibling project `/Users/zakzangrando/Local/LocalCode/codemap-generator` ([Spec 2 v1.1](../codemap-generator/specs/spec-2-codemap-schema.md), [schema](codemap.schema.json)).
+Source: [docs/specs/01-visualiser/spec.md](../01-visualiser/spec.md) (v0.2). Input format: `codemap/1` from the sibling project `/Users/zakzangrando/Local/LocalCode/codemap-generator` ([Spec 2 v1.1](../../../../codemap-generator/specs/spec-2-codemap-schema.md), [schema](../../codemap.schema.json)).
 
 # Feature
 
-> **Archived (2026-12-01).** Superseded by the consolidated [../spec.md](../spec.md). Kept as written for its decision history (hover wording in M10 was replaced by click-to-highlight in M11.5).
+> **Archived (2026-12-01).** Superseded by the consolidated [docs/specs/04-viewer-v2/spec.md](../04-viewer-v2/spec.md). Kept as written for its decision history (hover wording in M10 was replaced by click-to-highlight in M11.5).
 
 **Goal:** A Tauri 2 + React + TypeScript desktop app that opens a codemap file and draws it as expandable cards (folders → files → symbols) with relationship lines. Clicking (pinning) an item lights up its incoming/outgoing connections, so a codebase can be understood without reading code.
 
@@ -279,7 +279,7 @@ Commands return `Result<_, String>`; the frontend turns failures into visible, n
 |---|---|
 | EXPLICIT | Stack Tauri 2 + React + TypeScript; SVG rendering; ELK layered layout; Sereia-style highlight; folder layout in the new spec derived from Spec 3. |
 | EXPLICIT | New spec + progress file written from Spec 3, as continuation of the codemap-generator project. |
-| OBSERVED | Repo has no source, no `package.json`, no `docs/ARCHITECTURE.md`; only `docs/spec-3-visualiser.md`, `docs/codemap.schema.json`, `.vscode/`. There are no existing conventions to follow. |
+| OBSERVED | Repo has no source, no `package.json`, no `docs/ARCHITECTURE.md`; only `docs/specs/01-visualiser/spec.md`, `docs/codemap.schema.json`, `.vscode/`. There are no existing conventions to follow. |
 | OBSERVED | Spec 3 says "aligned with Spec 2 v0.2", but the generator's Spec 2 is **v1.1** (adds `changes-with` edge, `history`, `metrics.commits`, `meta.lastChanged`). `docs/codemap.schema.json` here includes them. |
 | OBSERVED | Generator output goes to `~/Codemaps/<project>/` per Spec 2 §3; generator `progress.md` mentions `maps/<project>` and a `maps/news-hub` folder exists. |
 | OBSERVED | `examples/lettore.codemap.json` exists only in the generator repo (`../codemap-generator/docs/examples`), not here. |

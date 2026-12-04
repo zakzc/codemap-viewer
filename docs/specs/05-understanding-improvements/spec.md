@@ -112,7 +112,7 @@ Common to all: no throw on missing data (R1); every colour from the CSS variable
 
 **New components:** `src/panels/Issues.tsx`, `Tour.tsx`, `Bookmarks.tsx`, `Peek.tsx`, `Outline.tsx`, `TestLinks.tsx`, `CodeText.tsx`, `Story.tsx`; `src/flow/Flow.tsx` + `flow.css`; `src/neighbourhood/Neighbourhood.tsx` + css.
 
-**Changed:** `model/views.ts` (`"flow"`, `"neighbourhood"`), `sidebar/icons.tsx` (`VIEW_ICONS` exhaustive; Issues/Tour/Bookmarks icons), `App.tsx` (`viewElement`, panels), `panels/ColourCode.tsx` (legend per new view, Hotspots), `panels/Details.tsx` (Peek, Outline, Story, Changes together, Tested by / Tests, README, star), `panels/Search.tsx` + `model/search.ts` (filters), `tree/treeRows.ts`, `tree/TreeRowView.tsx` (`description` on `TreeRow`), `chart/TreeChart.tsx`, `canvas/cards.ts` + `Card.tsx`/`Row.tsx` (tooltip, public only, zoom class), `panels/SourcePreview.tsx` and `panels/Peek.tsx` (lines drawn through `CodeText`), `model/sharding.ts` (`hasUnloadedShards`), `store/viewerStore.ts` (`flowRoot`, `pinItem`, `makeFlowRoot`), `canvas/view.ts` (`zoomLevel`), `treemap/treemap.ts` (`TreemapColour` adds `"hotspots"`), `model/types.ts` and `loader.ts` (`Commit.bulk`, `scannedCommits`), `tour/tour.ts` (`fanInOf` exported), `store/viewerStore.ts` (`showDescriptions`, `publicOnly`, `peek`, `tour`, `navHistory`, `bookmarks`, `setView` reveal for the two new views, Esc order), sidebar Display/Explore groups, `canvas.css`.
+**Changed:** `model/views.ts` (`"flow"`, `"neighbourhood"`), `sidebar/icons.tsx` (`VIEW_ICONS` exhaustive; Issues/Tour/Bookmarks icons), `App.tsx` (`viewElement`, panels), `panels/ColourCode.tsx` (legend per new view, Hotspots), `panels/Details.tsx` (Peek, Outline, Story, Changes together, Tested by / Tests, README, star), `panels/Search.tsx` + `model/search.ts` (filters), `tree/treeRows.ts`, `tree/TreeRowView.tsx` (`description` on `TreeRow`), `chart/TreeChart.tsx`, `canvas/cards.ts` + `Card.tsx`/`Row.tsx` (tooltip, public only, zoom class), `panels/SourcePreview.tsx` and `panels/Peek.tsx` (lines drawn through `CodeText`), `model/sharding.ts` (`hasUnloadedShards`), `issues/issues.ts` (Untested gated by `hasTests`), `store/viewerStore.ts` (`flowRoot`, `pinItem`, `makeFlowRoot`), `canvas/view.ts` (`zoomLevel`), `treemap/treemap.ts` (`TreemapColour` adds `"hotspots"`), `model/types.ts` and `loader.ts` (`Commit.bulk`, `scannedCommits`), `tour/tour.ts` (`fanInOf` exported), `store/viewerStore.ts` (`showDescriptions`, `publicOnly`, `peek`, `tour`, `navHistory`, `bookmarks`, `setView` reveal for the two new views, Esc order), sidebar Display/Explore groups, `canvas.css`.
 
 **Types:**
 ```ts
@@ -177,7 +177,7 @@ Node's runner on pure modules (`npm test`); React components have no DOM tests i
 - If the code contradicts this spec, stop and update the spec before continuing.
 - Do not add behavior or dependencies that are not in this spec.
 
-Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript strict, no `any`; keep only data a shipped feature uses; at the end of each milestone run its review (tests and security), then update the root `spec.md`, `progress.md` and `docs/architecture.md` (this spec is the plan; they stay the record).
+Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript strict, no `any`; keep only data a shipped feature uses; at the end of each milestone run its review (tests and security), then update `docs/specs/04-viewer-v2/` (`spec.md`, `progress.md`) and `docs/architecture.md` (this spec is the plan; they stay the record).
 
 ## Assumptions & Decisions
 
@@ -250,6 +250,7 @@ Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript 
    - R35: Story also appears for packages and the project, and is hidden when no commit touches the item.
    - R36: the truncated-history note appears only with a Story.
    - R38: only files are coloured; "incoming links" is distinct other files, `tests` edges aside; never-changed files stay uncoloured.
+9. **[NEEDS CLARIFICATION]** The generator creates no `tests` edges, so R21, R42 and R43 show nothing on generated maps: add its test detector (`codemap-generator`, `spec-1-generator.md` Tests rule)? Not done here. (Recommended: yes, before `tested:` in R46.)
 
 ## Change log
 
@@ -272,3 +273,4 @@ Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript 
 - 2026-12-03: M30 built (`neighbourhood/`, `zoomLevel`); checked by you in the app.
 - 2026-12-03: M35 consolidated: R1 wording repaired (a word lost in the T73 edit), status line and test table synced.
 - 2026-12-04: M31 built (`insights/coverage.ts`, `panels/TestLinks.tsx`); both lists name files and note unloaded shards (R1); `tests` direction confirmed from the generator's spec.
+- 2026-12-04: M31 consolidated: changed files synced; OQ 9 added (no `tests` edges from the generator); T87 checked by you.

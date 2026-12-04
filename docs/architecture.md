@@ -8,11 +8,13 @@ Repo: `github.com/zakzc/codemap-viewer`, branch `main`. macOS is the target (the
 
 | File | What it is |
 |---|---|
-| `spec.md` | The current spec (v2): features, scope, decisions, pitfalls, open questions |
-| `progress.md` | Milestones M0–M22 with task checklists and a dated log |
+| `docs/specs/README.md` | Index of every spec and progress file, in order, with what to read |
+| `docs/specs/04-viewer-v2/` | The product spec (v2) and the project log (`spec.md`, `progress.md`) |
+| `docs/specs/05-understanding-improvements/` | Spec 6: M24–M35 |
+| `docs/specs/06-repo-history/` | Spec 7: reading git history (draft) |
 | `README.md` | How to run, test and build; what each view does |
 | `docs/codemap.schema.json` | The `codemap/1` format |
-| `docs/spec-1-viewer-v1.md`, `spec-3-visualiser.md`, `spec-4-views-and-sidebar.md` | Archived earlier specs (kept as written) |
+| `docs/specs/01-visualiser/`, `02-viewer-v1/`, `03-views-and-sidebar/` | Archived earlier specs (kept as written) |
 | `docs/Refs/` | Reference images the design follows (tree, sidebar) |
 
 ## Commands
@@ -108,7 +110,7 @@ Common building blocks: `canvas/useViewport.ts` + `viewport.ts` (pan, wheel, pin
 - TypeScript strict; no `any`; no nested ternaries (use a function or `if`); no new dependency without a decision.
 - TDD for spec work: test first, then code. Never delete or weaken a test to pass.
 - Keep only data a shipped feature uses.
-- Update `spec.md` and `progress.md` whenever behaviour or design changes; close each milestone with a test and security review.
+- Update the feature's `spec.md` and `progress.md` (and `docs/specs/04-viewer-v2/`) whenever behaviour or design changes; close each milestone with a test and security review.
 - Commit and push only when asked; commit messages trace back to the spec/milestone.
 - Tests run with Node's runner on pure modules; React components are checked by `tsc`, `vite build`, data-driven scripts on real maps, and by use (no browser is available for automated visual checks; the user checks on screen and `progress.md` records it).
 

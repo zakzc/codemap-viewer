@@ -1,11 +1,11 @@
 # Codemap Viewer — spec (v2, consolidated 2026-12-01)
 
-The current spec: everything built in M0–M22 in one place. Progress is tracked in [progress.md](progress.md). Format: `codemap/1` ([schema](docs/codemap.schema.json)), unchanged.
+The current spec: everything built in M0–M22 in one place. Progress is tracked in [progress.md](progress.md). Format: `codemap/1` ([schema](../../codemap.schema.json)), unchanged.
 
 **Archive** (kept as written, not updated any more):
-- [docs/spec-3-visualiser.md](docs/spec-3-visualiser.md): the original visualiser spec (Spec 3 v0.2, from the generator project).
-- [docs/spec-1-viewer-v1.md](docs/spec-1-viewer-v1.md): the v1 viewer spec (M0–M11) with its full decision history.
-- [docs/spec-4-views-and-sidebar.md](docs/spec-4-views-and-sidebar.md): the Spec 4 draft (views, sidebar, insights) with its full decision history.
+- [docs/specs/01-visualiser/spec.md](../01-visualiser/spec.md): the original visualiser spec (Spec 3 v0.2, from the generator project).
+- [docs/specs/02-viewer-v1/spec.md](../02-viewer-v1/spec.md): the v1 viewer spec (M0–M11) with its full decision history.
+- [docs/specs/03-views-and-sidebar/spec.md](../03-views-and-sidebar/spec.md): the Spec 4 draft (views, sidebar, insights) with its full decision history.
 
 # Feature
 
@@ -27,7 +27,7 @@ A Tauri 2 + React + TypeScript desktop app that opens a codemap file and lets yo
 | Insights + Claude brief | M21 | Built, checked by you in the app |
 | UI improvements: richer File tree, Nested click-to-focus, Tree diagram view | M22 | Built, checked by you in the app |
 | Themes: Dark, Light, Solarized, Sepia + dotted background | M23 | Built, checked by you in the app |
-| Descriptions and Public only (Spec 6, `specs/understanding-improvements/`) | M24 | Built, checked by you in the app |
+| Descriptions and Public only (Spec 6, `docs/specs/05-understanding-improvements/`) | M24 | Built, checked by you in the app |
 | Call-site Peek and file Outline (Spec 6) | M25 | Built, checked by you in the app |
 | Syntax colouring in the Source tab and Peek (Spec 6) | M25.5 | Built, checked by you in the app |
 | Issues panel (Spec 6) | M26 | Built, checked by you in the app |
@@ -35,7 +35,7 @@ A Tauri 2 + React + TypeScript desktop app that opens a codemap file and lets yo
 | Flow view (Spec 6) | M28 | Built, checked by you in the app |
 | Story, changes-together, Hotspots (Spec 6) | M29 | Built, checked by you in the app |
 | Neighbourhood view and semantic zoom (Spec 6) | M30 | Built, checked by you in the app |
-| Tests ↔ code (Spec 6) | M31 | Built; on-screen check pending |
+| Tests ↔ code (Spec 6) | M31 | Built, checked by you in the app |
 
 ## Scope
 
@@ -75,7 +75,7 @@ The top toolbar becomes a left sidebar like `docs/Refs/SideBarLayout.png`: **exp
 - **Semantic zoom (M30):** in the Component view, below 50 % rows show names only; below 30 % rows are hidden and headers stay. Sizes and layout never change.
 - **Syntax colouring (M25.5):** the Source tab and Peek colour comments, strings, numbers and keywords in TypeScript, JavaScript and Python (`--syn-*` per theme); the text is never changed; other languages are plain. Hand-written, so approximate on rare cases, and a snippet that starts inside a block comment can be miscoloured.
 - **Peek and Outline:** every connection in Details and every relation row in the File tree has **Peek**: up to 9 source lines around the first place the relationship appears, in a floating box (closed by ✕, Esc first, another Peek, or a change of pin); without a location or repo folder it says why. A pinned file's Details lists its **Outline**: symbols in source order with kind, exported mark, line range, used-by count and description (first 200). While any shard is unloaded, the Outline and the incoming connections say they cover loaded shards only.
-- **Issues (M26):** Explore opens a side panel listing Cycles (imports/renders between files, with the weakest link and **Show in Dependencies**), Against the layers (up to 50 file links going up UI → Logic → Server), God files, Orphans, Unstable packages and, only on maps with `tests` edges, Untested files. A click pins and reveals; the panel stays until closed (✕ or the sidebar item). It says when shards are unloaded, and on a map with no links between files it says there is nothing to check. Rules and thresholds: `specs/understanding-improvements/spec.md` R15–R24.
+- **Issues (M26):** Explore opens a side panel listing Cycles (imports/renders between files, with the weakest link and **Show in Dependencies**), Against the layers (up to 50 file links going up UI → Logic → Server), God files, Orphans, Unstable packages and, only on maps with `tests` edges, Untested files. A click pins and reveals; the panel stays until closed (✕ or the sidebar item). It says when shards are unloaded, and on a map with no links between files it says there is nothing to check. Rules and thresholds: `docs/specs/05-understanding-improvements/spec.md` R15–R24.
 - **Start here (M27):** Explore opens a card over the canvas that walks up to 10 items: entry points (3), hubs (3), feature core (2) and shared (2) members. Each step pins and reveals its item and says one thing about it (its description, else who uses it, else the first insight); Previous/Next move, ✕ or Esc close it and keep the pin. It says when shards are unloaded, or that the map holds too little for a tour.
 - **Display:** Include Libraries, Descriptions (default on), Public only (default off), Color code (toggles; the two new ones are remembered). A description is the first sentence of `note`, else `doc`; Public only hides symbols with `exported === false` (the pinned one stays) in the Component cards, File tree, Tree diagram and Nested view.
 - **Tests ↔ code (M31):** Details lists **Tested by** (test files with a `tests` link to the item or anything inside it) and, for a test file, **Tests** (what it covers), 10 each plus "+N more"; neither appears on a map without such links, and both say when shards are unloaded.

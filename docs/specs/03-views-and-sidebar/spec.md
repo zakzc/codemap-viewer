@@ -1,8 +1,8 @@
 # Codemap Viewer — Spec 4: sidebar, view modes (Component, File tree, Nested, Render tree, Dependencies, Treemap, Layers) and Insights
 
-> **Archived (2026-12-01).** Superseded by the consolidated [../spec.md](../spec.md); kept as written for its decision history.
+> **Archived (2026-12-01).** Superseded by the consolidated [docs/specs/04-viewer-v2/spec.md](../04-viewer-v2/spec.md); kept as written for its decision history.
 
-Builds on the shipped v1 viewer: [spec-1-viewer-v1.md](spec-1-viewer-v1.md) (M0–M11). Format: `codemap/1`, unchanged.
+Builds on the shipped v1 viewer: [docs/specs/02-viewer-v1/spec.md](../02-viewer-v1/spec.md) (M0–M11). Format: `codemap/1`, unchanged.
 
 # Feature
 

@@ -2,7 +2,7 @@
 
 Desktop app (Tauri 2 + React + TypeScript) that opens a codemap JSON file and draws it as expandable cards: folders → files → symbols.
 
-Status: in development (M0–M11 done, see [progress.md](progress.md)). 
+Status: in development; specs and progress are indexed in [docs/specs/README.md](docs/specs/README.md). 
 
 ## Requirements
 
@@ -99,4 +99,4 @@ cd src-tauri && cargo test    # Rust tests
 - `src/layout/`: ELK layout (runs in a web worker)
 - `src/store/`: viewer state
 - `src-tauri/`: native commands (file picker, confined file reads, repo paths)
-- `docs/`: codemap schema and the visualiser spec; see also [spec.md](spec.md)
+- `docs/`: architecture, codemap schema and all specs ([index](docs/specs/README.md))

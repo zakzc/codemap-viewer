@@ -1,6 +1,6 @@
 # Codemap Viewer — progress
 
-Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-viewer-v1.md), [Spec 4 draft](docs/spec-4-views-and-sidebar.md)) · Source: [docs/spec-3-visualiser.md](docs/spec-3-visualiser.md) · Format: `codemap/1` (see [docs/codemap.schema.json](docs/codemap.schema.json))
+Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](../02-viewer-v1/spec.md), [Spec 4 draft](../03-views-and-sidebar/spec.md)) · Source: [docs/specs/01-visualiser/spec.md](../01-visualiser/spec.md) · Format: `codemap/1` (see [docs/codemap.schema.json](../../codemap.schema.json))
 
 ## Milestones
 
@@ -36,7 +36,7 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 | M21 | Insights (no AI) in Details + a copy-paste brief for Claude | **Done** (2026-12-01); checked by you in the app |
 | M22 | UI improvements: richer File tree, Nested click-to-focus, Tree diagram view | **Done** (2026-12-01); checked by you in the app |
 | M23 | Themes: Dark, Light, Solarized (dark), Sepia + dotted-background toggle (after Sereia) | **Done** (2026-12-02); checked by you in the app |
-| M24 | Descriptions (one line on rows/boxes/tooltips) and Public only; first milestone of Spec 6 (`specs/understanding-improvements/`) | **Done** (2026-12-02): built, tests pass; checked by you (M35) |
+| M24 | Descriptions (one line on rows/boxes/tooltips) and Public only; first milestone of Spec 6 (`docs/specs/05-understanding-improvements/`) | **Done** (2026-12-02): built, tests pass; checked by you (M35) |
 | M25 | Call-site Peek and file Outline (Spec 6) | **Done** (2026-12-02): built, tests pass; checked by you (M35) |
 | M25.5 | Syntax colouring in the Source tab and Peek (Spec 6) | **Done** (2026-12-02): built, tests pass; checked by you (M35) |
 | M26 | Issues panel (Spec 6) | **Done** (2026-12-03): built, tests pass; checked by you (M35); commit `a7050c2` |
@@ -44,12 +44,12 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 | M28 | Flow view (Spec 6) | **Done** (2026-12-03): checked by you in the app; commit `35e1410` |
 | M29 | Story, changes-together, Hotspots (Spec 6) | **Done** (2026-12-03): built, tests pass; checked by you (M35); commit `49acc85` |
 | M30 | Neighbourhood view and semantic zoom (Spec 6) | **Done** (2026-12-03): built, tests pass; checked by you in the app |
-| M31 | Tests ↔ code (Spec 6) | **Done** (2026-12-04): built, tests pass; on-screen check pending |
+| M31 | Tests ↔ code (Spec 6) | **Done** (2026-12-04): built, tests pass; checked by you; commit `98a710b` |
 | M35 | Pending checks and fixes carried over from earlier milestones | **Done** (2026-12-03): fixes done; checked by you in the app; commit `7e2caa3` |
 
 ## Doing
 
-- M0–M31 and M35 are done (M31's on-screen check is pending); next is M32. M10 stays open for the UI items you add after use tests (OQ 21).
+- M0–M31 and M35 are done; next is M32. M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -142,7 +142,7 @@ M11.5 — Click-to-highlight (TDD)
 * [x] Store: remove `hovered`, `setHovered`; fix every `selection: { hovered: null, … }` literal
 * [x] `Row.tsx`, `Card.tsx`, `interaction.ts`, `Canvas.tsx`, `App.tsx`: remove `onHover` and the enter/leave/focus/blur handlers; hover = CSS only; focus ring kept
 * [x] Click still pins, second click unpins, empty click and Esc clear; keyboard Enter/Space pins; status pill idle text "Click to explore"
-* [x] Update v1 spec highlight sections (`docs/spec-1-viewer-v1.md`); README has no hover wording
+* [x] Update v1 spec highlight sections (`docs/specs/02-viewer-v1/spec.md`); README has no hover wording
 * [x] Milestone review (tests: `selectedOf` test rewritten, 74 pass, tsc and `vite build` clean; security: no input, dependency or permission change)
 
 M12 — Views foundation
@@ -196,7 +196,7 @@ M15 — File tree integration
 * [x] Lenses (feature, tool, load path) and commit view in the tree: lit rows, ancestors expanded, `#n` markers (store: `showCommit`, `showLens`, `showPart`, `scrollToNode` expand the tree with `revealManyInTree`, leave the isolation if an item is outside it, and scroll to the first item only while the tree is shown; news-hub: commit "Add Monitor search" lights 5 rows before the reveal and 14 after; feature "Monitor search" numbers 3 rows after it, 1 before)
 * [x] Search result, commit file and Overview "Show on map" reveal in the tree (and still work in Component view after switching back)
 * [x] Color code panel: "dot = language, bar = size" (a Tree rows group in the tree view; "On hover" heading fixed to "On click", missed in M11.5)
-* [x] `README.md`, `docs/spec-1-viewer-v1.md` Views pointer, this file
+* [x] `README.md`, `docs/specs/02-viewer-v1/spec.md` Views pointer, this file
 * [x] Milestone review (tests: 109 pass (`revealManyInTree` added), tsc clean; security: no new input, command or dependency); `npm run launcher` on request, and the real-app check of M14 and M15 is yours
 
 M15.5 — Nested view (TDD for the pure part)
@@ -418,6 +418,6 @@ M31 — Tests ↔ code (Spec 6, TDD for the pure part)
 * [x] `panels/TestLinks.tsx` in Details (T49)
 * [x] README, `spec.md`, `docs/architecture.md` (T51)
 * [x] Milestone review (tests: 287 pass (5 new), `tsc` and build clean; run on four real maps with a link added in memory; security: map names rendered as text; no new command, dependency or storage)
-* [ ] You check **Tested by** / **Tests** in the app (Spec 6 T87)
+* [x] You check **Tested by** / **Tests** in the app (Spec 6 T87)
 
 Next: M32 — Navigation and query bar (T52).
