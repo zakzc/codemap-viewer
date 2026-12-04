@@ -1,5 +1,6 @@
 import { arcEdges, arcNodeIds } from "../graph/arcs.ts";
 import { stronglyConnected } from "../graph/scc.ts";
+import { hasTests } from "../insights/coverage.ts";
 import { LAYERS, fileLayers } from "../layers/layers.ts";
 import type { LayerId } from "../layers/layers.ts";
 import { mergeConfidence, nearestVisible, resolveLines } from "../model/resolve.ts";
@@ -243,6 +244,6 @@ export function issuesFor(map: LoadedMap): IssueSection[] {
     section("orphans", orphans(map, files, facts, entryFiles(map, visible))),
     section("unstable", unstablePackages(map, edges)),
   ];
-  if (edges.some((edge) => edge.kind === "tests")) sections.push(section("untested", untested(map, files, facts)));
+  if (hasTests(map)) sections.push(section("untested", untested(map, files, facts)));
   return sections;
 }

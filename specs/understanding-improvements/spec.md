@@ -1,6 +1,6 @@
 # Understanding improvements (Spec 6)
 
-Status: Approved (M24–M29 built) · Last updated: 2026-12-03 · Continues from M23 · Milestones M24–M33, including M25.5 (M34 blocked; M35 holds carried-over checks and fixes)
+Status: Approved (M24–M31 built; M35 done) · Last updated: 2026-12-04 · Continues from M23 · Milestones M24–M33, including M25.5 (M34 blocked; M35 holds carried-over checks and fixes)
 
 ## Summary
 
@@ -28,7 +28,7 @@ Status: Approved (M24–M29 built) · Last updated: 2026-12-03 · Continues from
 
 Common to all: no throw on missing data (R1); every colour from the CSS variables, readable in all four themes (R2); map text is rendered as text (R3).
 
-- **R1** IF the data a feature needs is missing (no `doc`, no `history`, no `at`, no `tests` edges, no repo folder, unloaded shard), THEN the feature SHALL show nothing or a one-line explanation, never an error, and SHALL NOT claim a result it cannot know (for example "0 tests"). WHILE any shard is unloaded, the Outline and Details' incoming connections SHALL say they cover loaded shards only, and Insights SHALL warn that counts may be incomplete say "Nothing loaded so far depends on it." instead of "Nothing in the map depends on it.", and end a one-way pair with "no link back among what is loaded." instead of "never the reverse."
+- **R1** IF the data a feature needs is missing (no `doc`, no `history`, no `at`, no `tests` edges, no repo folder, unloaded shard), THEN the feature SHALL show nothing or a one-line explanation, never an error, and SHALL NOT claim a result it cannot know (for example "0 tests"). WHILE any shard is unloaded, the Outline and Details' incoming connections SHALL say they cover loaded shards only, and Insights SHALL warn that counts may be incomplete, say "Nothing loaded so far depends on it." instead of "Nothing in the map depends on it.", and end a one-way pair with "no link back among what is loaded." instead of "never the reverse."
 - **R2** The new controls and marks SHALL use CSS variables only and keep text contrast ≥ 4.5:1 in Dark, Light, Solarized and Sepia; in Light and Sepia muted text SHALL reach 7:1 on the page and on cards.
 - **R3** Strings from the codemap or the source SHALL be rendered as text, never as markup.
 
@@ -110,9 +110,9 @@ Common to all: no throw on missing data (R1); every colour from the CSS variable
 
 **New pure modules (all with tests):** `src/model/describe.ts` (`describe`, `isInternal`, `hideInternal`) · `src/model/syntax.ts` (`colourLines`) · `src/store/preferences.ts` (`readFlag`, `writeFlag`) · `src/insights/outline.ts` (`outlineOf`, `peekRange`, `peekLines`) · `src/store/peek.ts` (`togglePeekTarget`, `keepPeek`) · `src/issues/issues.ts` (`issuesFor`, `weakestLink`, `shardNote`, `noLinksNote`) · `src/tour/tour.ts` (`tourSteps`) · `src/flow/flow.ts` (`flowSteps`, `layoutFlow`) · `src/insights/story.ts` (`storyOf`, `coChange`) · `src/treemap/hotspot.ts` (`hotspotScore`) · `src/neighbourhood/neighbourhood.ts` (`buildNeighbourhood`, `layoutNeighbourhood`) · `src/insights/coverage.ts` (`testedBy`, `testsOf`, `hasTests`) · `src/store/navHistory.ts`, `src/store/bookmarks.ts` · `src/model/query.ts` (`parseQuery`, `runQuery`) · `src/insights/architectureDraft.ts` · `src/insights/readme.ts` (`readmeCandidates`).
 
-**New components:** `src/panels/Issues.tsx`, `Tour.tsx`, `Bookmarks.tsx`, `Peek.tsx`, `Outline.tsx`, `CodeText.tsx`, `Story.tsx`; `src/flow/Flow.tsx` + `flow.css`; `src/neighbourhood/Neighbourhood.tsx` + css.
+**New components:** `src/panels/Issues.tsx`, `Tour.tsx`, `Bookmarks.tsx`, `Peek.tsx`, `Outline.tsx`, `TestLinks.tsx`, `CodeText.tsx`, `Story.tsx`; `src/flow/Flow.tsx` + `flow.css`; `src/neighbourhood/Neighbourhood.tsx` + css.
 
-**Changed:** `model/views.ts` (`"flow"`, `"neighbourhood"`), `sidebar/icons.tsx` (`VIEW_ICONS` exhaustive; Issues/Tour/Bookmarks icons), `App.tsx` (`viewElement`, panels), `panels/ColourCode.tsx` (legend per new view, Hotspots), `panels/Details.tsx` (Peek, Outline, Story, Changes together, Tested by, README, star), `panels/Search.tsx` + `model/search.ts` (filters), `tree/treeRows.ts`, `tree/TreeRowView.tsx` (`description` on `TreeRow`), `chart/TreeChart.tsx`, `canvas/cards.ts` + `Card.tsx`/`Row.tsx` (tooltip, public only, zoom class), `panels/SourcePreview.tsx` and `panels/Peek.tsx` (lines drawn through `CodeText`), `model/sharding.ts` (`hasUnloadedShards`), `store/viewerStore.ts` (`flowRoot`, `pinItem`, `makeFlowRoot`), `canvas/view.ts` (`zoomLevel`), `treemap/treemap.ts` (`TreemapColour` adds `"hotspots"`), `model/types.ts` and `loader.ts` (`Commit.bulk`, `scannedCommits`), `tour/tour.ts` (`fanInOf` exported), `store/viewerStore.ts` (`showDescriptions`, `publicOnly`, `peek`, `tour`, `navHistory`, `bookmarks`, `setView` reveal for the two new views, Esc order), sidebar Display/Explore groups, `canvas.css`.
+**Changed:** `model/views.ts` (`"flow"`, `"neighbourhood"`), `sidebar/icons.tsx` (`VIEW_ICONS` exhaustive; Issues/Tour/Bookmarks icons), `App.tsx` (`viewElement`, panels), `panels/ColourCode.tsx` (legend per new view, Hotspots), `panels/Details.tsx` (Peek, Outline, Story, Changes together, Tested by / Tests, README, star), `panels/Search.tsx` + `model/search.ts` (filters), `tree/treeRows.ts`, `tree/TreeRowView.tsx` (`description` on `TreeRow`), `chart/TreeChart.tsx`, `canvas/cards.ts` + `Card.tsx`/`Row.tsx` (tooltip, public only, zoom class), `panels/SourcePreview.tsx` and `panels/Peek.tsx` (lines drawn through `CodeText`), `model/sharding.ts` (`hasUnloadedShards`), `store/viewerStore.ts` (`flowRoot`, `pinItem`, `makeFlowRoot`), `canvas/view.ts` (`zoomLevel`), `treemap/treemap.ts` (`TreemapColour` adds `"hotspots"`), `model/types.ts` and `loader.ts` (`Commit.bulk`, `scannedCommits`), `tour/tour.ts` (`fanInOf` exported), `store/viewerStore.ts` (`showDescriptions`, `publicOnly`, `peek`, `tour`, `navHistory`, `bookmarks`, `setView` reveal for the two new views, Esc order), sidebar Display/Explore groups, `canvas.css`.
 
 **Types:**
 ```ts
@@ -120,6 +120,7 @@ export interface OutlineItem { id: NodeId; kind: NodeKind; name: string; exporte
 export interface Issue { id: NodeId; members: NodeId[]; text: string; detail?: string; group?: string }
 export interface IssueSection { key: "cycles" | "layers" | "god" | "orphans" | "unstable" | "untested"; items: Issue[]; total: number }
 export interface Outline { items: OutlineItem[]; more: number }
+export interface Coverage { ids: NodeId[]; more: number }
 export interface PeekTarget { title: string; at?: { path: string; line: number } }
 export interface TourStep { id: NodeId; group: "entry" | "hub" | "core" | "shared"; text: string }
 export interface Story { count: number; first: Commit; last: Commit; biggest: Commit[]; groups: SubjectGroup[]; why: Commit[]; note?: string }
@@ -139,7 +140,7 @@ Node's runner on pure modules (`npm test`); React components have no DOM tests i
 | Req | Level | File | Asserts |
 |---|---|---|---|
 | R1, R3 | unit | each module's test | missing data → empty result, no throw; markup characters stay text |
-| R1 (shards) | unit + manual | `model/shards.test.ts`, `insights/insights.test.ts` | `hasUnloadedShards`; partial insights and softened sentence; the Outline and Details notes are manual |
+| R1 (shards) | unit + manual | `model/shards.test.ts`, `insights/insights.test.ts` | `hasUnloadedShards`; partial insights and softened sentences (nothing depends on it, one-way pair); the Outline and Details notes are manual |
 | R2 | unit + manual | `sidebar/contrast.test.ts` | `--text` and `--muted` ≥ 4.5 on `--bg`, `--card`, `--header` in all themes; muted ≥ 7 in Light and Sepia; the look is manual |
 | R4 | unit | `model/describe.test.ts` | note over doc, first sentence, markers stripped, 120 cut, empty → undefined |
 | R5–R7 | manual + unit | `tree/treeRows.test.ts`, `store/preferences.test.ts` | row carries `description`; remembered flags, throwing storage; height constant unchanged (manual) |
@@ -160,7 +161,8 @@ Node's runner on pure modules (`npm test`); React components have no DOM tests i
 | R35, R36 | unit | `model/history.test.ts` | the loader keeps `bulk` and the scanned count of a truncated history |
 | R39, R40 | unit | `neighbourhood/neighbourhood.test.ts` | sides, 12 cap, order, re-centre, empty |
 | R41 | unit | `canvas/view.test.ts` | `zoomLevel` thresholds 0.5 / 0.3 |
-| R42, R43 | unit | `insights/coverage.test.ts` | descendants count; no edges → nothing |
+| R42, R43 | unit | `insights/coverage.test.ts` | descendants count; symbols listed as their file; 10 + more; no edges or missing ends → nothing |
+| R42 | manual | — | the two sections and the shard note in Details (T87) |
 | R44 | unit | `store/navHistory.test.ts` | push, collapse, truncate, cap, skip missing |
 | R45 | unit | `store/bookmarks.test.ts` | toggle, cap, throwing storage |
 | R46, R47 | unit | `model/query.test.ts` | each token, combined, unknown, empty value, no tests edges |
@@ -185,7 +187,8 @@ Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript 
 | Blocked items | INFERRED | #20, #21, #22, SVG export and `docs/` listing wait for a decision | Spec non-goals (no generator change, no new dependency; reads are confined and write-free) | You may want some now |
 | Data available | OBSERVED | `doc`, `exported`, `tags` (entry, hub), `at` (first location), `tests` kind, `history.commits[].files`, `entrypoints` survive loading | `model/loader.ts`, `model/types.ts` | — |
 | `changes-with` | OBSERVED | Dropped at load; R37 derives coupling from `history` instead | `loader.ts` l.232 | A real `changes-with` edge may be better data |
-| `tests` direction | INFERRED | A `tests` edge goes from the test to the code | `EDGE_KINDS`; schema gives no description | Reverse → R21, R42 wrong; check on a real map first (T47) |
+| `tests` direction | OBSERVED | A `tests` edge goes from the test file to the file | Generator `specs/spec-2-codemap-schema.md`; no real map has one yet (T47) | A generator that emits them the other way would reverse R21, R42 |
+| `tests` data | OBSERVED | The generator does not create `tests` edges today; only manual links would | No test detector in its source; 0 in 19 real map files | R21, R42 and `tested:` (R46) show nothing until it does |
 | Order of calls | INFERRED | `at.line` order approximates execution order | `at` is "first place the relationship appears" | Misleading order; the view says so (R30) |
 | Description source | INFERRED | `note` (the generator's plain statement) is preferred over `doc` | `note` is written for readers, `doc` is a code comment | Reverse order reads worse |
 | Thresholds | INFERRED | God ≥ p90 and ≥ 5; unstable ≥ 0.7 with ≥ 3 dependants; co-change ≥ 3 commits, ≤ 30 files; zoom 0.5 / 0.3 | Common rules of thumb, no repo evidence | Noisy lists; constants are named and easy to tune |
@@ -267,3 +270,5 @@ Project rules that also apply (`CLAUDE.md`, `docs/architecture.md`): TypeScript 
 - 2026-12-03: M29 built (`insights/story.ts`, `panels/Story.tsx`, `treemap/hotspot.ts`).
 - 2026-12-03: M35 (T73): R1 extended: a one-way pair is not claimed as "never the reverse" while a shard is unloaded.
 - 2026-12-03: M30 built (`neighbourhood/`, `zoomLevel`); checked by you in the app.
+- 2026-12-03: M35 consolidated: R1 wording repaired (a word lost in the T73 edit), status line and test table synced.
+- 2026-12-04: M31 built (`insights/coverage.ts`, `panels/TestLinks.tsx`); both lists name files and note unloaded shards (R1); `tests` direction confirmed from the generator's spec.

@@ -76,7 +76,7 @@ One registry entry (`model/views.ts`), one component, one sidebar icon (`sidebar
 | View | Folder | How |
 |---|---|---|
 | Component (default) | `canvas/`, `layout/` | Expandable cards with rows; ELK layered layout in a worker (`layout/elk.worker.ts`), animated re-layout, minimap, nesting and relationship lines; semantic zoom by CSS class (`zoomLevel` in `view.ts`, sizes unchanged) |
-| File tree | `tree/` | Virtualised `role="tree"` list in the `tree` command style plus tags, extension badges, size bars, relation rows under the pinned row, isolation with breadcrumb |
+| File tree | `tree/` | Virtualised `role="tree"` list in the `tree` command style plus folder icons (open or closed, `folderIconOf`), tags, extension badges, size bars, relation rows under the pinned row, isolation with breadcrumb |
 | Tree diagram | `chart/` | Top-down boxes with orthogonal connectors and tiers (after diagram-design `tree.png`); `layoutChart` is pure and iterative |
 | Nested | `nested/` | Boxes inside boxes; a click pins and shows only that box, bigger, with a Back bar |
 | Render tree | `render/` | ELK top-down flow chart of what renders what, nodes coloured by role (`roles.ts`) |
@@ -91,7 +91,7 @@ Common building blocks: `canvas/useViewport.ts` + `viewport.ts` (pan, wheel, pin
 ## Panels and chrome
 
 - `sidebar/`: expanded and icon-only layout, groups Maps / View / Explore / Display, recent maps, footer info. State in `localStorage`: `codemap-viewer.sidebar-collapsed`. `ThemeSwitch.tsx` (top center of the canvas) + `useTheme.ts` set `<html data-theme>` (dark, light, solarized, sepia) and `data-dots` before first paint; keys `codemap-viewer.theme`, `codemap-viewer.dots`; follows the system until a choice is made.
-- `panels/`: `Details` (pinned item; tabs Details/Source), `Insights` (facts + "Ask Claude" brief), `Tour` ("Start here" card over the canvas, `tour/tour.ts`), `Story` (in Details: history of a file or folder and files changing with it, `insights/story.ts`), `Issues` (design problems, `issues/issues.ts`; open state `issuesOpen`, takes the side panel after commit and lens), `Outline` (a file's symbols, `insights/outline.ts`), `Peek` (lines around an edge's `at`, via `read_source_lines`), `CommitPanel`, `LensPanel`, `Overview` (language bar and parts from `notes`), `Search` (code and commits, `/` or ⌘K), `SourcePreview`, `CodeText` (one coloured source line, used by `SourcePreview` and `Peek`), `RecentMaps`, `LensMenus`.
+- `panels/`: `Details` (pinned item; tabs Details/Source), `Insights` (facts + "Ask Claude" brief), `Tour` ("Start here" card over the canvas, `tour/tour.ts`), `Story` (in Details: history of a file or folder and files changing with it, `insights/story.ts`), `Issues` (design problems, `issues/issues.ts`; open state `issuesOpen`, takes the side panel after commit and lens), `Outline` (a file's symbols, `insights/outline.ts`), `TestLinks` (Tested by / Tests, `insights/coverage.ts`; `hasTests` also gates the Untested issues), `Peek` (lines around an edge's `at`, via `read_source_lines`), `CommitPanel`, `LensPanel`, `Overview` (language bar and parts from `notes`), `Search` (code and commits, `/` or ⌘K), `SourcePreview`, `CodeText` (one coloured source line, used by `SourcePreview` and `Peek`), `RecentMaps`, `LensMenus`.
 - `insights/insights.ts` (`insightsFor`, `insightLines`) and `insights/brief.ts` (`claudeBrief`): pure; nothing is sent anywhere; map strings are fenced as data; no absolute paths; source only if the box is ticked.
 
 ## Rust side (`src-tauri/src/`)
@@ -110,7 +110,7 @@ Common building blocks: `canvas/useViewport.ts` + `viewport.ts` (pan, wheel, pin
 - Keep only data a shipped feature uses.
 - Update `spec.md` and `progress.md` whenever behaviour or design changes; close each milestone with a test and security review.
 - Commit and push only when asked; commit messages trace back to the spec/milestone.
-- Tests run with Node's runner on pure modules; React components are checked by `tsc`, `vite build`, data-driven scripts on real maps, and by use (no browser is available for automated visual checks, so recent views are marked "not seen in a real window" in `progress.md`).
+- Tests run with Node's runner on pure modules; React components are checked by `tsc`, `vite build`, data-driven scripts on real maps, and by use (no browser is available for automated visual checks; the user checks on screen and `progress.md` records it).
 
 ## Where to start for common changes
 

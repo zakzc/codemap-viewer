@@ -35,6 +35,7 @@ A Tauri 2 + React + TypeScript desktop app that opens a codemap file and lets yo
 | Flow view (Spec 6) | M28 | Built, checked by you in the app |
 | Story, changes-together, Hotspots (Spec 6) | M29 | Built, checked by you in the app |
 | Neighbourhood view and semantic zoom (Spec 6) | M30 | Built, checked by you in the app |
+| Tests ↔ code (Spec 6) | M31 | Built; on-screen check pending |
 
 ## Scope
 
@@ -77,6 +78,7 @@ The top toolbar becomes a left sidebar like `docs/Refs/SideBarLayout.png`: **exp
 - **Issues (M26):** Explore opens a side panel listing Cycles (imports/renders between files, with the weakest link and **Show in Dependencies**), Against the layers (up to 50 file links going up UI → Logic → Server), God files, Orphans, Unstable packages and, only on maps with `tests` edges, Untested files. A click pins and reveals; the panel stays until closed (✕ or the sidebar item). It says when shards are unloaded, and on a map with no links between files it says there is nothing to check. Rules and thresholds: `specs/understanding-improvements/spec.md` R15–R24.
 - **Start here (M27):** Explore opens a card over the canvas that walks up to 10 items: entry points (3), hubs (3), feature core (2) and shared (2) members. Each step pins and reveals its item and says one thing about it (its description, else who uses it, else the first insight); Previous/Next move, ✕ or Esc close it and keep the pin. It says when shards are unloaded, or that the map holds too little for a tour.
 - **Display:** Include Libraries, Descriptions (default on), Public only (default off), Color code (toggles; the two new ones are remembered). A description is the first sentence of `note`, else `doc`; Public only hides symbols with `exported === false` (the pinned one stays) in the Component cards, File tree, Tree diagram and Nested view.
+- **Tests ↔ code (M31):** Details lists **Tested by** (test files with a `tests` link to the item or anything inside it) and, for a test file, **Tests** (what it covers), 10 each plus "+N more"; neither appears on a map without such links, and both say when shards are unloaded.
 - **Footer:** map info (project, nodes, edges, skipped, `loading <shard>…`). The **Dark | Light | Solarized | Sepia** switch (round arrow swatch per theme, plus a dotted-background toggle) sits at the top center of the canvas (centered in the space left of the side panel when one is open), not in the sidebar. The theme follows the system (Light/Dark) until you pick one; Solarized is the dark variant. Theme and dots are remembered (`codemap-viewer.theme`, `codemap-viewer.dots`) and set on `<html data-theme>` / `data-dots` before the first paint.
 Path/Direct and Kinds stay in each view's floating bar. Icons are hand-written inline SVG.
 
@@ -113,7 +115,7 @@ src/
   tree/       treeRows, relations, items, guides, keys, libraryLinks (pure); TreeView, TreeRowView, RelationRows, Breadcrumb
   nested/     nestedBoxes (+ clickAction, pure), NestedView
   chart/      chartLayout (pure), TreeChart                                                  (M22)
-  panels/     Search, Details, SourcePreview, CommitPanel, LensPanel, LensMenus, Overview, ColourCode, RecentMaps, Insights, Outline, Peek, CodeText, Issues, Tour
+  panels/     Search, Details, SourcePreview, CommitPanel, LensPanel, LensMenus, Overview, ColourCode, RecentMaps, Insights, Outline, TestLinks, Peek, CodeText, Issues, Tour
   sidebar/    Sidebar, SidebarGroup, SidebarItem, SidebarMenu, ThemeSwitch, icons, layout + theme (pure), useSidebarCollapsed, useTheme
   render/     renderGraph, renderLayout, roles (pure); RenderTree, useRenderLayout           (M17)
   graph/      arcs, scc (pure); Dependencies                                                  (M18)
@@ -124,6 +126,7 @@ src/
   insights/   story (pure: storyOf, coChange); treemap/ hotspot (pure)                     (M29)
   flow/       flow (pure); Flow                                                            (M28)
   neighbourhood/ neighbourhood (pure); Neighbourhood                                       (M30)
+  insights/   coverage (pure: hasTests, testedBy, testsOf); the section is panels/TestLinks   (M31)
   tour/       tour (pure); the card is in panels/                                           (M27)
   tauri/      commands (wrappers)
 src-tauri/    open_codemap_file, read_codemap_file, get/pick_repo_path, read_source_lines, open_in_editor,

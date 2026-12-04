@@ -8,6 +8,7 @@ import { Insights } from "./Insights.tsx";
 import { Outline } from "./Outline.tsx";
 import { SourcePreview } from "./SourcePreview.tsx";
 import { Story } from "./Story.tsx";
+import { TestLinks } from "./TestLinks.tsx";
 
 const MAX_PER_GROUP = 8;
 
@@ -152,6 +153,7 @@ export function Details({ map, node, repoPath, onSelect, onPeek, onCommit, onLoa
             <p className="muted">{[...metrics, ...badges].join(" · ")}</p>
           )}
           <Outline map={map} id={node.id} onSelect={onSelect} />
+          <TestLinks map={map} id={node.id} onSelect={onSelect} />
           <Connections
             title="Outgoing"
             edges={map.indexes.outgoing.get(node.id) ?? []}

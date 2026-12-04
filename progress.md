@@ -44,11 +44,12 @@ Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](docs/spec-1-vi
 | M28 | Flow view (Spec 6) | **Done** (2026-12-03): checked by you in the app; commit `35e1410` |
 | M29 | Story, changes-together, Hotspots (Spec 6) | **Done** (2026-12-03): built, tests pass; checked by you (M35); commit `49acc85` |
 | M30 | Neighbourhood view and semantic zoom (Spec 6) | **Done** (2026-12-03): built, tests pass; checked by you in the app |
-| M35 | Pending checks and fixes carried over from earlier milestones | **Done** (2026-12-03): fixes done; checked by you in the app |
+| M31 | Tests ↔ code (Spec 6) | **Done** (2026-12-04): built, tests pass; on-screen check pending |
+| M35 | Pending checks and fixes carried over from earlier milestones | **Done** (2026-12-03): fixes done; checked by you in the app; commit `7e2caa3` |
 
 ## Doing
 
-- M0–M30 and M35 are done (2026-12-03, checked by you in the app); next is M31. M10 stays open for the UI items you add after use tests (OQ 21).
+- M0–M31 and M35 are done (M31's on-screen check is pending); next is M32. M10 stays open for the UI items you add after use tests (OQ 21).
 
 ## Done
 
@@ -395,8 +396,8 @@ M30 — Neighbourhood and semantic zoom (Spec 6, TDD for the pure parts)
 
 M35 — Pending checks and fixes (done last)
 
-* [x] M11.5 check on news-hub: moving the pointer lights nothing; a click lights before/after; tab focus lights nothing (by code and build only)
-* [x] M13.5 check: open a map, restart, it is listed and opens in one click; a deleted file is not listed (list covered by Rust tests)
+* [x] M11.5 check on news-hub: moving the pointer lights nothing; a click lights before/after; tab focus lights nothing (checked by you)
+* [x] M13.5 check: open a map, restart, it is listed and opens in one click; a deleted file is not listed (checked by you; list also covered by Rust tests)
 * [x] M24 check in the real app: Descriptions, Public only, and the new text colours in the four themes (Spec 6 T70, T79)
 * [x] M25 check in the real app: Peek with a repo folder set, Outline, Esc (Spec 6 T80)
 * [x] M25.5 check in the real app: syntax colours in the Source tab and Peek, four themes (Spec 6 T81)
@@ -410,4 +411,13 @@ M35 — Pending checks and fixes (done last)
 
 Open mismatches (R23–R38): Spec 6 Open Question 8.
 
-Next: M31 — Tests ↔ code (T47).
+M31 — Tests ↔ code (Spec 6, TDD for the pure part)
+
+* [x] Check real maps for `tests` links (none in 19 files; the generator does not create them) (T47)
+* [x] Test + `insights/coverage.ts`: `hasTests`, `testedBy`, `testsOf`, 5 tests; Issues' Untested section uses `hasTests` (T48–T50)
+* [x] `panels/TestLinks.tsx` in Details (T49)
+* [x] README, `spec.md`, `docs/architecture.md` (T51)
+* [x] Milestone review (tests: 287 pass (5 new), `tsc` and build clean; run on four real maps with a link added in memory; security: map names rendered as text; no new command, dependency or storage)
+* [ ] You check **Tested by** / **Tests** in the app (Spec 6 T87)
+
+Next: M32 — Navigation and query bar (T52).

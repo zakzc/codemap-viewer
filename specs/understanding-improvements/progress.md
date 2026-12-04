@@ -16,15 +16,15 @@ Spec: [spec.md](spec.md) · Starts after M23 · Status markers: `[ ]` not starte
 | M28 | Flow view | Done (2026-12-03): checked by you; commit `35e1410` |
 | M29 | Story, changes-together, Hotspots | Done (2026-12-03); checked by you (M35); commit `49acc85` |
 | M30 | Neighbourhood view, semantic zoom | Done (2026-12-03): built, tests pass; checked by you |
-| M31 | Tests ↔ code | Not started |
+| M31 | Tests ↔ code | Done (2026-12-04): built, tests pass; on-screen check pending (T87) |
 | M32 | Back/forward, bookmarks, query bar | Not started |
 | M33 | Architecture draft, README | Not started |
 | M34 | Compare maps, SVG export, docs listing, generator data | BLOCKED (spec Open Questions 1–5) |
-| M35 | Pending checks and fixes | Done (2026-12-03): fixes (T73, T82); checked by you |
+| M35 | Pending checks and fixes | Done (2026-12-03): fixes (T73, T82); checked by you; commit `7e2caa3` |
 
 Open mismatches (R23–R38): Spec 6 Open Question 8.
 
-Next: M31, T47.
+Next: M32, T52.
 
 ## Tasks
 
@@ -107,11 +107,12 @@ M30 — Neighbourhood and semantic zoom
 
 M31 — Tests ↔ code
 
-* [ ] T47 (R42, R43): check on a real map that `tests` edges exist and which way they point (resolves the inference). Verify: script prints counts and a sample; record the result in this file
-* [ ] T48 (R42, R43): failing tests in `src/insights/coverage.test.ts` (descendants count, test file lists what it covers, no edges → nothing, ≤ 10 + "+N more"). Verify: `node --test src/insights/coverage.test.ts` fails
-* [ ] T49 (R42, R43): implement `src/insights/coverage.ts`; **Tested by** / **Tests** in Details. Verify: `node --test src/insights/coverage.test.ts && npx tsc --noEmit`
-* [ ] T50 (R21, R43): make sure the Issues "Untested" section uses `hasTests`. Verify: `node --test src/issues/issues.test.ts`
-* [ ] T51 (—): milestone review and doc sync. Verify: `npm test`
+* [x] T47 (R42, R43): check on a real map that `tests` edges exist and which way they point (resolves the inference). Verify: script prints counts and a sample; record the result in this file (result: 0 `tests` links in 19 map files; the generator has no detector that creates them; direction test → file taken from its specs, see Deviations)
+* [x] T48 (R42, R43): failing tests in `src/insights/coverage.test.ts` (descendants count, test file lists what it covers, no edges → nothing, ≤ 10 + "+N more"). Verify: `node --test src/insights/coverage.test.ts` fails
+* [x] T49 (R42, R43): implement `src/insights/coverage.ts`; **Tested by** / **Tests** in Details. Verify: `node --test src/insights/coverage.test.ts && npx tsc --noEmit`
+* [x] T50 (R21, R43): make sure the Issues "Untested" section uses `hasTests`. Verify: `node --test src/issues/issues.test.ts`
+* [x] T51 (—): milestone review and doc sync. Verify: `npm test` (287 tests pass, `tsc` and build clean; security: map names rendered as text, no new command, dependency or storage)
+* [ ] T87 (R42, R43): you check **Tested by** / **Tests** in the app (needs a map with a `tests` link). Verify: you check
 
 M32 — Navigation and query bar
 
@@ -158,6 +159,7 @@ M35 — Pending checks and fixes (done last)
 
 ## Deviations
 
+M31: built without real data (T47): none of the real maps has a `tests` link and the generator does not create them (`packages/generator/src/detect` has no test detector, although its `spec-1-generator.md` describes one); today only manual links in `codemap.config.json` would. Direction test file → file: `spec-2-codemap-schema.md`. Builders checked on four real maps with one link added in memory.
 M35: started before M30–M34 on your request; those stay open.
 
 M26: added a note for maps with no links between files (R1; spec.md R23), found on two of your maps (539 and 196 files, only library edges).
