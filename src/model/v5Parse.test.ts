@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { v5Sample as sample } from "./fixtures.ts";
 import { parseV5 } from "./v5Parse.ts";
 import { isV5Kind } from "./v5Types.ts";
 
@@ -81,11 +81,6 @@ test("malformed edges and edges to missing nodes are dropped and counted", () =>
   assert.deepEqual(detail.edges.map((item) => item.id), ["good"]);
   assert.equal(skipped, 6);
 });
-
-function sample() {
-  const path = new URL("../../docs/NewCodemapJson/sample-react-app.json", import.meta.url);
-  return JSON.parse(readFileSync(path, "utf8"));
-}
 
 test("the sample map loads whole", () => {
   const { detail, skipped } = parsed(sample());

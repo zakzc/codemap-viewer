@@ -8,11 +8,11 @@ Spec: [spec.md](spec.md). Before each milestone run the whole suite (`npm test`,
 
 | M | Scope | Status |
 |---|---|---|
-| M36 | Read and validate schema 5 | Done (2026-12-07); tests pass |
-| M37 | Project into the app model and open it | Not started |
+| M36 | Read and validate schema 5 | Done (2026-12-07); tests pass; commit `cbea1cd` |
+| M37 | Project into the app model and open it | Done (2026-12-07); tests pass |
 | M38 | UI notes, docs, checks on screen | Not started |
 
-Next: M37, T37.1.
+Next: M38, T38.1.
 
 ## M36: Read and validate schema 5
 
@@ -27,15 +27,15 @@ Next: M37, T37.1.
 
 ## M37: Project into the app model and open it
 
-* [ ] T37.1 (R8, R11): failing tests in `src/model/v5Project.test.ts` for the node table, paths, ranges and cycles. Verify: `node --test src/model/v5Project.test.ts` fails as expected
-* [ ] M37.1 (R8, R11, R15): `projectV5` nodes and `sourceKind` in `src/model/v5Project.ts`, `types.ts`. Verify: `node --test src/model/v5Project.test.ts`
-* [ ] T37.2 (R9, R10): failing tests for lifting, merging and the edge table. Verify: `node --test src/model/v5Project.test.ts` fails as expected
-* [ ] M37.2 (R9, R10): edge projection. Verify: `node --test src/model/v5Project.test.ts`
-* [ ] T37.3 (R12–R14): failing tests for features, libraries, entry points and `hub`. Verify: `node --test src/model/v5Project.test.ts` fails as expected
-* [ ] M37.3 (R12–R14): features, project info and tags. Verify: `node --test src/model/v5Project.test.ts`
-* [ ] T37.4 (R1, R2, R18): failing tests in `src/model/loader.test.ts` and `shards.test.ts`. Verify: `npm test` fails as expected
-* [ ] M37.4 (R1, R2, R18): format dispatch in `loader.ts`, `detail` kept in the manifest, schema 5 shard rejected in `shards.ts`. Verify: `npm test && npx tsc --noEmit`
-* [ ] M37.5: milestone review and commit. Verify: `npm test && npm run build`
+* [x] T37.1 (R8, R11): failing tests in `src/model/v5Project.test.ts` for the node table, paths, ranges and cycles. Verify: `node --test src/model/v5Project.test.ts` fails as expected
+* [x] M37.1 (R8, R11, R15): `projectV5` nodes and `sourceKind` in `src/model/v5Project.ts`, `types.ts`. Verify: `node --test src/model/v5Project.test.ts`
+* [x] T37.2 (R9, R10): failing tests for lifting, merging and the edge table. Verify: `node --test src/model/v5Project.test.ts` fails as expected
+* [x] M37.2 (R9, R10): edge projection. Verify: `node --test src/model/v5Project.test.ts`
+* [x] T37.3 (R12–R14): failing tests for features, libraries, entry points and `hub`. Verify: `node --test src/model/v5Project.test.ts` fails as expected
+* [x] M37.3 (R12–R14): features, project info and tags. Verify: `node --test src/model/v5Project.test.ts`
+* [x] T37.4 (R1, R2, R18): failing tests in `src/model/loader.test.ts` and `shards.test.ts`. Verify: `npm test` fails as expected
+* [x] M37.4 (R1, R2, R18): format dispatch in `loader.ts`, `detail` kept in the manifest, schema 5 shard rejected in `shards.ts`. Verify: `npm test && npx tsc --noEmit`
+* [x] M37.5: milestone review and commit. Verify: `npm test && npm run build` (no new dependencies; derived paths stay confined by the Rust reads; sample run through every view's logic, not yet seen on screen)
 
 ## M38: UI notes, docs, checks on screen
 
@@ -52,3 +52,4 @@ Next: M37, T37.1.
 
 - M36: T36.3 was written before M36.3, and M36.3 and M36.4 implemented in one pass (same field readers).
 - M36: parsing is split into `v5Parse.ts`, `v5Taxonomy.ts` and `v5Fields.ts`; type guards moved to `guards.ts`.
+- M37: a folded node's link to its own parent stays (R9), e.g. `onToggle` writes `UserCard` in the sample, so `UserCard` is not a Render tree root. To decide at M38.5.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { doc } from "./fixtures.ts";
+import { doc, v5Doc, v5Sample } from "./fixtures.ts";
 import { hasUnloadedShards } from "./sharding.ts";
 import { loadCodemap, loadShard } from "./shards.ts";
 import type { ReadFile } from "./shards.ts";
@@ -90,4 +90,23 @@ test("a map has unloaded shards until every shard is loaded; a single file has n
   const all = await loadShard(loaded.value, "src", read);
   assert.ok(all.ok);
   assert.equal(hasUnloadedShards(all.value), false);
+});
+
+test("a schema 5 map loads whole through loadCodemap", async () => {
+  const result = await loadCodemap(reader({ "codemap.json": v5Sample() }));
+  assert.ok(result.ok);
+  assert.equal(result.value.nodes.size, 38);
+  assert.equal(result.value.edges.length, result.value.manifest.edges.length);
+  assert.equal(result.value.skipped, 0);
+  assert.equal(result.value.manifest.detail?.nodes.size, 89);
+  assert.equal(hasUnloadedShards(result.value), false);
+});
+
+test("a schema 5 file cannot be a shard", async () => {
+  const read = reader({ "codemap.json": manifest, "shards/src.json": v5Doc() });
+  const loaded = await loadCodemap(read);
+  assert.ok(loaded.ok);
+  const result = await loadShard(loaded.value, "src", read);
+  assert.equal(result.ok, false);
+  assert.match(result.ok ? "" : result.error, /shards\/src\.json.*schema 5/);
 });

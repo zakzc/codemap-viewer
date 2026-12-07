@@ -2,6 +2,10 @@ import {
   CONFIDENCES, EDGE_KINDS, FEATURE_ORIGINS, FEATURE_ROLES, NODE_KINDS, PART_ROLES,
 } from "./types.ts";
 import { int, isOneOf, isRecord, list, str } from "./guards.ts";
+import type { Raw } from "./guards.ts";
+import { parseV5 } from "./v5Parse.ts";
+import { projectV5 } from "./v5Project.ts";
+import { SCHEMA_VERSION } from "./v5Types.ts";
 import type {
   CodeEdge, CodemapDocument, CodeNode, Commit, Feature, FeatureMember, LanguageShare, NodeMetrics,
   Notes, Part, ProjectInfo, Result, Rollup, ShardRef, Tool,
@@ -210,10 +214,25 @@ function collect<T>(items: unknown, convert: (raw: unknown) => T | null): { valu
   return { values, skipped };
 }
 
-/** Validates the shape of a manifest, single-file codemap or shard. Never throws. */
+/** What the file says it is, for the error about an unsupported one. */
+function declaredFormat(raw: Raw): string {
+  if (raw.schemaVersion !== undefined) return `schemaVersion ${JSON.stringify(raw.schemaVersion)}`;
+  if (raw.format !== undefined) return `format ${JSON.stringify(raw.format)}`;
+  return 'neither "format" nor "schemaVersion"';
+}
+
+/** Validates a manifest, single-file codemap or shard of either supported format. Never throws. */
 export function parseDocument(raw: unknown): Result<ParsedDocument> {
   if (!isRecord(raw)) return { ok: false, error: "Codemap is not a JSON object" };
-  if (raw.format !== FORMAT) return { ok: false, error: `Unsupported format: expected "${FORMAT}"` };
+  if (raw.format === FORMAT) return parseFormatOne(raw);
+  if (raw.schemaVersion === SCHEMA_VERSION) {
+    const parsed = parseV5(raw);
+    return parsed.ok ? { ok: true, value: projectV5(parsed.value) } : parsed;
+  }
+  return { ok: false, error: `Unsupported codemap: found ${declaredFormat(raw)}; expected "format": "${FORMAT}" or schemaVersion ${SCHEMA_VERSION}` };
+}
+
+function parseFormatOne(raw: Raw): Result<ParsedDocument> {
 
   const nodes = collect(raw.nodes, toNode);
   // `changes-with` edges are not used in v1 (spec OQ 6): not kept in memory, not counted as skipped.

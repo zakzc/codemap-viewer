@@ -1,3 +1,5 @@
+import type { V5Detail } from "./v5Types.ts";
+
 export type NodeId = string;
 
 export const NODE_KINDS = [
@@ -36,6 +38,8 @@ export interface NodeMetrics {
 export interface CodeNode {
   id: NodeId;
   kind: NodeKind;
+  /** The schema 5 kind, when `kind` stands in for a different one. */
+  sourceKind?: string;
   name: string;
   parent: NodeId | null;
   path?: string;
@@ -154,6 +158,8 @@ export interface CodemapDocument {
   /** How many commits the generator scanned, present only when it cut the history there. */
   scannedCommits?: number;
   notes?: Notes;
+  /** The whole map as written, for schema 5 maps only. */
+  detail?: V5Detail;
 }
 
 export interface MapIndexes {

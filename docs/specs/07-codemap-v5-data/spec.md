@@ -37,7 +37,7 @@ Status: Approved · Last updated: 2026-12-07 · Milestones: M36–M38 ([progress
 
 ### Showing it in today's views
 
-- `R8`: WHEN a schema 5 map loads, the views SHALL show exactly the node kinds marked "shown" in the node table; every other node SHALL be folded into its nearest shown ancestor. (inferred: which kinds are declarations)
+- `R8`: WHEN a schema 5 map loads, the views SHALL show exactly the node kinds marked "shown" in the node table; every other node SHALL be folded into its nearest shown ancestor. IF a node's parents do not lead to `root` (missing parent or cycle), THEN it SHALL hang under `root` and count as a dropped field. (inferred: which kinds are declarations)
 - `R9`: WHEN an end of a link is folded, the link SHALL move to the nearest shown ancestor; links that then join a node to itself SHALL be dropped; links with the same ends and kind SHALL merge (counts add, weakest confidence, first location). (inferred)
 - `R10`: Edge types SHALL appear under the app's link kinds as in the edge table. (inferred)
 - `R11`: WHEN a schema 5 map loads, file and folder rows SHALL carry repo-relative paths (the id without the `<root>/` prefix), lines of code and line ranges, so search, language colours, Treemap, Source, Peek and Open in editor work. (inferred)
@@ -207,3 +207,4 @@ Existing setup: `npm test` (Node's runner, pure modules). Tests that use the rea
 
 - 2026-12-07: Open Questions answered and removed: maps are self-contained (R6 no longer checks the profile's enums); version 2.0.0 comes at the end of the 2.0 work.
 - 2026-12-07: Approved. Edge `confidence` typed as `string`, to agree with R6.
+- 2026-12-07 (M37): R8 says what happens to a node whose parents do not lead to `root`.

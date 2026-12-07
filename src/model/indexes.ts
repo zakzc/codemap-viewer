@@ -15,7 +15,10 @@ function push<K, V>(map: Map<K, V[]>, key: K, value: V): void {
   else map.set(key, [value]);
 }
 
-function ancestorsOf(node: CodeNode, nodes: ReadonlyMap<NodeId, CodeNode>): NodeId[] {
+type Linked = Pick<CodeNode, "id" | "parent">;
+
+/** Nearest first, self excluded. Stops at a missing parent or a cycle. */
+export function ancestorsOf(node: Linked, nodes: ReadonlyMap<NodeId, Linked>): NodeId[] {
   const chain: NodeId[] = [];
   const seen = new Set<NodeId>([node.id]);
   let parent = node.parent;

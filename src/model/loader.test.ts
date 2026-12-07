@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { doc } from "./fixtures.ts";
+import { doc, v5Doc } from "./fixtures.ts";
 import { parseCodemapText, parseDocument } from "./loader.ts";
 
 test("rejects non-objects and other formats", () => {
@@ -110,4 +110,33 @@ test("keeps rollups when the map has shards", () => {
   }));
   assert.ok(result.ok);
   assert.equal(result.value.doc.rollups.length, 1);
+});
+
+test("a schema 5 map takes its own path and keeps its full data", () => {
+  const result = parseDocument(v5Doc({ nodes: [{ id: "s", kind: "scope", name: "s", parent: "demo/a.ts" }] }));
+  assert.ok(result.ok);
+  assert.deepEqual(result.value.doc.nodes.map((node) => node.kind), ["project", "file"]);
+  assert.equal(result.value.doc.detail?.nodes.size, 3);
+});
+
+test("a codemap/1 map carries no schema 5 data", () => {
+  const result = parseDocument(doc());
+  assert.ok(result.ok);
+  assert.equal(result.value.doc.detail, undefined);
+});
+
+test("an unsupported file is refused, naming what was found and both formats", () => {
+  const errorOf = (raw: unknown) => {
+    const result = parseDocument(raw);
+    return result.ok ? "" : result.error;
+  };
+  for (const [raw, found] of [
+    [{ schemaVersion: 4 }, /schemaVersion 4/],
+    [{ format: "codemap/2" }, /format "codemap\/2"/],
+    [{}, /neither/],
+  ] as const) {
+    const error = errorOf(raw);
+    assert.match(error, found);
+    assert.match(error, /"codemap\/1".*schemaVersion 5/);
+  }
 });

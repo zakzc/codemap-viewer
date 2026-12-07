@@ -100,6 +100,9 @@ export async function readShard(
   if (!ref) return { ok: false, error: `Unknown shard: ${shardId}` };
   const parsed = await readParsed(readFile, ref.path);
   if (!parsed.ok) return parsed;
+  if (parsed.value.doc.detail !== undefined) {
+    return { ok: false, error: `Shard file ${ref.path} is a schema 5 map; shards must be "codemap/1"` };
+  }
   if (parsed.value.doc.shard !== undefined && parsed.value.doc.shard !== shardId) {
     return { ok: false, error: `Shard file ${ref.path} declares "${parsed.value.doc.shard}", expected "${shardId}"` };
   }
