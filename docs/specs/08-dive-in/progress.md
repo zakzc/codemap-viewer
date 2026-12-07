@@ -10,7 +10,7 @@ Spec: [spec.md](spec.md). Before each milestone run the whole suite (`npm test`,
 |---|---|---|
 | M39 | Dive model, layout and lines (pure) | Done (2026-12-07); tests pass; commit `c50e0fa` |
 | M40 | Eye button and dive view | Done (2026-12-07); tests pass; commit `e4d1042` |
-| M41 | Dive further, look, colour by type, docs, your check | In progress (M41.4) |
+| M41 | Dive further, look, colour by type, docs, your check | In progress (M41.4); code in commit `88e09b7` |
 
 Next: M41, M41.4: your on-screen check.
 
@@ -51,7 +51,9 @@ Next: M41, M41.4: your on-screen check.
 * [x] M41.8 (R23): dive legend in `ColourCode.tsx`, shown over the dive. Verify: `npx tsc --noEmit && npm run build`
 * [x] M41.9 (R3): back arrow in the dive bar. Verify: `npx tsc --noEmit && npm run build`
 * [x] M41.3: document Dive in (`README.md`, `docs/architecture.md`, `docs/specs/README.md`, `docs/specs/04-viewer-v2/`). Verify: links open
-* [ ] M41.4 (R2–R6, R10, R16, R19, R21–R23): you check the dive on the sample in the app. Verify: you check
+* [x] T41.5 (R24): failing tests in `src/dive/diveModel.test.ts` for the hook arrows. Verify: `node --test src/dive/diveModel.test.ts` fails as expected
+* [x] M41.10 (R24): move hook calls to effect and state rows in `src/dive/diveModel.ts`. Verify: `npm test && npm run build`
+* [ ] M41.4 (R2–R6, R10, R16, R19, R21–R24): you check the dive on the sample in the app. Verify: you check
 * [x] M41.5: milestone review (tests, security) and commit. Verify: `npm test && npm run build && (cd src-tauri && cargo test)` (366 TypeScript and 16 Rust tests; names rendered as text; no new command, storage or dependency)
 
 ## Deviations

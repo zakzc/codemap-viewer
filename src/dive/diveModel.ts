@@ -123,6 +123,35 @@ function outsideCards(detail: V5Detail, ids: ReadonlySet<NodeId>, column: "usedB
   return [...cards.values()].sort((a, b) => libraryLast(a) - libraryLast(b) || a.title.localeCompare(b.title));
 }
 
+/**
+ * The map records a hook's call on the component (or function) that holds the effect or state, not
+ * on that item. Where such a call exists, it is drawn from the effect or state row instead.
+ */
+function attributeHooks(
+  detail: V5Detail,
+  rows: readonly RowModel[],
+  rowOf: ReadonlyMap<NodeId, NodeId>,
+  edges: readonly CodeEdge[],
+): CodeEdge[] {
+  const added: CodeEdge[] = [];
+  const replaced = new Set<CodeEdge>();
+  for (const row of rows) {
+    const node = detail.nodes.get(row.id);
+    const hook = node?.meta.hook;
+    if (node === undefined || node.parent === null || (node.kind !== "effect" && node.kind !== "state")) continue;
+    const owner = rowOf.get(node.parent);
+    const call = edges.find((edge) => {
+      const target = detail.nodes.get(edge.to);
+      return edge.from === owner && target?.kind === "external" && target.name === hook;
+    });
+    if (call === undefined) continue;
+    replaced.add(call);
+    const recorded = edges.some((edge) => edge.from === row.id && edge.to === call.to && edge.kind === call.kind);
+    if (!recorded) added.push({ from: row.id, to: call.to, kind: call.kind, confidence: call.confidence });
+  }
+  return [...edges.filter((edge) => !replaced.has(edge)), ...added];
+}
+
 /** The dive into a component, or null if `id` is not a component of the map. */
 export function buildDive(detail: V5Detail, id: NodeId): DiveModel | null {
   const component = detail.nodes.get(id);
@@ -130,7 +159,8 @@ export function buildDive(detail: V5Detail, id: NodeId): DiveModel | null {
   const { rows, rowOf } = componentRows(detail, component);
 
   const touching = detail.edges.filter((edge) => rowOf.has(edge.from) || rowOf.has(edge.to));
-  const edges = projectEdges({ ...detail, edges: touching }, (end) => rowOf.get(end) ?? outsideEnd(detail, end));
+  const recordedEdges = projectEdges({ ...detail, edges: touching }, (end) => rowOf.get(end) ?? outsideEnd(detail, end));
+  const edges = attributeHooks(detail, rows, rowOf, recordedEdges);
 
   const inside = new Set(rowOf.values());
   const uses = new Set(edges.filter((edge) => !inside.has(edge.to)).map((edge) => edge.to));

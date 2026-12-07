@@ -182,3 +182,35 @@ test("only outside component rows can be dived into further", () => {
   const rows = diveOf(v5Sample(), USER_CARD).cards.flatMap((card) => card.rows);
   assert.deepEqual(rows.filter((row) => row.canDive).map((row) => row.name), ["SaveButton"]);
 });
+
+test("an effect or state row, not the component, points at the hook that creates it", () => {
+  const found = links(diveOf(v5Sample(), USER_CARD)).filter((link) => /use[A-Z]\w+$/.test(link));
+  assert.deepEqual(found, ["UserCard calls useSelector", "effect@10 calls useEffect", "expanded calls useState"]);
+});
+
+/** A component calling the library symbol `useEffect`, plus the given inner nodes. */
+const withEffects = (...inner: Array<{ id: string } & Record<string, unknown>>) =>
+  v5Doc({
+    nodes: [
+      { id: "C", kind: "component", name: "C", parent: "demo/a.ts" },
+      { id: "ext:react", kind: "external", name: "react", parent: "demo" },
+      { id: "ext:react#useEffect", kind: "external", name: "useEffect", parent: "ext:react" },
+      ...inner,
+    ],
+    edges: [edge("C", "calls", "ext:react#useEffect")],
+  });
+
+const effect = (id: string, parent: string, hook = "useEffect") => ({ id, kind: "effect", name: id, parent, meta: { hook } });
+
+test("every effect of the same hook gets its own arrow", () => {
+  assert.deepEqual(links(diveOf(withEffects(effect("first", "C"), effect("second", "C")), "C")), ["first calls useEffect", "second calls useEffect"]);
+});
+
+test("an effect inside a block still takes the arrow from the row that holds the block", () => {
+  const raw = withEffects({ id: "block", kind: "scope", name: "if@1", parent: "C" }, effect("inner", "block"));
+  assert.deepEqual(links(diveOf(raw, "C")), ["inner calls useEffect"]);
+});
+
+test("without a matching call in the map no arrow is invented or removed", () => {
+  assert.deepEqual(links(diveOf(withEffects(effect("other", "C", "useLayoutEffect")), "C")), ["C calls useEffect"]);
+});

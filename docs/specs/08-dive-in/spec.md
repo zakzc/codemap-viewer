@@ -47,6 +47,7 @@ Status: Approved · Last updated: 2026-12-07 · Milestones: M39–M41 ([progress
 - `R14`: Items that use the component or anything inside it, and that it does not use, SHALL appear on the left, in one card per file (I2).
 - `R15`: Links SHALL point from the user to the used, also for libraries. Links between two outside items, and import bindings, SHALL not appear.
 - `R16`: All link kinds SHALL be drawn, whatever the Kinds filter of the map says (I5).
+- `R24`: WHEN an effect or state row names the hook that creates it, and the map records a call to that library hook from the row holding it, the dive SHALL draw the link from the effect or state row, one per such row, and not from the holding row (I9). Without such a call no link SHALL be added.
 - `R17`: IF the component has nothing inside and no links, THEN the dive SHALL show its card with the message "Nothing recorded inside <name>".
 
 ### Working inside the dive
@@ -143,6 +144,7 @@ Existing setup: `npm test` (Node's runner, pure modules), `src/model/fixtures.ts
 | R12–R17 | unit | `diveModel.test.ts` | right, left and library cards of the sample; no outside-outside or import links; empty component |
 | R11, R15 | unit | `src/canvas/lines.test.ts` | with options, a within-card line and a user→library line; defaults unchanged |
 | R12–R14 | unit | `src/dive/diveLayout.test.ts` (new) | columns left to right; no overlapping cards |
+| R24 | unit | `src/dive/diveModel.test.ts` | the sample's two hook links; two effects; inside a block; no matching call |
 | R18 | unit | `src/dive/diveModel.test.ts` | `computeHighlight` over the dive's edges lights the expected rows |
 | R21 | unit | `src/sidebar/contrast.test.ts` | dive colours readable in the four themes |
 | R22, R23 | unit | `src/dive/diveTypes.test.ts` (new) | each table row; the types present in the sample's dive, in legend order |
@@ -166,6 +168,7 @@ Existing setup: `npm test` (Node's runner, pure modules), `src/model/fixtures.ts
 | I2 | UX | Outside items group by file; one used both ways shows only on the right (main map groups by file) | `diveModel.ts`, `diveLayout.ts`, R12, R14 | Medium |
 | I3 | UX | No Details panel or source inside the dive in this step (not asked for) | `App.tsx`, `Details.tsx`, M40 | Medium; Confirmed |
 | I7 | UX | Links keep the map's kind names: `triggers`, `listens`, `dispatches` read as "calls" (`EDGE_KIND`) | `diveModel.ts`, `lines.ts`, R11 | Medium |
+| I9 | UX | The holding row's call to a hook stands for its effects and state of that hook; a use of the same hook with no such row would lose its link | `diveModel.ts`, R24 | Medium |
 | I8 | UX | The type groups above: state and effects count as React hooks, and so does any library symbol named `use…` (the map does not mark hooks on library symbols) | `diveTypes.ts`, R22, R23 | Medium |
 | I4 | State | Anything that points at the map leaves the dive (the dive cannot show it) | `viewerStore.ts`, R6 | Low |
 | I5 | UX | Libraries and all link kinds always show: the map's default hides `calls`, the core of a component's logic | `DiveView.tsx`, R13, R16 | Low |
@@ -195,3 +198,4 @@ Existing setup: `npm test` (Node's runner, pure modules), `src/model/fixtures.ts
 - 2026-12-07 (consolidation of M40): files matched to the code; Open Questions 1–2 added.
 - 2026-12-07: your answers: a back arrow at the top (R3 changed); rows colour coded by type, with a legend (R22, R23 new, I8). Status back to Draft.
 - 2026-12-07: spec changes approved. (M41) the dive's function and library colours differ slightly from the Render tree's, which are below 3:1 on Solarized cards.
+- 2026-12-07 (M41): R24 and I9 added after your check: arrows to hooks start at the effect or state row.
