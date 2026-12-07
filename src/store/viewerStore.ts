@@ -421,10 +421,10 @@ export function clearAll(): void {
   setState({ ...state, selection: { ...state.selection, pinned: null }, focusedCard: null, activeCommit: null, lens: null });
 }
 
-/** The eye on a component row: shows what is inside it; the map stays as it is underneath. */
+/** The eye on a component row, on the map or in a dive: shows what is inside it; the map stays as it is underneath. */
 export function diveInto(id: NodeId): void {
-  const dive = enterDive(state.map?.manifest.detail, id);
-  if (dive !== null) setState({ ...state, dive });
+  const dive = enterDive(state.map?.manifest.detail, id, state.dive);
+  if (dive !== state.dive) setState({ ...state, dive });
 }
 
 export function diveBack(): void {

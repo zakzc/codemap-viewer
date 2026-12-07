@@ -17,6 +17,8 @@
   --library-bg: #fdf6e7;
   --cycle: #c2255c;
   --root: #c8452a;
+  --dive-bg: #eceefc;
+  --dive-accent: #6d3fc4;
   color-scheme: light;
 }
 
@@ -40,6 +42,8 @@
   --library-bg: #272319;
   --cycle: #ff6b9d;
   --root: #ff8a6b;
+  --dive-bg: #1b1830;
+  --dive-accent: #b69bff;
   color-scheme: dark;
 }
 
@@ -62,6 +66,8 @@
   --library-bg: #0b3a38;
   --cycle: #e04a95;
   --root: #e8574f;
+  --dive-bg: #00212b;
+  --dive-accent: #b58900;
   color-scheme: dark;
 }
 
@@ -84,6 +90,8 @@
   --library-bg: #f6e9c4;
   --cycle: #b83a5a;
   --root: #b5452a;
+  --dive-bg: #ebe3d0;
+  --dive-accent: #7a3e9d;
   color-scheme: light;
 }
 

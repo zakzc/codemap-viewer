@@ -58,3 +58,19 @@ test("another map or view, a search result, commit, feature, tool, tour step or 
   assert.equal(after({ commit: "abc" }), null);
   assert.equal(after({ issuesOpen: true }), null);
 });
+
+const SAVE_BUTTON = "demo/src/SaveButton.tsx#SaveButton";
+
+test("diving from inside a dive adds a level to the trail, with nothing pinned", () => {
+  assert.deepEqual(enterDive(detail, SAVE_BUTTON, { ...dive, pinned: "a" }), { trail: [USER_CARD, SAVE_BUTTON], pinned: null });
+});
+
+test("diving into a component already in the trail goes back to it", () => {
+  const deep = { trail: [USER_CARD, SAVE_BUTTON], pinned: null };
+  assert.deepEqual(enterDive(detail, USER_CARD, deep), dive);
+  assert.deepEqual(enterDive(detail, SAVE_BUTTON, deep), deep);
+});
+
+test("a dive into something that is not a component keeps the current dive", () => {
+  assert.equal(enterDive(detail, "demo/nowhere", dive), dive);
+});

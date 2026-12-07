@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from "react";
+import { DIVE_TYPE_COLOURS, DIVE_TYPE_LABELS } from "../dive/diveTypes.ts";
 import { CARD_WIDTH, ROW_HEIGHT } from "../layout/geometry.ts";
 import type { NodeKind } from "../model/types.ts";
 import type { V5NodeKind } from "../model/v5Types.ts";
@@ -65,6 +66,9 @@ export function Row({ row, y, ix }: RowProps) {
   if (row.depth > 0) classes.push("row-used");
   classes.push(...rowClasses(side, isRowDimmed(row.id, ix.emphasised), isSelected(ix.selected, row.id, "row")));
 
+  const typeColour = row.diveType === undefined ? undefined : DIVE_TYPE_COLOURS[row.diveType];
+  const extra = row.diveType === undefined ? row.description : DIVE_TYPE_LABELS[row.diveType];
+
   const toggle = () => ix.onToggle(row.id);
   const onKeyDown = (event: KeyboardEvent<SVGGElement>) => {
     if (event.key === "Enter" || event.key === " ") {
@@ -95,7 +99,7 @@ export function Row({ row, y, ix }: RowProps) {
       onClick={() => ix.onPin(sel)}
       onKeyDown={onKeyDown}
     >
-      <title>{row.description === undefined ? row.name : `${row.name} — ${row.description}`}</title>
+      <title>{extra === undefined ? row.name : `${row.name} — ${extra}`}</title>
       <rect className="row-bg" width={CARD_WIDTH} height={ROW_HEIGHT} />
       {side !== undefined && side !== "after" && (
         <rect className="path-bar path-bar-before" width={3} height={side === "both" ? ROW_HEIGHT / 2 : ROW_HEIGHT} />
@@ -106,7 +110,10 @@ export function Row({ row, y, ix }: RowProps) {
       {row.depth > 0 && (
         <path className="row-used-guide" d={`M${indent + 2} 0 V${ROW_HEIGHT / 2} H${indent + 10}`} />
       )}
-      <text className="row-icon" x={14 + indent} y={ROW_HEIGHT / 2}>{kindIcon(row.kind)}</text>
+      {typeColour !== undefined && <rect className="row-type" x={5} y={4} width={4} height={ROW_HEIGHT - 8} rx={2} style={{ fill: typeColour }} />}
+      <text className="row-icon" x={14 + indent} y={ROW_HEIGHT / 2} style={typeColour === undefined ? undefined : { fill: typeColour, fontWeight: 700 }}>
+        {kindIcon(row.kind)}
+      </text>
       <text className="row-name" x={28 + indent} y={ROW_HEIGHT / 2}>{shortName(row.name, row.depth)}</text>
       <text className="row-badges" x={CARD_WIDTH - 51 - markShift} y={ROW_HEIGHT / 2} textAnchor="end">
         {marks}

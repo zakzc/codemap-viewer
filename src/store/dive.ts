@@ -9,9 +9,15 @@ export interface DiveState {
   pinned: NodeId | null;
 }
 
-/** The dive into a component, or null if `id` is not a component of the map. */
-export function enterDive(detail: V5Detail | undefined, id: NodeId): DiveState | null {
-  return detail?.nodes.get(id)?.kind === "component" ? { trail: [id], pinned: null } : null;
+/**
+ * The dive into a component, from the map or from the dive `from`. A component already in the
+ * trail is gone back to. If `id` is not a component of the map, the result is `from`.
+ */
+export function enterDive(detail: V5Detail | undefined, id: NodeId, from: DiveState | null = null): DiveState | null {
+  if (detail?.nodes.get(id)?.kind !== "component") return from;
+  const trail = from?.trail ?? [];
+  const seenAt = trail.indexOf(id);
+  return { trail: seenAt >= 0 ? trail.slice(0, seenAt + 1) : [...trail, id], pinned: null };
 }
 
 /** Pins a row, or unpins it when it is already pinned; null clears. */

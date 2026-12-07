@@ -10,9 +10,12 @@ import { useViewport } from "../canvas/useViewport.ts";
 import { zoomLevel } from "../canvas/view.ts";
 import type { HighlightMode } from "../highlight/traverse.ts";
 import { EDGE_KINDS } from "../model/types.ts";
+import { DiveColourCode } from "../panels/ColourCode.tsx";
+import { Icon } from "../sidebar/icons.tsx";
 import type { EdgeKind, LoadedMap, NodeId } from "../model/types.ts";
 import { layoutDive } from "./diveLayout.ts";
 import type { DiveModel } from "./diveModel.ts";
+import { diveTypesIn } from "./diveTypes.ts";
 import "./dive.css";
 
 interface DiveViewProps {
@@ -25,6 +28,10 @@ interface DiveViewProps {
   /** A row to pin or unpin; null clears. */
   onPin: (id: NodeId | null) => void;
   onBack: () => void;
+  /** The sidebar's Color code button is on. */
+  legendOpen: boolean;
+  /** The eye on an outside component row. */
+  onDive: (id: NodeId) => void;
 }
 
 const ALL_KINDS: ReadonlySet<EdgeKind> = new Set(EDGE_KINDS);
@@ -32,7 +39,7 @@ const NOTHING: ReadonlySet<NodeId> = new Set();
 const ignore = () => {};
 
 /** Inside one component: its rows, what uses it and what it uses. Esc is handled by the canvas underneath. */
-export function DiveView({ map, model, trail, pinned, mode, onPin, onBack }: DiveViewProps) {
+export function DiveView({ map, model, trail, pinned, mode, legendOpen, onPin, onBack, onDive }: DiveViewProps) {
   const viewport = useViewport();
   const { cards } = model;
   const layout = useMemo(() => layoutDive(cards), [cards]);
@@ -40,7 +47,7 @@ export function DiveView({ map, model, trail, pinned, mode, onPin, onBack }: Div
   const selection = useMemo(() => ({ pinned: pinned === null ? null : ({ id: pinned, kind: "row" } as const) }), [pinned]);
   const { lines, highlight, ix } = useInteraction({
     map, visible, collapsed: NOTHING, kinds: ALL_KINDS, edges: model.edges, selection, mode, commit: null, lens: null,
-    handlers: { onPin: (sel) => onPin(sel.id), onToggle: ignore, onFocus: ignore },
+    handlers: { onPin: (sel) => onPin(sel.id), onToggle: ignore, onFocus: ignore, onDive },
   });
   const shapes = lineShapes(lines, cards, layout.boxes, { withinCard: true, keepDirection: true });
 
@@ -65,7 +72,9 @@ export function DiveView({ map, model, trail, pinned, mode, onPin, onBack }: Div
   return (
     <section className="dive" aria-label={`Inside ${trail[trail.length - 1]}`}>
       <nav className="dive-bar">
-        <button type="button" ref={back} onClick={onBack}>← Back</button>
+        <button type="button" className="dive-back" ref={back} onClick={onBack} aria-label="Back" title="Back">
+          <Icon name="arrow-left" />
+        </button>
         <span className="dive-trail">Inside <strong>{trail.join(" › ")}</strong></span>
       </nav>
       <div className="canvas-wrap">
@@ -80,7 +89,7 @@ export function DiveView({ map, model, trail, pinned, mode, onPin, onBack }: Div
               <RelationshipLines shapes={shapes} highlight={highlight} markerPrefix="dive-arrow" />
               {cards.map((card) => {
                 const box = layout.boxes.get(card.id);
-                return box ? <Card key={card.id} card={card} box={box} focused={false} passive ix={ix} /> : null;
+                return box ? <Card key={card.id} card={card} box={box} focused={false} passive dived={card.column === "component"} ix={ix} /> : null;
               })}
               {model.message !== undefined && own !== undefined && (
                 <text className="dive-message" x={own.x} y={own.y + own.height + 14}>{model.message}</text>
@@ -88,6 +97,7 @@ export function DiveView({ map, model, trail, pinned, mode, onPin, onBack }: Div
             </g>
           </svg>
         </div>
+        {legendOpen && <DiveColourCode types={diveTypesIn(cards)} />}
         <FloatingBar
           zoom={viewport.transform.k}
           onFit={() => fit(layout)}

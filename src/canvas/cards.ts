@@ -1,3 +1,4 @@
+import type { DiveType } from "../dive/diveTypes.ts";
 import { describe } from "../model/describe.ts";
 import { needsShard } from "../model/sharding.ts";
 import { libraryCategories } from "../model/libraries.ts";
@@ -23,6 +24,8 @@ export interface RowModel {
   expanded: boolean;
   /** The row has an eye button that shows what is inside it. */
   canDive?: boolean;
+  /** Set on the rows of a dive: gives the row its colour. */
+  diveType?: DiveType;
   /** 0 = plain row; n = the row is rendered/imported by a row above it (n levels deep). */
   depth: number;
 }

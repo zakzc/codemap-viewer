@@ -1,9 +1,11 @@
 /* The view and, over it, the dive: the view stays mounted so Back finds the map as it was. */
 .view-stack { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; }
 .view-base { display: flex; flex: 1; min-width: 0; min-height: 0; }
-.dive { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
-.dive-bar { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--card-border); font-size: 13px; }
-.dive-bar button { font: inherit; padding: 3px 9px; }
+.dive { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--dive-bg); }
+.dive-bar { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 2px solid var(--dive-accent); font-size: 13px; }
+.card-dived .card-body { stroke: var(--dive-accent); stroke-width: 2.5; }
+.dive .line-count { stroke: var(--dive-bg); }
+.dive-back { display: inline-flex; padding: 3px 10px; cursor: pointer; border: 1px solid var(--dive-accent); border-radius: 6px; background: var(--card); color: var(--dive-accent); }
 .card-passive .card-header { cursor: default; }
 .card-passive .card-header:hover .card-header-bg { fill: var(--header); }
 .dive-message { fill: var(--muted); font-size: 12px; }

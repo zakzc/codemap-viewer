@@ -5,6 +5,7 @@ import { ancestorsOf } from "../model/indexes.ts";
 import type { CodeEdge, NodeId } from "../model/types.ts";
 import { byMapOrder, fileOf, projectEdges, shownKind } from "../model/v5Project.ts";
 import type { V5Detail, V5Node } from "../model/v5Types.ts";
+import { diveTypeOf } from "./diveTypes.ts";
 
 export type DiveColumn = "usedBy" | "component" | "uses";
 
@@ -24,7 +25,7 @@ export interface DiveModel {
 const INNER_ROW_KINDS = ["parameter", "state", "effect", "variable", "function", "hook", "component"] as const;
 
 function rowFor(id: NodeId, kind: RowModel["kind"], name: string, depth: number): RowModel {
-  return { id, kind, name, badges: [], hasNote: false, canExpand: false, expanded: false, depth };
+  return { id, kind, name, badges: [], hasNote: false, canExpand: false, expanded: false, depth, diveType: diveTypeOf(kind, name) };
 }
 
 function childrenByParent(detail: V5Detail): Map<NodeId, V5Node[]> {
@@ -116,7 +117,7 @@ function outsideCards(detail: V5Detail, ids: ReadonlySet<NodeId>, column: "usedB
       card = cardFor(cardId, column, owner.name, cardKind, []);
       cards.set(cardId, card);
     }
-    card.rows.push(rowFor(node.id, kind, node.name, 0));
+    card.rows.push({ ...rowFor(node.id, kind, node.name, 0), canDive: node.kind === "component" });
   }
   const libraryLast = (card: DiveCard) => Number(card.kind === "tools");
   return [...cards.values()].sort((a, b) => libraryLast(a) - libraryLast(b) || a.title.localeCompare(b.title));

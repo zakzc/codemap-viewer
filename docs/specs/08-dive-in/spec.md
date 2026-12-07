@@ -27,7 +27,7 @@ Status: Approved · Last updated: 2026-12-07 · Milestones: M39–M41 ([progress
 
 - `R1`: WHILE a schema 5 map is open, the Component view SHALL show an eye button on every component row, left of where `+` sits, whether or not the row has a `+`; other rows and `codemap/1` maps SHALL show none.
 - `R2`: WHEN the eye is clicked, or `D` is pressed on a focused component row (I6), the app SHALL show the dive of that component in place of the canvas, without pinning the row or opening its card.
-- `R3`: WHILE diving, a bar SHALL show a Back button and the trail of component names dived through.
+- `R3`: WHILE diving, a bar at the top SHALL show a back arrow button (named "Back" for screen readers and on hover) and the trail of component names dived through; the arrow SHALL return to the previous visualization: the dive before this one, or the map from the first level.
 - `R4`: WHEN Back is clicked on the first level, the app SHALL show the map as it was: same open cards, focus, selection, zoom and position.
 - `R5`: WHEN Esc is pressed while diving (after Peek and the tour are closed), the app SHALL first clear the dive's pinned item, and on the next press go back one level.
 - `R6`: WHEN the user switches view, opens a map, picks a search result, commit, feature, tool or tour step, or opens Issues, the app SHALL leave the dive (I4).
@@ -56,6 +56,22 @@ Status: Approved · Last updated: 2026-12-07 · Milestones: M39–M41 ([progress
 - `R20`: WHEN the eye of an outside component row is used, the app SHALL dive into that component and add it to the trail; Back SHALL return one level. IF that component is already in the trail, THEN the app SHALL go back to it instead of adding it again.
 - `R21`: The dive SHALL look different from the map: its own background, an accented border on the component card, and the trail bar, readable in all four themes.
 
+### Colour by type
+
+- `R22`: Every row in the dive SHALL be coloured by its type, as in the table below (I8), keeping its icon so colour is not the only sign. The map's colours SHALL not change.
+- `R23`: WHILE diving, the sidebar's Colour code button SHALL show, over the dive, a legend of the types present in it.
+
+| Type | Rows |
+|---|---|
+| Component | components |
+| React hook | hooks, state and effects, and library symbols named `use…` |
+| Function | functions, selectors, actions, reducers |
+| Style | style rules and style tokens |
+| Value | parameters and variables |
+| Store | slices and contexts |
+| Library | other library symbols and packages |
+| Other | everything else (types, routes, endpoints, files, classes) |
+
 ## Implementation
 
 ### Files
@@ -66,17 +82,21 @@ Status: Approved · Last updated: 2026-12-07 · Milestones: M39–M41 ([progress
 | `src/dive/diveLayout.ts` (new) | `layoutDive(cards)`: pure; three columns, no ELK (R12–R14) |
 | `src/dive/DiveView.tsx`, `dive.css` (new) | The layer: bar, cards, lines, viewport, highlight (R3, R10, R11, R18, R19, R21) |
 | `src/store/dive.ts` (new) | Pure state transitions (R2, R4–R7, R20) |
-| `src/store/viewerStore.ts` | `dive` field; `escape` and the leaving actions (R5, R6) |
+| `src/store/viewerStore.ts` | `dive` field; `diveInto`, `diveBack`, `pinDiveRow`; `escape` and the leaving actions (R5, R6) |
 | `src/model/v5Project.ts` | Export `projectEdges` (reused with the dive's own end resolver), `shownKind`, `fileOf`, `byMapOrder` |
 | `src/layout/layout.ts` | Export `stackCards`, `boundsOf`, `PADDING` for `diveLayout.ts` |
 | `src/canvas/cards.ts` | `RowModel.canDive`; `RowModel.kind` also takes schema 5 kinds |
 | `src/canvas/Row.tsx`, `src/sidebar/icons.tsx` | Eye button (the `public` icon, now with a `size`), `D` key, icons for the new kinds; marks move left of the eye |
 | `src/canvas/RelationshipLines.tsx` (new) | Lines and arrowheads moved out of `Canvas.tsx`, shared with the dive (R11) |
 | `src/canvas/Canvas.tsx`, `useInteraction.ts` | `onDive` passed on; the reveal scroll looks only inside the canvas |
-| `src/canvas/Card.tsx`, `interaction.ts` | `onDive` handler; a card whose header does nothing |
+| `src/canvas/Card.tsx`, `interaction.ts` | `passive` card whose header does nothing; optional `onDive` handler |
 | `src/canvas/lines.ts` | `LineOptions`: `withinCard`, `keepDirection` (to libraries). Defaults unchanged |
 | `src/App.tsx` | Draws `DiveView` over `Canvas`; no side panel while diving |
-| `src/canvas/canvas.css` | Dive colour variables in each theme block, where `contrast.test.ts` reads them (R21) |
+| `src/dive/diveTypes.ts` (new) | The type of a row, its label and colour; `render/roles.ts` colours where they reach 3:1 on cards in every theme (R22) |
+| `src/canvas/Row.tsx`, `cards.ts` | `RowModel.diveType`; a type stripe, coloured icon and the type in the tooltip (R22) |
+| `src/panels/ColourCode.tsx` | A legend for the dive (R23) |
+| `src/sidebar/icons.tsx` | A left arrow icon (R3) |
+| `src/canvas/canvas.css` | `--dive-bg`, `--dive-accent` in each theme block, where `contrast.test.ts` reads them (R21) |
 | `README.md`, `docs/architecture.md`, `docs/specs/README.md`, `docs/specs/04-viewer-v2/` | Describe Dive in |
 
 Tests sit one folder deep (`src/dive/*.test.ts`), so `npm test` finds them.
@@ -86,6 +106,7 @@ Tests sit one folder deep (`src/dive/*.test.ts`), so `npm test` finds them.
 ```ts
 export interface DiveState { trail: NodeId[]; pinned: NodeId | null } // trail is never empty; last = shown
 // `keepDive(dive, before, after)` closes the dive when the store points at the map (R6).
+// `enterDive(detail, id, from)` appends to the trail, or goes back to a component already in it (R20).
 
 export interface DiveModel {
   componentId: NodeId;
@@ -124,6 +145,9 @@ Existing setup: `npm test` (Node's runner, pure modules), `src/model/fixtures.ts
 | R12–R14 | unit | `src/dive/diveLayout.test.ts` (new) | columns left to right; no overlapping cards |
 | R18 | unit | `src/dive/diveModel.test.ts` | `computeHighlight` over the dive's edges lights the expected rows |
 | R21 | unit | `src/sidebar/contrast.test.ts` | dive colours readable in the four themes |
+| R22, R23 | unit | `src/dive/diveTypes.test.ts` (new) | each table row; the types present in the sample's dive, in legend order |
+| R22 | unit | `src/sidebar/contrast.test.ts` | each type colour reaches 3:1 on cards in the four themes |
+| R3, R22, R23 | manual | (app) | you: back arrow, row colours, legend |
 | R2–R6, R10, R16, R19, R21 | manual | (app) | you: eye, `D`, Back keeps the map, Esc, leaving, icons, pan and zoom, themes |
 
 ## Constraints for implementation
@@ -142,6 +166,7 @@ Existing setup: `npm test` (Node's runner, pure modules), `src/model/fixtures.ts
 | I2 | UX | Outside items group by file; one used both ways shows only on the right (main map groups by file) | `diveModel.ts`, `diveLayout.ts`, R12, R14 | Medium |
 | I3 | UX | No Details panel or source inside the dive in this step (not asked for) | `App.tsx`, `Details.tsx`, M40 | Medium; Confirmed |
 | I7 | UX | Links keep the map's kind names: `triggers`, `listens`, `dispatches` read as "calls" (`EDGE_KIND`) | `diveModel.ts`, `lines.ts`, R11 | Medium |
+| I8 | UX | The type groups above: state and effects count as React hooks, and so does any library symbol named `use…` (the map does not mark hooks on library symbols) | `diveTypes.ts`, R22, R23 | Medium |
 | I4 | State | Anything that points at the map leaves the dive (the dive cannot show it) | `viewerStore.ts`, R6 | Low |
 | I5 | UX | Libraries and all link kinds always show: the map's default hides `calls`, the core of a component's logic | `DiveView.tsx`, R13, R16 | Low |
 | I6 | UX | `D` is the keyboard way to dive (rows use arrows for `+`) | `Row.tsx`, R2 | Low |
@@ -157,9 +182,16 @@ Existing setup: `npm test` (Node's runner, pure modules), `src/model/fixtures.ts
 - Schema 5 data is untrusted: walk parent chains with a visited set (`ancestorsOf`), and render names as text.
 - Reducers, slices and contexts keep the map's kinds outside the dive: show them with the same names as the map.
 
+## Open Questions
+
+1. The dive follows the map's Path/Direct choice (R18) but has no switch of its own. Should the dive's bottom bar get one (recommended)? Does not block M41.
+
 ## Change log
 
-- 2026-12-07 (M40): R6 includes opening Issues (its panel is hidden in the dive); R8 caps the indent; the R17 message is drawn under the card.
 - 2026-12-07: Approved (M39 started).
 - 2026-12-07 (M39): R8 and R9 say what happens to inner hooks (rows) and classes (not rows); types and files matched to the code.
 - 2026-12-07: Open Question 1 answered and removed: no Details panel or source inside the dive in this step (see Non-goals, I3).
+- 2026-12-07 (M40): R6 includes opening Issues (its panel is hidden in the dive); R8 caps the indent; the R17 message is drawn under the card.
+- 2026-12-07 (consolidation of M40): files matched to the code; Open Questions 1–2 added.
+- 2026-12-07: your answers: a back arrow at the top (R3 changed); rows colour coded by type, with a legend (R22, R23 new, I8). Status back to Draft.
+- 2026-12-07: spec changes approved. (M41) the dive's function and library colours differ slightly from the Render tree's, which are below 3:1 on Solarized cards.

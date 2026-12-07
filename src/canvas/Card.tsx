@@ -12,6 +12,8 @@ interface CardProps {
   focused: boolean;
   /** The header only names the card (dive cards). */
   passive?: boolean;
+  /** The card of the component being looked inside. */
+  dived?: boolean;
   ix: Interaction;
 }
 
@@ -30,7 +32,7 @@ function headerPath(width: number): string {
   return `M0 ${HEADER_HEIGHT} V${r} A${r} ${r} 0 0 1 ${r} 0 H${width - r} A${r} ${r} 0 0 1 ${width} ${r} V${HEADER_HEIGHT} Z`;
 }
 
-export function Card({ card, box, focused, passive = false, ix }: CardProps) {
+export function Card({ card, box, focused, passive = false, dived = false, ix }: CardProps) {
   const library = card.kind === "tools";
   const sel = { id: card.id, kind: "card" } as const;
   const internalY = HEADER_HEIGHT + card.rows.length * ROW_HEIGHT;
@@ -51,10 +53,12 @@ export function Card({ card, box, focused, passive = false, ix }: CardProps) {
     onClick: activate,
     onKeyDown,
   };
-  const classes = cardClass(card, focused, isCardDimmed(card, ix.emphasised));
+  const classes = [cardClass(card, focused, isCardDimmed(card, ix.emphasised))];
+  if (passive) classes.push("card-passive");
+  if (dived) classes.push("card-dived");
   return (
     <g
-      className={passive ? `${classes} card-passive` : classes}
+      className={classes.join(" ")}
       transform={`translate(${box.x} ${box.y})`}
       style={card.accent?.solo === true ? ({ "--solo": card.accent.colour } as CSSProperties) : undefined}
       role="group"

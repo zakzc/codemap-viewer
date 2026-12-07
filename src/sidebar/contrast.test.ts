@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { DIVE_TYPE_COLOURS, DIVE_TYPES } from "../dive/diveTypes.ts";
 import { THEMES } from "./theme.ts";
 import type { Theme } from "./theme.ts";
 
@@ -73,6 +74,28 @@ test("syntax colours reach 4.5:1 on the source background, marked lines included
       assert.ok(colour !== undefined);
       const ratio = ratioOf(colour, marked);
       assert.ok(ratio >= 4.5, `${theme}: ${name} on a marked line is ${ratio.toFixed(2)}`);
+    }
+  }
+});
+
+test("the dive has its own background and accent, readable in every theme", () => {
+  for (const theme of THEMES) {
+    const colours = palette(theme);
+    assert.notEqual(colours.get("--dive-bg"), colours.get("--bg"), `${theme}: the dive looks like the map`);
+    assertContrast(theme, "--text", "--dive-bg", 4.5);
+    assertContrast(theme, "--muted", "--dive-bg", 4.5);
+    assertContrast(theme, "--dive-accent", "--card", 3);
+    assertContrast(theme, "--dive-accent", "--dive-bg", 3);
+  }
+});
+
+test("each dive type colour reaches 3:1 on cards in every theme", () => {
+  for (const theme of THEMES) {
+    const card = palette(theme).get("--card");
+    assert.ok(card !== undefined, `${theme}: --card is missing`);
+    for (const type of DIVE_TYPES) {
+      const ratio = ratioOf(DIVE_TYPE_COLOURS[type], card);
+      assert.ok(ratio >= 3, `${theme}: the ${type} colour is ${ratio.toFixed(2)}, needs 3`);
     }
   }
 });

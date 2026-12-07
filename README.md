@@ -41,6 +41,10 @@ This starts Vite on `http://localhost:1420` and opens the app window. Do not use
 
 The views show folders, files and declarations. Finer items (imports, parameters, variables, scopes, methods, state, effects, style rules) are folded into the item that contains them, together with their links. Details shows the map's own kind (e.g. `context`), and the foot of the sidebar counts anything dropped or not understood. These maps have no Overview, history or shards, and no package level in Dependencies. To read the source, pick the repo folder that the map's `root` stands for.
 
+### Dive in
+
+In the Component view of a schema 5 map, the **eye** on a component row (or `D` on the focused row) shows what is inside that component: its parameters, state, effects, variables and inner functions, what it uses on the right (local files and libraries) and what uses it on the left. Rows are coloured by type (component, React hook, function, style, value, store, library, other); **Color code** shows the legend. Click a row to light its path; the eye on another component dives into it. The **back arrow** returns one level, and Esc clears the lit path first.
+
 ## Launcher (macOS)
 
 ```sh
@@ -101,6 +105,7 @@ cd src-tauri && cargo test    # Rust tests
 - `src/model/`: schema types, loader, indexes, shard loading
 - `src/canvas/`: cards and SVG rendering
 - `src/layout/`: ELK layout (runs in a web worker)
+- `src/dive/`: Dive in, the inside of a component
 - `src/store/`: viewer state
 - `src-tauri/`: native commands (file picker, confined file reads, repo paths)
 - `docs/`: architecture, codemap schema and all specs ([index](docs/specs/README.md))

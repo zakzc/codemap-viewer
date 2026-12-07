@@ -278,8 +278,10 @@ function App() {
                   trail={dive.trail.map((id) => detail?.nodes.get(id)?.name ?? id)}
                   pinned={dive.pinned}
                   mode={mode}
+                  legendOpen={colourCodeOpen}
                   onPin={pinDiveRow}
                   onBack={diveBack}
+                  onDive={diveInto}
                 />
               )}
             </div>

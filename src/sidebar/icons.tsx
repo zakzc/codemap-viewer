@@ -3,7 +3,7 @@ import type { ViewMode } from "../model/views.ts";
 
 export type IconName =
   | "panel" | "open" | "recent" | "boxes" | "tree" | "nested" | "flow" | "arcs" | "treemap" | "layers" | "orgchart" | "search" | "overview"
-  | "features" | "tools" | "library" | "palette" | "info" | "sun" | "moon" | "dots" | "description" | "public" | "issues" | "compass" | "sequence" | "arrow-right" | "chevron-right" | "chevron-down" | "folder" | "folder-open" | "around";
+  | "features" | "tools" | "library" | "palette" | "info" | "sun" | "moon" | "dots" | "description" | "public" | "issues" | "compass" | "sequence" | "arrow-left" | "arrow-right" | "chevron-right" | "chevron-down" | "folder" | "folder-open" | "around";
 
 /** Hand-written 24×24 line icons (no icon dependency). Decorative: the control carries the name. */
 const PATHS: Record<IconName, ReactNode> = {
@@ -32,6 +32,7 @@ const PATHS: Record<IconName, ReactNode> = {
   description: <path d="M4 7h16M4 12h10M4 17h13" />,
   public: <><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>,
   dots: <>{[6, 12, 18].flatMap((x) => [6, 12, 18].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.3" />))}</>,
+  "arrow-left": <path d="M19 12H5M11 6l-6 6 6 6" />,
   "arrow-right": <path d="M5 12h14M13 6l6 6-6 6" />,
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
   "chevron-right": <path d="M9 6l6 6-6 6" />,

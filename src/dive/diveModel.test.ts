@@ -177,3 +177,8 @@ test("indentation stops at the deepest level the rows can draw", () => {
   const depths = diveOf(withComponent(...chain), "C").cards[0]!.rows.map((row) => row.depth);
   assert.deepEqual(depths, [0, 0, 1, 2, 3, 3, 3, 3, 3]);
 });
+
+test("only outside component rows can be dived into further", () => {
+  const rows = diveOf(v5Sample(), USER_CARD).cards.flatMap((card) => card.rows);
+  assert.deepEqual(rows.filter((row) => row.canDive).map((row) => row.name), ["SaveButton"]);
+});

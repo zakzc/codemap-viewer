@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import { formatPercent } from "../model/overview.ts";
 import { legendApproaches, legendLanguages } from "../canvas/legend.ts";
+import { DIVE_TYPE_COLOURS, DIVE_TYPE_LABELS } from "../dive/diveTypes.ts";
+import type { DiveType } from "../dive/diveTypes.ts";
 import type { LoadedMap } from "../model/types.ts";
 import type { ViewMode } from "../model/views.ts";
 import { ROLE_COLOURS, ROLE_LABELS, ROLE_ORDER } from "../render/roles.ts";
@@ -141,6 +143,34 @@ function legendGroup(view: ViewMode) {
   );
 }
 
+/** What the two highlight colours mean. */
+function OnClickLegend() {
+  return (
+    <>
+      <h3>On click</h3>
+      <ul>
+        <li><span className="dot" style={{ background: "var(--in)" }} aria-hidden="true" />Before (incoming)</li>
+        <li><span className="dot" style={{ background: "var(--out)" }} aria-hidden="true" />After (outgoing)</li>
+      </ul>
+    </>
+  );
+}
+
+/** The legend over a dive: the row types it holds. */
+export function DiveColourCode({ types }: { types: readonly DiveType[] }) {
+  return (
+    <aside className="colour-code" aria-label="Color code">
+      <h3>Rows</h3>
+      <ul>
+        {types.map((type) => (
+          <li key={type}><Swatch colour={DIVE_TYPE_COLOURS[type]} />{DIVE_TYPE_LABELS[type]}</li>
+        ))}
+      </ul>
+      <OnClickLegend />
+    </aside>
+  );
+}
+
 /** Top-right reference of the colour coding, so the Overview need not be opened to read it. */
 export function ColourCode({ map, view }: { map: LoadedMap; view: ViewMode }) {
   const languages = useMemo(() => legendLanguages(map), [map]);
@@ -172,15 +202,7 @@ export function ColourCode({ map, view }: { map: LoadedMap; view: ViewMode }) {
         </>
       )}
       {legendGroup(view)}
-      {view !== "flow" && view !== "neighbourhood" && (
-        <>
-          <h3>On click</h3>
-          <ul>
-            <li><span className="dot" style={{ background: "var(--in)" }} aria-hidden="true" />Before (incoming)</li>
-            <li><span className="dot" style={{ background: "var(--out)" }} aria-hidden="true" />After (outgoing)</li>
-          </ul>
-        </>
-      )}
+      {view !== "flow" && view !== "neighbourhood" && <OnClickLegend />}
     </aside>
   );
 }
