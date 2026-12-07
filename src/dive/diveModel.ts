@@ -2,6 +2,7 @@ import { MAX_ROW_DEPTH } from "../canvas/cards.ts";
 import type { CardModel, RowModel } from "../canvas/cards.ts";
 import { isOneOf } from "../model/guards.ts";
 import { ancestorsOf } from "../model/indexes.ts";
+import { lineKey } from "../model/resolve.ts";
 import type { CodeEdge, NodeId } from "../model/types.ts";
 import { byMapOrder, fileOf, projectEdges, shownKind } from "../model/v5Project.ts";
 import type { V5Detail, V5Node } from "../model/v5Types.ts";
@@ -152,6 +153,45 @@ function attributeHooks(
   return [...edges.filter((edge) => !replaced.has(edge)), ...added];
 }
 
+/**
+ * The map records reading a prop as reading a property of the props' type (a link that would leave
+ * the component), or as an effect's dependency. Both are drawn as a read of the parameter's row.
+ */
+function attributeParameters(
+  detail: V5Detail,
+  component: V5Node,
+  rows: readonly RowModel[],
+  rowOf: ReadonlyMap<NodeId, NodeId>,
+  edges: readonly CodeEdge[],
+): CodeEdge[] {
+  const parameters = rows.flatMap((row) => {
+    const node = detail.nodes.get(row.id);
+    return node?.kind === "parameter" && node.parent === component.id ? [node] : [];
+  });
+  const result = new Map(edges.map((edge) => [lineKey(edge), edge]));
+  const read = (from: NodeId, to: NodeId, confidence: CodeEdge["confidence"]) => {
+    const edge: CodeEdge = { from, to, kind: "reads", confidence };
+    if (from !== to) result.set(lineKey(edge), edge);
+  };
+  for (const parameter of parameters) {
+    const type = detail.edges.find((edge) => edge.type === "typeOf" && edge.from === parameter.id)?.to;
+    for (const edge of detail.edges) {
+      const reader = rowOf.get(edge.from);
+      if (type === undefined || reader === undefined || edge.type !== "reads" || detail.nodes.get(edge.to)?.parent !== type) continue;
+      const replaced: CodeEdge = { from: reader, to: type, kind: "reads" };
+      const confidence = result.get(lineKey(replaced))?.confidence;
+      result.delete(lineKey(replaced));
+      read(reader, parameter.id, confidence ?? "inferred");
+    }
+    for (const row of rows) {
+      const deps = detail.nodes.get(row.id)?.meta.deps;
+      const names = (dep: unknown) => dep === parameter.name || (typeof dep === "string" && dep.startsWith(`${parameter.name}.`));
+      if (Array.isArray(deps) && deps.some(names)) read(row.id, parameter.id, "exact");
+    }
+  }
+  return [...result.values()];
+}
+
 /** The dive into a component, or null if `id` is not a component of the map. */
 export function buildDive(detail: V5Detail, id: NodeId): DiveModel | null {
   const component = detail.nodes.get(id);
@@ -160,7 +200,7 @@ export function buildDive(detail: V5Detail, id: NodeId): DiveModel | null {
 
   const touching = detail.edges.filter((edge) => rowOf.has(edge.from) || rowOf.has(edge.to));
   const recordedEdges = projectEdges({ ...detail, edges: touching }, (end) => rowOf.get(end) ?? outsideEnd(detail, end));
-  const edges = attributeHooks(detail, rows, rowOf, recordedEdges);
+  const edges = attributeParameters(detail, component, rows, rowOf, attributeHooks(detail, rows, rowOf, recordedEdges));
 
   const inside = new Set(rowOf.values());
   const uses = new Set(edges.filter((edge) => !inside.has(edge.to)).map((edge) => edge.to));

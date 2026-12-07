@@ -56,10 +56,17 @@ test("a line to a library is drawn from the library into the code", () => {
   assert.ok(shape?.d.includes(" 400 "), "ends at the code card's left edge");
 });
 
-test("within a card, a line is drawn when asked for, looping out of the right edge", () => {
+test("within a card, a line is drawn when asked for, looping out of the left edge", () => {
   const [shape] = lineShapes([line("a1", "a2")], cards, boxes, { withinCard: true });
-  assert.ok(shape?.d.startsWith("M300 ") && shape.d.includes("C340 "), shape?.d);
-  assert.ok(shape?.d.endsWith(` 300 ${34 + 26 + 13}`), shape?.d);
+  assert.ok(shape?.d.startsWith("M0 ") && shape.d.includes("C-"), shape?.d);
+  assert.ok(shape?.d.endsWith(` 0 ${34 + 26 + 13}`), shape?.d);
+});
+
+test("a longer loop within a card reaches further out, so loops do not lie on each other", () => {
+  const tall = [card("A", ["a1", "a2", "a3", "a4"])];
+  const placed = new Map([["A", { x: 200, y: 0, width: 300, height: 140 }]]);
+  const reach = (to: string) => 200 - lineShapes([line("a1", to)], tall, placed, { withinCard: true })[0]!.labelX;
+  assert.ok(reach("a2") > 0 && reach("a4") > reach("a2"));
 });
 
 test("a line to a library keeps its direction when asked to", () => {

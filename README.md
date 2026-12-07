@@ -43,7 +43,7 @@ The views show folders, files and declarations. Finer items (imports, parameters
 
 ### Dive in
 
-In the Component view of a schema 5 map, the **eye** on a component row (or `D` on the focused row) shows what is inside that component: its parameters, state, effects, variables and inner functions, what it uses on the right (local files and libraries) and what uses it on the left. Rows are coloured by type (component, React hook, function, style, value, store, library, other); **Color code** shows the legend. Click a row to light its path; the eye on another component dives into it. The **back arrow** returns one level, and Esc clears the lit path first.
+In the Component view of a schema 5 map, the **eye** on a component row (or `D` on the focused row) shows what is inside that component: its parameters, state, effects, variables and inner functions, what it uses on the right (local files and libraries) and what uses it on the left. Links between the component's own rows loop along the left edge of its card, including reads of `props` where the map records them. Rows are coloured by type (component, React hook, function, style, value, store, library, other); **Color code** shows the legend. Click a row to light its path; the eye on another component dives into it. The **back arrow** returns one level, and Esc clears the lit path first.
 
 ## Launcher (macOS)
 

@@ -38,7 +38,7 @@ Status: Approved · Last updated: 2026-12-07 · Milestones: M39–M41 ([progress
 - `R8`: The dive SHALL show one card for the component, whose first row is the component itself (the end of the links its body makes), followed by its parameters, state, effects, variables and inner functions, hooks or components, in map order and indented by nesting, up to the three levels the map's rows use (I1).
 - `R9`: Anything else inside, such as blocks (e.g. `if@24`), classes and unknown kinds, SHALL not be rows; their links and contents SHALL move to the nearest row above (I1).
 - `R10`: Each row SHALL have an icon for its kind, distinct for parameter, state, effect, variable and function, and its accessible name SHALL include the kind.
-- `R11`: The dive SHALL draw links between rows of the component card, naming their kind on hover and styled by confidence, as on the map (I7).
+- `R11`: The dive SHALL draw links between rows of the component card, naming their kind on hover and styled by confidence, as on the map (I7). These links (what it contains and runs, and the data its rows use) SHALL loop along the card's left edge; links to outside items it uses leave from the right.
 
 ### What it connects to
 
@@ -48,6 +48,7 @@ Status: Approved · Last updated: 2026-12-07 · Milestones: M39–M41 ([progress
 - `R15`: Links SHALL point from the user to the used, also for libraries. Links between two outside items, and import bindings, SHALL not appear.
 - `R16`: All link kinds SHALL be drawn, whatever the Kinds filter of the map says (I5).
 - `R24`: WHEN an effect or state row names the hook that creates it, and the map records a call to that library hook from the row holding it, the dive SHALL draw the link from the effect or state row, one per such row, and not from the holding row (I9). Without such a call no link SHALL be added.
+- `R25`: WHEN the map records that something inside reads a property of a component parameter's type, or an effect's dependency list names a parameter (e.g. `props.userId`), the dive SHALL draw a read from that row to the parameter's row, in place of the link to the type (I10). Other uses of parameters are not recorded in the map and SHALL have no link.
 - `R17`: IF the component has nothing inside and no links, THEN the dive SHALL show its card with the message "Nothing recorded inside <name>".
 
 ### Working inside the dive
@@ -91,7 +92,7 @@ Status: Approved · Last updated: 2026-12-07 · Milestones: M39–M41 ([progress
 | `src/canvas/RelationshipLines.tsx` (new) | Lines and arrowheads moved out of `Canvas.tsx`, shared with the dive (R11) |
 | `src/canvas/Canvas.tsx`, `useInteraction.ts` | `onDive` passed on; the reveal scroll looks only inside the canvas |
 | `src/canvas/Card.tsx`, `interaction.ts` | `passive` card whose header does nothing; optional `onDive` handler |
-| `src/canvas/lines.ts` | `LineOptions`: `withinCard`, `keepDirection` (to libraries). Defaults unchanged |
+| `src/canvas/lines.ts` | `LineOptions`: `withinCard` (loops on the left, longer ones wider), `keepDirection` (to libraries). Defaults unchanged |
 | `src/App.tsx` | Draws `DiveView` over `Canvas`; no side panel while diving |
 | `src/dive/diveTypes.ts` (new) | The type of a row, its label and colour; `render/roles.ts` colours where they reach 3:1 on cards in every theme (R22) |
 | `src/canvas/Row.tsx`, `cards.ts` | `RowModel.diveType`; a type stripe, coloured icon and the type in the tooltip (R22) |
@@ -145,6 +146,7 @@ Existing setup: `npm test` (Node's runner, pure modules), `src/model/fixtures.ts
 | R11, R15 | unit | `src/canvas/lines.test.ts` | with options, a within-card line and a user→library line; defaults unchanged |
 | R12–R14 | unit | `src/dive/diveLayout.test.ts` (new) | columns left to right; no overlapping cards |
 | R24 | unit | `src/dive/diveModel.test.ts` | the sample's two hook links; two effects; inside a block; no matching call |
+| R11, R25 | unit | `lines.test.ts`, `diveLayout.test.ts`, `diveModel.test.ts` | left loops, longer ones wider, room for them; props reads from the type and from dependencies |
 | R18 | unit | `src/dive/diveModel.test.ts` | `computeHighlight` over the dive's edges lights the expected rows |
 | R21 | unit | `src/sidebar/contrast.test.ts` | dive colours readable in the four themes |
 | R22, R23 | unit | `src/dive/diveTypes.test.ts` (new) | each table row; the types present in the sample's dive, in legend order |
@@ -169,6 +171,7 @@ Existing setup: `npm test` (Node's runner, pure modules), `src/model/fixtures.ts
 | I3 | UX | No Details panel or source inside the dive in this step (not asked for) | `App.tsx`, `Details.tsx`, M40 | Medium; Confirmed |
 | I7 | UX | Links keep the map's kind names: `triggers`, `listens`, `dispatches` read as "calls" (`EDGE_KIND`) | `diveModel.ts`, `lines.ts`, R11 | Medium |
 | I9 | UX | The holding row's call to a hook stands for its effects and state of that hook; a use of the same hook with no such row would lose its link | `diveModel.ts`, R24 | Medium |
+| I10 | UX | A read of a property of the parameter's type is a read of that parameter, not of another value of the same type | `diveModel.ts`, R25 | Medium |
 | I8 | UX | The type groups above: state and effects count as React hooks, and so does any library symbol named `use…` (the map does not mark hooks on library symbols) | `diveTypes.ts`, R22, R23 | Medium |
 | I4 | State | Anything that points at the map leaves the dive (the dive cannot show it) | `viewerStore.ts`, R6 | Low |
 | I5 | UX | Libraries and all link kinds always show: the map's default hides `calls`, the core of a component's logic | `DiveView.tsx`, R13, R16 | Low |
@@ -199,3 +202,4 @@ Existing setup: `npm test` (Node's runner, pure modules), `src/model/fixtures.ts
 - 2026-12-07: your answers: a back arrow at the top (R3 changed); rows colour coded by type, with a legend (R22, R23 new, I8). Status back to Draft.
 - 2026-12-07: spec changes approved. (M41) the dive's function and library colours differ slightly from the Render tree's, which are below 3:1 on Solarized cards.
 - 2026-12-07 (M41): R24 and I9 added after your check: arrows to hooks start at the effect or state row.
+- 2026-12-07 (M41): after your check: links within the component move to the left edge (R11); reads of props are drawn (R25, I10).

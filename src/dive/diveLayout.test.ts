@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cardHeight } from "../layout/geometry.ts";
 import type { Box } from "../layout/geometry.ts";
-import { layoutDive } from "./diveLayout.ts";
+import { LOOP_ROOM, layoutDive } from "./diveLayout.ts";
 import type { DiveCard, DiveColumn } from "./diveModel.ts";
 
 function card(id: string, column: DiveColumn, rows = 1): DiveCard {
@@ -40,4 +40,8 @@ test("an empty column takes no space", () => {
   const alone = layoutDive([card("own", "component")]).boxes.get("own")!;
   const withUses = layoutDive([card("own", "component"), card("api", "uses")]).boxes.get("own")!;
   assert.deepEqual(alone, withUses);
+});
+
+test("room is left for the loops on the component card's left edge", () => {
+  assert.ok(layoutDive([card("own", "component")]).boxes.get("own")!.x >= LOOP_ROOM);
 });

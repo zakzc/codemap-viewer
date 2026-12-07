@@ -16,6 +16,11 @@ export interface LineShape {
 }
 
 const BULGE = 40;
+/** Control-point reach of a loop within a card: longer links reach further, up to the maximum. */
+const LOOP_REACH = 24;
+const MAX_LOOP_REACH = 96;
+/** A cubic curve goes at most three quarters of the way to its control points. */
+export const MAX_LOOP_WIDTH = MAX_LOOP_REACH * 0.75;
 
 /** Every row on screen: the ends a relationship line can attach to. */
 export function visibleRowIds(cards: readonly CardModel[]): Set<NodeId> {
@@ -45,7 +50,7 @@ function anchors(cards: readonly CardModel[], boxes: ReadonlyMap<string, Box>): 
 
 /** Where a dive differs from the map; both are off by default. */
 export interface LineOptions {
-  /** Draw lines between two rows of the same card. */
+  /** Draw lines between two rows of the same card, looping out of its left edge. */
   withinCard?: boolean;
   /** Point lines to a library at the library instead of drawing them out of it. */
   keepDirection?: boolean;
@@ -80,7 +85,10 @@ export function lineShapes(
     let x2: number;
     let c1: number;
     let c2: number;
-    if (to.box.x >= fromRight) {
+    if (source.cardId === target.cardId) {
+      x1 = x2 = from.box.x;
+      c1 = c2 = x1 - Math.min(MAX_LOOP_REACH, LOOP_REACH + Math.abs(to.y - from.y) / 2);
+    } else if (to.box.x >= fromRight) {
       x1 = fromRight;
       x2 = to.box.x;
       c1 = c2 = (x1 + x2) / 2;

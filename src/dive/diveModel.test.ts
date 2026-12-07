@@ -214,3 +214,21 @@ test("an effect inside a block still takes the arrow from the row that holds the
 test("without a matching call in the map no arrow is invented or removed", () => {
   assert.deepEqual(links(diveOf(withEffects(effect("other", "C", "useLayoutEffect")), "C")), ["C calls useEffect"]);
 });
+
+test("a read of a property of the props type points at the props row, not at the type", () => {
+  const found = links(diveOf(v5Sample(), USER_CARD));
+  assert.ok(found.includes("effect@10 reads props"), found.join("; "));
+  assert.equal(found.includes("effect@10 reads UserCardProps"), false);
+  assert.ok(found.includes("props uses UserCardProps"), "the parameter's own type stays linked");
+});
+
+test("a dependency list naming a prop is a read of the props", () => {
+  const raw = v5Doc({ nodes: [
+    { id: "C", kind: "component", name: "C", parent: "demo/a.ts" },
+    { id: "p", kind: "parameter", name: "props", parent: "C" },
+    { id: "e", kind: "effect", name: "e", parent: "C", meta: { deps: ["props.id", "other"] } },
+    { id: "whole", kind: "effect", name: "whole", parent: "C", meta: { deps: ["props"] } },
+    { id: "none", kind: "effect", name: "none", parent: "C", meta: { deps: ["propsLike.id"] } },
+  ] });
+  assert.deepEqual(links(diveOf(raw, "C")), ["e reads props", "whole reads props"]);
+});
