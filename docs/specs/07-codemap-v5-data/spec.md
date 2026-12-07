@@ -88,8 +88,10 @@ A `renders` edge with `meta.condition` is marked conditional. `meta.count` is th
 | `src/model/guards.ts` (new) | Type guards moved out of `loader.ts`, shared by both parsers |
 | `src/model/v5Fields.ts`, `src/model/v5Taxonomy.ts` (new) | Counting field reader; taxonomy parsing |
 | `src/model/v5Parse.ts` (new) | `parseV5(raw: unknown): Result<{ detail: V5Detail; skipped: number }>` (R2–R7) |
-| `src/model/v5Project.ts` (new) | `projectV5(detail): ParsedDocument` (R8–R14), pure |
+| `src/model/v5Project.ts` (new) | `projectV5(parsed: ParsedV5): ParsedDocument` (R8–R14) and `warningNotes(detail)` (R16), pure |
 | `src/model/loader.ts` | `parseDocument` picks the path by `format` / `schemaVersion` (R1, R2) |
+| `src/model/indexes.ts` | `ancestorsOf` exported, for the projection |
+| `src/model/fixtures.ts` | `v5Doc`, `v5Sample` test maps |
 | `src/model/types.ts` | `CodemapDocument.detail?: V5Detail`; `CodeNode.sourceKind?: string` |
 | `src/model/shards.ts` | A shard file that is schema 5 is an error (R18) |
 | `src/model/plural.ts` (new) | One `plural` for `insights.ts`, `issues.ts` and the footer notes |
@@ -137,7 +139,7 @@ export interface V5Edge {
 
 `V5Detail` holds `root`, `profiles`, `meta`, `taxonomy`, `nodes: Map<NodeId, V5Node>`, `edges: V5Edge[]` and `warnings: { unknownKinds: number; unknownEdges: number; invalidFields: number }`. `taxonomy` types `roles`, `rolePrecedence`, `roleInheritance`, `effects`, `importanceReasons`, `triggers`, `features`, `flow` and `featureSearch` as in the sample; the `detect` rules stay `Record<string, JsonValue>`.
 
-The kinds component, hook, effect, state, context, route and endpointRef also get a typed `meta` interface each. Their fields are written from `profile-react.json` as a reference; enum fields are typed as `string`, so the map decides the values (R6).
+The kinds component, hook, effect, state, context, route and endpointRef also get a typed `meta`: `V5Meta<K>` is derived from the `V5_META_FIELDS` table and `isV5Kind` narrows a node to it. The fields are written from `profile-react.json` as a reference; enum fields are typed as `string`, so the map decides the values (R6).
 
 ### Data flow
 
@@ -157,7 +159,7 @@ Existing setup: `npm test` (Node's runner, pure modules). Tests that use the rea
 |---|---|---|---|
 | R1, R2 | unit | `src/model/loader.test.ts` | each format takes its path; error text for neither and for `schemaVersion: 4` |
 | R3, R4 | unit | `src/model/v5Parse.test.ts` (new) | each fatal case; each bad entry dropped and counted |
-| R5 | unit | `v5Parse.test.ts` | sample: 89 nodes, 91 edges, 0 skipped; one node and edge keep every field; taxonomy sizes |
+| R5 | unit | `v5Parse.test.ts` | sample: 89 nodes, 91 edges, 0 skipped; every node and edge keeps every field; meta, profiles and taxonomy kept |
 | R6, R7 | unit | `v5Parse.test.ts` | bad field removed alone; unknown string value, kind and type kept; kind and type counted |
 | R8 | unit | `src/model/v5Project.test.ts` (new) | table row by row; sample gives 38 nodes; every parent exists; parent cycle ends |
 | R9, R10 | unit | `v5Project.test.ts` | lifting, self-loop drop, merge; each edge table row |
@@ -204,8 +206,14 @@ Existing setup: `npm test` (Node's runner, pure modules). Tests that use the rea
 - No sharding in schema 5: the sample is about 800 bytes a node, so a large repo means a large file read at once.
 - `meta` strings are untrusted text: render as text only.
 
+## Open Questions
+
+1. R9 keeps a link from an item to its own parent when it comes from folded state: in the sample `onToggle` writes `UserCard`, so `UserCard` is not a Render tree root. Drop links whose target was folded into a container of the source (recommended; the reducer and selector links to their slice stay), or keep them?
+2. A `parent` of the wrong type is counted twice in the footer (as a wrong field, R6, and as parents not leading to `root`, R8). Recommended: fix the code to count it once.
+
 ## Change log
 
 - 2026-12-07: Open Questions answered and removed: maps are self-contained (R6 no longer checks the profile's enums); version 2.0.0 comes at the end of the 2.0 work.
 - 2026-12-07: Approved. Edge `confidence` typed as `string`, to agree with R6.
 - 2026-12-07 (M37): R8 says what happens to a node whose parents do not lead to `root`.
+- 2026-12-07 (consolidation of M38): Implementation and Tests brought in line with the code; Open Questions 1–2 added.

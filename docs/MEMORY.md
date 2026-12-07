@@ -3,6 +3,7 @@
 ## Specifics
 
 - Two map formats: `codemap/1` and `schemaVersion: 5` (sample in `docs/NewCodemapJson/`, no schema file). Spec: `docs/specs/07-codemap-v5-data/`.
+- The GitHub repository is public (checked 2026-12-07): anything pushed is world-readable.
 - A schema 5 map is projected into the `codemap/1` model, so views read `LoadedMap` only; the full data is in `manifest.detail`.
 
 ## Decisions
@@ -17,3 +18,4 @@
 - `npm test` globs `src/**/*.test.ts` through the shell: a test two folders deep does not run.
 - `mergeDocument` drops a second edge with the same ends and kind: merge edges before it.
 - `tsconfig.json` targets ES2020: no `Object.hasOwn`.
+- `String()` on a parsed JSON object can throw (`{"toString":1}`): use `JSON.stringify` in error messages.

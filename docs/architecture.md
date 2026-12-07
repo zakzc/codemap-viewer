@@ -52,8 +52,8 @@ Principle: **logic is pure and tested** (builders, layouts, highlight, insights)
 ## Data model (`src/model/`)
 
 - `types.ts`: `CodeNode`, `CodeEdge`, `NodeKind`/`EdgeKind` (const arrays), `CodemapDocument`, `LoadedMap` (`manifest`, `nodes`, `edges`, `indexes`, `loadedShards`, `skipped`), `Result<T>`.
-- `loader.ts`: hand-written guards (`parseDocument`, `parseCodemapText`). Malformed entries are skipped and counted, never thrown. Only data a shipped feature uses is kept (the rest is dropped at load); `changes-with` edges are dropped. History keeps each commit's `bulk` mark and, if truncated, `scannedCommits`.
-- Schema 5: `parseDocument` picks the format. `v5Parse.ts` (with `v5Fields.ts`, `v5Taxonomy.ts`, types in `v5Types.ts`) validates the whole map; `v5Project.ts` (`projectV5`) turns it into the model below at declaration level, lifting links from folded items, so views read `LoadedMap` only. The full data is kept in `manifest.detail` (all of it, for later visualizations); `warningNotes` feeds the sidebar footer. `guards.ts` and `plural.ts` are shared helpers.
+- `loader.ts`: hand-written guards (`parseDocument`, `parseCodemapText`). Malformed entries are skipped and counted, never thrown. For `codemap/1`, only data a shipped feature uses is kept (the rest is dropped at load); `changes-with` edges are dropped. History keeps each commit's `bulk` mark and, if truncated, `scannedCommits`.
+- Schema 5: `parseDocument` picks the format. `v5Parse.ts` (with `v5Fields.ts`, `v5Taxonomy.ts`, types in `v5Types.ts`) validates the whole map; `v5Project.ts` (`projectV5`) turns it into the model below at declaration level, lifting links from folded items, so views read `LoadedMap` only. The full data is kept in `manifest.detail` (all of it, for later visualizations); `warningNotes` feeds the sidebar footer; Details shows `sourceKind` when the app kind stands in for the map's. `guards.ts` and `plural.ts` are shared helpers.
 - `indexes.ts`: `childrenByParent`, `outgoing`, `incoming`, `ancestors` (stops at a missing parent or a cycle).
 - `shards.ts`, `sharding.ts`: a map can be a manifest plus `shards/`. `loadCodemap(readFile)`, `readShard`, `mergeShard` (immutable), `needsShard`, `unloadedShardOf`, `hasUnloadedShards` (any shard missing: Outline, Details and Insights then say incoming counts may be incomplete), `linkEdges` (loaded edges plus rollup stand-ins for unloaded shards).
 - `resolve.ts`: `nearestVisible`, `resolveLines` (merge edges to the nearest visible item, sum counts, drop self-loops), `lineKey`.
@@ -113,7 +113,7 @@ Common building blocks: `canvas/useViewport.ts` + `viewport.ts` (pan, wheel, pin
 
 - TypeScript strict; no `any`; no nested ternaries (use a function or `if`); no new dependency without a decision.
 - TDD for spec work: test first, then code. Never delete or weaken a test to pass.
-- Keep only data a shipped feature uses.
+- Keep only data a shipped feature uses (exception: schema 5 data, see `docs/MEMORY.md`).
 - Update the feature's `spec.md` and `progress.md` (and `docs/specs/04-viewer-v2/`) whenever behaviour or design changes; close each milestone with a test and security review.
 - Commit and push only when asked; commit messages trace back to the spec/milestone.
 - Tests run with Node's runner on pure modules; React components are checked by `tsc`, `vite build`, data-driven scripts on real maps, and by use (no browser is available for automated visual checks; the user checks on screen and `progress.md` records it).
