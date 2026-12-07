@@ -30,12 +30,12 @@ Status: Approved · Last updated: 2026-12-07 · Milestones: M39–M41 ([progress
 - `R3`: WHILE diving, a bar SHALL show a Back button and the trail of component names dived through.
 - `R4`: WHEN Back is clicked on the first level, the app SHALL show the map as it was: same open cards, focus, selection, zoom and position.
 - `R5`: WHEN Esc is pressed while diving (after Peek and the tour are closed), the app SHALL first clear the dive's pinned item, and on the next press go back one level.
-- `R6`: WHEN the user switches view, opens a map, or picks a search result, commit, feature, tool or tour step, the app SHALL leave the dive (I4).
+- `R6`: WHEN the user switches view, opens a map, picks a search result, commit, feature, tool or tour step, or opens Issues, the app SHALL leave the dive (I4).
 - `R7`: IF the dived component is not in the open map, THEN the app SHALL show the canvas instead.
 
 ### What is inside
 
-- `R8`: The dive SHALL show one card for the component, whose first row is the component itself (the end of the links its body makes), followed by its parameters, state, effects, variables and inner functions, hooks or components, in map order and indented by nesting (I1).
+- `R8`: The dive SHALL show one card for the component, whose first row is the component itself (the end of the links its body makes), followed by its parameters, state, effects, variables and inner functions, hooks or components, in map order and indented by nesting, up to the three levels the map's rows use (I1).
 - `R9`: Anything else inside, such as blocks (e.g. `if@24`), classes and unknown kinds, SHALL not be rows; their links and contents SHALL move to the nearest row above (I1).
 - `R10`: Each row SHALL have an icon for its kind, distinct for parameter, state, effect, variable and function, and its accessible name SHALL include the kind.
 - `R11`: The dive SHALL draw links between rows of the component card, naming their kind on hover and styled by confidence, as on the map (I7).
@@ -70,7 +70,9 @@ Status: Approved · Last updated: 2026-12-07 · Milestones: M39–M41 ([progress
 | `src/model/v5Project.ts` | Export `projectEdges` (reused with the dive's own end resolver), `shownKind`, `fileOf`, `byMapOrder` |
 | `src/layout/layout.ts` | Export `stackCards`, `boundsOf`, `PADDING` for `diveLayout.ts` |
 | `src/canvas/cards.ts` | `RowModel.canDive`; `RowModel.kind` also takes schema 5 kinds |
-| `src/canvas/Row.tsx` | Eye button, `D` key, icons for the new kinds; marks move left of the eye |
+| `src/canvas/Row.tsx`, `src/sidebar/icons.tsx` | Eye button (the `public` icon, now with a `size`), `D` key, icons for the new kinds; marks move left of the eye |
+| `src/canvas/RelationshipLines.tsx` (new) | Lines and arrowheads moved out of `Canvas.tsx`, shared with the dive (R11) |
+| `src/canvas/Canvas.tsx`, `useInteraction.ts` | `onDive` passed on; the reveal scroll looks only inside the canvas |
 | `src/canvas/Card.tsx`, `interaction.ts` | `onDive` handler; a card whose header does nothing |
 | `src/canvas/lines.ts` | `LineOptions`: `withinCard`, `keepDirection` (to libraries). Defaults unchanged |
 | `src/App.tsx` | Draws `DiveView` over `Canvas`; no side panel while diving |
@@ -83,6 +85,7 @@ Tests sit one folder deep (`src/dive/*.test.ts`), so `npm test` finds them.
 
 ```ts
 export interface DiveState { trail: NodeId[]; pinned: NodeId | null } // trail is never empty; last = shown
+// `keepDive(dive, before, after)` closes the dive when the store points at the map (R6).
 
 export interface DiveModel {
   componentId: NodeId;
@@ -115,7 +118,7 @@ Existing setup: `npm test` (Node's runner, pure modules), `src/model/fixtures.ts
 |---|---|---|---|
 | R1 | unit | `src/canvas/cards.test.ts` | `canDive` on schema 5 component rows only; never on `codemap/1` |
 | R2, R4–R7, R20 | unit | `src/store/dive.test.ts` (new) | enter, pin, Esc steps, back, trail loop, leave, unknown id |
-| R8, R9 | unit | `src/dive/diveModel.test.ts` (new) | `UserCard` rows in order; scope folded; nesting depth; parent cycle ends |
+| R8, R9 | unit | `src/dive/diveModel.test.ts` (new) | `UserCard` rows in order; scope folded; nesting depth and its cap; parent cycle and very deep nesting end |
 | R12–R17 | unit | `diveModel.test.ts` | right, left and library cards of the sample; no outside-outside or import links; empty component |
 | R11, R15 | unit | `src/canvas/lines.test.ts` | with options, a within-card line and a user→library line; defaults unchanged |
 | R12–R14 | unit | `src/dive/diveLayout.test.ts` (new) | columns left to right; no overlapping cards |
@@ -148,7 +151,7 @@ Existing setup: `npm test` (Node's runner, pure modules), `src/model/fixtures.ts
 - `lineShapes` skips links within one card and reverses links to libraries: both are right for the map and wrong here. Add options; do not change the defaults.
 - `resolveLines` drops a link from a row to itself; a recursive function shows no loop.
 - The component itself is a row: it is the only place its body's links can start, since lines attach to rows, not headers.
-- With the canvas still mounted, `[data-node-id]` and the SVG marker ids (`arrow-*`) would exist twice: `Canvas` scrolls by the first match, so the dive needs its own marker ids and attribute scope.
+- With the canvas still mounted, `[data-node-id]` and the SVG marker ids (`arrow-*`) would exist twice: `Canvas` scrolls by the first match, so the dive has its own marker ids and the canvas searches only inside itself.
 - `Row` places badges and `loc` next to `+`; the eye needs that space (`CARD_WIDTH - 51`).
 - A component can have links but nothing inside (`AppLayout` in the sample): the eye shows without a `+`.
 - Schema 5 data is untrusted: walk parent chains with a visited set (`ancestorsOf`), and render names as text.
@@ -156,6 +159,7 @@ Existing setup: `npm test` (Node's runner, pure modules), `src/model/fixtures.ts
 
 ## Change log
 
+- 2026-12-07 (M40): R6 includes opening Issues (its panel is hidden in the dive); R8 caps the indent; the R17 message is drawn under the card.
 - 2026-12-07: Approved (M39 started).
 - 2026-12-07 (M39): R8 and R9 say what happens to inner hooks (rows) and classes (not rows); types and files matched to the code.
 - 2026-12-07: Open Question 1 answered and removed: no Details panel or source inside the dive in this step (see Non-goals, I3).

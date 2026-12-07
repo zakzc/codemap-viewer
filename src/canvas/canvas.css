@@ -154,6 +154,9 @@ svg text { dominant-baseline: central; fill: var(--text); }
 .row-toggle rect { fill: none; stroke: var(--card-border); }
 .row-toggle:hover rect, .row-toggle:focus rect { stroke: var(--accent); outline: none; }
 .row-toggle text { fill: var(--accent); font-size: 16px; }
+/* The eye is drawn with strokes: the rectangle must catch the click over the icon's gaps. */
+.row-dive rect { fill: transparent; }
+.row-dive .sb-icon { color: var(--accent); }
 
 .app { display: flex; flex-direction: row; height: 100vh; }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }

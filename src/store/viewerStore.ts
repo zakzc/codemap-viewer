@@ -1,4 +1,6 @@
 import { browserStorage } from "../sidebar/useSidebarCollapsed.ts";
+import { backDive, enterDive, escapeDive, keepDive, pinInDive } from "./dive.ts";
+import type { DiveState } from "./dive.ts";
 import { keepPeek, togglePeekTarget } from "./peek.ts";
 import type { PeekTarget } from "./peek.ts";
 import { DESCRIPTIONS_KEY, PUBLIC_ONLY_KEY, readFlag, writeFlag } from "./preferences.ts";
@@ -54,6 +56,8 @@ export interface ViewerState {
   showDescriptions: boolean;
   /** Hide symbols that are not exported (remembered). */
   publicOnly: boolean;
+  /** The component being looked inside, over the Component view; null = the map. */
+  dive: DiveState | null;
   /** The call site being looked at, if any. */
   peek: PeekTarget | null;
   /** The Issues panel is open (it takes the side panel). */
@@ -80,7 +84,7 @@ export interface ViewerState {
   error: string | null;
 }
 
-let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), treeExpanded: new Set(), treeIsolated: null, nestedExpanded: new Set(), nestedIsolated: null, renderExpanded: null, depLevel: DEFAULT_DEP_LEVEL, treemapRoot: null, treemapColour: "language", focusedCard: null, includeLibraries: false, showDescriptions: readFlag(browserStorage(), DESCRIPTIONS_KEY, true), publicOnly: readFlag(browserStorage(), PUBLIC_ONLY_KEY, false), selection: { pinned: null }, peek: null, issuesOpen: false, tour: null, flowRoot: null, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
+let state: ViewerState = { map: null, view: DEFAULT_VIEW, openCards: new Set(), treeExpanded: new Set(), treeIsolated: null, nestedExpanded: new Set(), nestedIsolated: null, renderExpanded: null, depLevel: DEFAULT_DEP_LEVEL, treemapRoot: null, treemapColour: "language", focusedCard: null, includeLibraries: false, showDescriptions: readFlag(browserStorage(), DESCRIPTIONS_KEY, true), publicOnly: readFlag(browserStorage(), PUBLIC_ONLY_KEY, false), selection: { pinned: null }, dive: null, peek: null, issuesOpen: false, tour: null, flowRoot: null, mode: "path", activeCommit: null, lens: null, loadingShards: new Set(), repoPath: null, reveal: null, kindFilter: DEFAULT_KIND_FILTER, error: null };
 const listeners = new Set<() => void>();
 
 /** Bumped whenever another map is shown: shard reads that finish later belong to the old map and are dropped. */
@@ -123,7 +127,9 @@ function afterShards(refs: readonly ShardRef[], action: () => void): void {
 function setState(next: ViewerState): void {
   const context = (of: ViewerState) => ({ map: of.map?.manifest, pinned: of.selection.pinned?.id ?? null });
   const peek = next.peek === state.peek ? keepPeek(next.peek, context(state), context(next)) : next.peek;
-  state = { ...next, peek, flowRoot: keepFlowRoot(next.flowRoot, next.selection.pinned?.id ?? null) };
+  const diveContext = (of: ViewerState) => ({ map: of.map?.manifest, view: of.view, reveal: of.reveal, selection: of.selection, lens: of.lens, commit: of.activeCommit, issuesOpen: of.issuesOpen });
+  const dive = keepDive(next.dive, diveContext(state), diveContext(next));
+  state = { ...next, peek, dive, flowRoot: keepFlowRoot(next.flowRoot, next.selection.pinned?.id ?? null) };
   for (const listener of listeners) listener();
 }
 
@@ -415,6 +421,21 @@ export function clearAll(): void {
   setState({ ...state, selection: { ...state.selection, pinned: null }, focusedCard: null, activeCommit: null, lens: null });
 }
 
+/** The eye on a component row: shows what is inside it; the map stays as it is underneath. */
+export function diveInto(id: NodeId): void {
+  const dive = enterDive(state.map?.manifest.detail, id);
+  if (dive !== null) setState({ ...state, dive });
+}
+
+export function diveBack(): void {
+  if (state.dive !== null) setState({ ...state, dive: backDive(state.dive) });
+}
+
+/** A click in the dive: a row pins or unpins it, empty space (null) clears. */
+export function pinDiveRow(id: NodeId | null): void {
+  if (state.dive !== null) setState({ ...state, dive: pinInDive(state.dive, id) });
+}
+
 export function togglePeek(target: PeekTarget): void {
   setState({ ...state, peek: togglePeekTarget(state.peek, target) });
 }
@@ -423,10 +444,11 @@ export function closePeek(): void {
   if (state.peek !== null) setState({ ...state, peek: null });
 }
 
-/** Esc: closes Peek, then the tour, the commit view, the lens and the tree or nested isolation, else leaves the focus view (and its pin), else clears the pin. */
+/** Esc: closes Peek, then the tour, then the dive's pin and the dive; on the map the commit view, the lens and the tree or nested isolation, else leaves the focus view (and its pin), else clears the pin. */
 export function escape(): void {
   if (state.peek !== null) closePeek();
   else if (state.tour !== null) closeTour();
+  else if (state.dive !== null) setState({ ...state, dive: escapeDive(state.dive) });
   else if (state.activeCommit !== null) setState({ ...state, activeCommit: null });
   else if (state.lens !== null) setState({ ...state, lens: null });
   else if ((state.view === "tree" || state.view === "chart") && state.treeIsolated !== null) setState({ ...state, treeIsolated: null });

@@ -21,6 +21,8 @@ export interface RowModel {
   detail?: string;
   canExpand: boolean;
   expanded: boolean;
+  /** The row has an eye button that shows what is inside it. */
+  canDive?: boolean;
   /** 0 = plain row; n = the row is rendered/imported by a row above it (n levels deep). */
   depth: number;
 }
@@ -135,6 +137,8 @@ function rowFor(
     loc: node.metrics?.loc,
     canExpand,
     expanded: canExpand && openCards.has(node.id),
+    // Only schema 5 maps record what is inside a component.
+    canDive: map.manifest.detail?.nodes.get(node.id)?.kind === "component",
     depth,
   };
 }

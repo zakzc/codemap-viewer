@@ -2,6 +2,7 @@ import type { KeyboardEvent } from "react";
 import { CARD_WIDTH, ROW_HEIGHT } from "../layout/geometry.ts";
 import type { NodeKind } from "../model/types.ts";
 import type { V5NodeKind } from "../model/v5Types.ts";
+import { Icon } from "../sidebar/icons.tsx";
 import type { RowModel } from "./cards.ts";
 import { isRowDimmed, isSelected, rowClasses } from "./interaction.ts";
 import type { Interaction, Side } from "./interaction.ts";
@@ -18,6 +19,8 @@ const ICONS: Record<NodeKind | V5NodeKind, string> = {
 
 const MAX_NAME_CHARS = 22;
 const INDENT = 14;
+/** Room the eye takes, left of where `+` sits; marks and line counts move over by this. */
+const DIVE_WIDTH = 24;
 
 export function kindIcon(kind: NodeKind | V5NodeKind | "tools"): string {
   return kind === "tools" ? "◌" : ICONS[kind];
@@ -54,7 +57,10 @@ export function Row({ row, y, ix }: RowProps) {
   const indent = row.depth * INDENT;
   const degree = ix.degrees.get(row.id);
   const side = ix.side.get(row.id);
-  const label = `${row.name}, ${row.kind}, ${degree?.out ?? 0} outgoing, ${degree?.in ?? 0} incoming${sideLabel(side)}`;
+  const dive = row.canDive && ix.onDive !== undefined ? () => ix.onDive?.(row.id) : undefined;
+  const markShift = dive === undefined ? 0 : DIVE_WIDTH;
+  const diveHint = dive === undefined ? "" : ", press D to dive in";
+  const label = `${row.name}, ${row.kind}, ${degree?.out ?? 0} outgoing, ${degree?.in ?? 0} incoming${sideLabel(side)}${diveHint}`;
   const classes = ["row"];
   if (row.depth > 0) classes.push("row-used");
   classes.push(...rowClasses(side, isRowDimmed(row.id, ix.emphasised), isSelected(ix.selected, row.id, "row")));
@@ -70,6 +76,9 @@ export function Row({ row, y, ix }: RowProps) {
     } else if (event.key === "ArrowLeft" && row.expanded) {
       event.preventDefault();
       toggle();
+    } else if (event.key.toLowerCase() === "d" && !event.metaKey && !event.ctrlKey && !event.altKey && dive !== undefined) {
+      event.preventDefault();
+      dive();
     }
   };
 
@@ -99,7 +108,7 @@ export function Row({ row, y, ix }: RowProps) {
       )}
       <text className="row-icon" x={14 + indent} y={ROW_HEIGHT / 2}>{kindIcon(row.kind)}</text>
       <text className="row-name" x={28 + indent} y={ROW_HEIGHT / 2}>{shortName(row.name, row.depth)}</text>
-      <text className="row-badges" x={CARD_WIDTH - 51} y={ROW_HEIGHT / 2} textAnchor="end">
+      <text className="row-badges" x={CARD_WIDTH - 51 - markShift} y={ROW_HEIGHT / 2} textAnchor="end">
         {marks}
       </text>
       {row.detail !== undefined && (
@@ -108,9 +117,25 @@ export function Row({ row, y, ix }: RowProps) {
         </text>
       )}
       {row.loc !== undefined && (
-        <text className="row-loc" x={CARD_WIDTH - 33} y={ROW_HEIGHT / 2} textAnchor="end">
+        <text className="row-loc" x={CARD_WIDTH - 33 - markShift} y={ROW_HEIGHT / 2} textAnchor="end">
           {row.loc}
         </text>
+      )}
+      {dive !== undefined && (
+        <g
+          className="row-toggle row-dive"
+          aria-hidden="true"
+          onClick={(event) => {
+            event.stopPropagation();
+            dive();
+          }}
+        >
+          <title>{`Dive in: see inside ${row.name}`}</title>
+          <rect x={CARD_WIDTH - 27 - DIVE_WIDTH} y={2.5} width={21} height={ROW_HEIGHT - 5} rx={4} />
+          <g transform={`translate(${CARD_WIDTH - 24 - DIVE_WIDTH} ${(ROW_HEIGHT - 15) / 2})`}>
+            <Icon name="public" size={15} />
+          </g>
+        </g>
       )}
       {row.canExpand && (
         <g

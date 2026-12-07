@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadFixture } from "../model/fixtures.ts";
+import { loadFixture, v5Sample } from "../model/fixtures.ts";
+import { loadCodemap } from "../model/shards.ts";
 import { buildCards } from "./cards.ts";
 
 const nodes = [
@@ -107,4 +108,18 @@ test("rows and cards carry a description; a hide predicate drops rows", async ()
   const some = buildCards(map, open, (node) => node.exported === false).find((card) => card.id === "file:src/a.ts");
   assert.deepEqual(all?.rows.map((row) => row.name), ["A", "B"]);
   assert.deepEqual(some?.rows.map((row) => row.name), ["A"]);
+});
+
+test("only component rows of a schema 5 map can be dived into", async () => {
+  const result = await loadCodemap(async () => JSON.stringify(v5Sample()));
+  assert.ok(result.ok);
+  const map = result.value;
+  const open = new Set([...map.nodes.values()].filter((node) => node.kind !== "external").map((node) => node.id));
+  const rows = buildCards(map, open).flatMap((card) => card.rows);
+  assert.deepEqual(rows.filter((row) => row.canDive).map((row) => row.name).sort(), ["AppLayout", "SaveButton", "UserCard"]);
+});
+
+test("rows of a codemap/1 map cannot be dived into, components included", async () => {
+  const cards = await cardsFor(["project:", "pkg:app", "dir:src", "file:src/a.ts"]);
+  assert.equal(cards.flatMap((card) => card.rows).some((row) => row.canDive), false);
 });

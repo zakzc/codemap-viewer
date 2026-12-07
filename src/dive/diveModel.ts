@@ -1,3 +1,4 @@
+import { MAX_ROW_DEPTH } from "../canvas/cards.ts";
 import type { CardModel, RowModel } from "../canvas/cards.ts";
 import { isOneOf } from "../model/guards.ts";
 import { ancestorsOf } from "../model/indexes.ts";
@@ -68,7 +69,7 @@ function componentRows(detail: V5Detail, component: V5Node): { rows: RowModel[];
       continue;
     }
     rowOf.set(node.id, node.id);
-    rows.push(rowFor(node.id, kind, node.name, depth));
+    rows.push(rowFor(node.id, kind, node.name, Math.min(depth, MAX_ROW_DEPTH)));
     queueChildren(node.id, node.id, depth + 1);
   }
   return { rows, rowOf };

@@ -14,7 +14,8 @@ import type { CardModel } from "./cards.ts";
 import { collapsedRows } from "./derive.ts";
 import { isCardDimmed } from "./interaction.ts";
 import type { Interaction } from "./interaction.ts";
-import { dashFor, lineShapes, visibleRowIds } from "./lines.ts";
+import { lineShapes, visibleRowIds } from "./lines.ts";
+import { RelationshipLines } from "./RelationshipLines.tsx";
 import { StatusPill } from "./StatusPill.tsx";
 import { useInteraction } from "./useInteraction.ts";
 import { ANIMATION_MS, useAnimatedLayout, useLayout } from "./useLayout.ts";
@@ -39,6 +40,7 @@ interface CanvasProps {
   reveal: { id: NodeId; token: number } | null;
   onToggle: (id: string) => void;
   onFocus: (id: string) => void;
+  onDive: (id: NodeId) => void;
   onPin: Interaction["onPin"];
   onClearAll: () => void;
   onEscape: () => void;
@@ -50,8 +52,6 @@ interface CanvasProps {
   overlay?: ReactNode;
 }
 
-type LineState = "normal" | "out" | "in" | "dim";
-
 /** Rows on screen that can still be opened (library rows cannot). */
 function expandableRows(cards: readonly CardModel[]): NodeId[] {
   const ids: NodeId[] = [];
@@ -59,11 +59,9 @@ function expandableRows(cards: readonly CardModel[]): NodeId[] {
   return ids;
 }
 
-const LINE_ORDER: Record<LineState, number> = { dim: 0, normal: 1, out: 2, in: 2 };
-
 export function Canvas({
   map, openCards, kinds, focusedCard, includeLibraries, hide, selection, mode, commit, lens, reveal,
-  onToggle, onFocus, onPin, onClearAll, onEscape, onCollapseAll, onExpandRows, barControls, overlay,
+  onToggle, onFocus, onDive, onPin, onClearAll, onEscape, onCollapseAll, onExpandRows, barControls, overlay,
 }: CanvasProps) {
   const viewport = useViewport();
   const allCards = useMemo(() => buildCards(map, openCards, hide), [map, openCards, hide]);
@@ -82,12 +80,12 @@ export function Canvas({
   const collapsed = useMemo(() => collapsedRows(cards), [cards]);
   const { lines, highlight, commit: commitView, lens: lensView, ix } = useInteraction({
     map, visible, collapsed, kinds, selection, mode, commit, lens,
-    handlers: { onPin, onToggle, onFocus },
+    handlers: { onPin, onToggle, onFocus, onDive },
   });
   const shapes = layout ? lineShapes(lines, cards, layout.boxes) : [];
   const selected = ix.selected;
 
-  const { fit, centerElement } = viewport;
+  const { fit, centerElement, ref: hostRef } = viewport;
   const wantsFit = useRef(true);
   useEffect(() => {
     wantsFit.current = true;
@@ -102,13 +100,14 @@ export function Canvas({
   useEffect(() => {
     if (reveal === null || target === null || reveal.token === scrolledTo.current) return;
     const timer = setTimeout(() => {
-      const row = document.querySelector(`[data-node-id="${CSS.escape(reveal.id)}"]`);
-      if (row === null) return;
+      // Looked up inside this view only: a dive over it draws rows with the same ids.
+      const row = hostRef.current?.querySelector(`[data-node-id="${CSS.escape(reveal.id)}"]`);
+      if (!row) return;
       scrolledTo.current = reveal.token;
       centerElement(row);
     }, ANIMATION_MS + 30);
     return () => clearTimeout(timer);
-  }, [reveal, target, centerElement]);
+  }, [reveal, target, centerElement, hostRef]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -122,13 +121,6 @@ export function Canvas({
     if (event.target instanceof Element && !event.target.closest(".card")) onClearAll();
   };
 
-  const lineState = (key: string): LineState => {
-    if (highlight === null) return "normal";
-    if (highlight.outgoing.has(key)) return "out";
-    if (highlight.incoming.has(key)) return "in";
-    return "dim";
-  };
-  const orderedShapes = [...shapes].sort((a, b) => LINE_ORDER[lineState(a.key)] - LINE_ORDER[lineState(b.key)]);
   const cardsById = new Map(cards.map((card) => [card.id, card]));
   const selectedName = selected === null ? null : (map.nodes.get(selected.id)?.name ?? selected.id);
 
@@ -142,22 +134,6 @@ export function Canvas({
       >
         {error && <div className="error" role="alert">{error}</div>}
         <svg width="100%" height="100%" role="group" aria-label="Codemap">
-          <defs>
-            {(["normal", "out", "in"] as const).map((state) => (
-              <marker
-                key={state}
-                id={`arrow-${state}`}
-                viewBox="0 0 10 10"
-                refX="9"
-                refY="5"
-                markerWidth="7"
-                markerHeight="7"
-                orient="auto"
-              >
-                <path d="M0 1 L10 5 L0 9 z" className={`arrowhead arrowhead-${state}`} />
-              </marker>
-            ))}
-          </defs>
           <g transform={`translate(${viewport.transform.x} ${viewport.transform.y}) scale(${viewport.transform.k})`}>
           <g className="nesting-lines">
             {links.map((link) => {
@@ -168,24 +144,7 @@ export function Canvas({
               return <path key={link.toCard} d={d} className={dimmed ? "dimmed" : undefined} />;
             })}
           </g>
-          <g className="relationship-lines">
-            {orderedShapes.map((shape) => {
-              const state = lineState(shape.key);
-              return (
-                <g key={shape.key} className={`line-${state}`}>
-                  <title>{`${shape.kind}${shape.count > 1 ? ` ×${shape.count}` : ""} (${shape.confidence})`}</title>
-                  <path
-                    d={shape.d}
-                    strokeDasharray={dashFor(shape.confidence)}
-                    markerEnd={`url(#arrow-${state === "dim" ? "normal" : state})`}
-                  />
-                  {shape.count > 1 && state !== "dim" && (
-                    <text className="line-count" x={shape.labelX} y={shape.labelY} textAnchor="middle">×{shape.count}</text>
-                  )}
-                </g>
-              );
-            })}
-          </g>
+          <RelationshipLines shapes={shapes} highlight={highlight} markerPrefix="arrow" />
           {cards.map((card) => {
             const box = layout?.boxes.get(card.id);
             return box ? <Card key={card.id} card={card} box={box} focused={card.id === focusedCard} ix={ix} /> : null;

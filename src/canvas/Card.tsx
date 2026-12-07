@@ -10,6 +10,8 @@ interface CardProps {
   card: CardModel;
   box: Box;
   focused: boolean;
+  /** The header only names the card (dive cards). */
+  passive?: boolean;
   ix: Interaction;
 }
 
@@ -28,7 +30,7 @@ function headerPath(width: number): string {
   return `M0 ${HEADER_HEIGHT} V${r} A${r} ${r} 0 0 1 ${r} 0 H${width - r} A${r} ${r} 0 0 1 ${width} ${r} V${HEADER_HEIGHT} Z`;
 }
 
-export function Card({ card, box, focused, ix }: CardProps) {
+export function Card({ card, box, focused, passive = false, ix }: CardProps) {
   const library = card.kind === "tools";
   const sel = { id: card.id, kind: "card" } as const;
   const internalY = HEADER_HEIGHT + card.rows.length * ROW_HEIGHT;
@@ -39,9 +41,20 @@ export function Card({ card, box, focused, ix }: CardProps) {
     event.preventDefault();
     activate();
   };
+  const kindName = library ? "library" : card.kind;
+  const hint = library ? "" : ", press Enter to show only this card";
+  const headerControls = passive ? {} : {
+    role: "button",
+    tabIndex: 0,
+    "aria-label": `${card.title}, ${kindName} card${hint}${sideLabel(side)}`,
+    "aria-pressed": isSelected(ix.pinned, card.id, "card"),
+    onClick: activate,
+    onKeyDown,
+  };
+  const classes = cardClass(card, focused, isCardDimmed(card, ix.emphasised));
   return (
     <g
-      className={cardClass(card, focused, isCardDimmed(card, ix.emphasised))}
+      className={passive ? `${classes} card-passive` : classes}
       transform={`translate(${box.x} ${box.y})`}
       style={card.accent?.solo === true ? ({ "--solo": card.accent.colour } as CSSProperties) : undefined}
       role="group"
@@ -50,12 +63,7 @@ export function Card({ card, box, focused, ix }: CardProps) {
       <rect className="card-body" width={box.width} height={box.height} rx={8} />
       <g
         className={isSelected(ix.selected, card.id, "card") ? "card-header card-header-selected" : "card-header"}
-        role="button"
-        tabIndex={0}
-        aria-label={`${card.title}, ${library ? "library" : card.kind} card${library ? "" : ", press Enter to show only this card"}${sideLabel(side)}`}
-        aria-pressed={isSelected(ix.pinned, card.id, "card")}
-        onClick={activate}
-        onKeyDown={onKeyDown}
+        {...headerControls}
       >
         <path className="card-header-bg" d={headerPath(box.width)} />
         {card.accent && <path className="card-accent-tint" d={headerPath(box.width)} style={{ fill: card.accent.colour }} />}
@@ -65,7 +73,7 @@ export function Card({ card, box, focused, ix }: CardProps) {
         <text className="card-icon" x={14} y={HEADER_HEIGHT / 2}>{kindIcon(card.kind)}</text>
         <text className="card-title" x={28} y={HEADER_HEIGHT / 2}>{card.title}</text>
         <text className="card-kind" x={CARD_WIDTH - 12} y={HEADER_HEIGHT / 2} textAnchor="end">
-          {card.hasNote ? "✎ " : ""}{library ? "library" : card.kind}
+          {card.hasNote ? "✎ " : ""}{kindName}
         </text>
       </g>
       {card.accent && (

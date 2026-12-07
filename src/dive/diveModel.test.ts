@@ -171,3 +171,9 @@ test("a very deeply nested component does not overflow the stack", () => {
   const model = diveOf(withComponent(...chain, { id: "last", kind: "variable", name: "last", parent: "s19999" }), "C");
   assert.deepEqual(componentRows(model), ["0 component C", "0 variable last"]);
 });
+
+test("indentation stops at the deepest level the rows can draw", () => {
+  const chain = Array.from({ length: 8 }, (_, index) => ({ id: `f${index}`, kind: "function", name: `f${index}`, parent: index === 0 ? "C" : `f${index - 1}` }));
+  const depths = diveOf(withComponent(...chain), "C").cards[0]!.rows.map((row) => row.depth);
+  assert.deepEqual(depths, [0, 0, 1, 2, 3, 3, 3, 3, 3]);
+});

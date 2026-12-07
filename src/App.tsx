@@ -1,4 +1,6 @@
 import { Canvas } from "./canvas/Canvas.tsx";
+import { buildDive } from "./dive/diveModel.ts";
+import { DiveView } from "./dive/DiveView.tsx";
 import { TreeChart } from "./chart/TreeChart.tsx";
 import { Layers } from "./layers/Layers.tsx";
 import { Flow } from "./flow/Flow.tsx";
@@ -16,7 +18,7 @@ import { hideInternal } from "./model/describe.ts";
 import { Peek } from "./panels/Peek.tsx";
 import type { ReactNode } from "react";
 import type { Commit, LoadedMap } from "./model/types.ts";
-import { clearAll, closeCommit, closeIssues, closeTour, makeFlowRoot, pinItem, showInDependencies, showTourStep, toggleIssues, toggleTour, closePeek, escape, focusCard, revealAndPin, scrollToNode, setMode, setRepoPath, setView, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, collapseNested, collapseRender, collapseTree, expandNestedLevel, expandRenderAll, expandRenderLevel, expandRows, expandTreeLevel, setDepLevel, drillTreemap, setTreemapColour, isolateNested, isolateTree, toggleCard, toggleNestedNode, toggleRenderNode, toggleTreeNode, toggleDescriptions, toggleKind, toggleLibraries, togglePeek, togglePin, togglePublicOnly, useViewer } from "./store/viewerStore.ts";
+import { diveBack, diveInto, pinDiveRow, clearAll, closeCommit, closeIssues, closeTour, makeFlowRoot, pinItem, showInDependencies, showTourStep, toggleIssues, toggleTour, closePeek, escape, focusCard, revealAndPin, scrollToNode, setMode, setRepoPath, setView, showCommit, showError, showLens, closeLens, showPart, showMap, collapseAll, collapseNested, collapseRender, collapseTree, expandNestedLevel, expandRenderAll, expandRenderLevel, expandRows, expandTreeLevel, setDepLevel, drillTreemap, setTreemapColour, isolateNested, isolateTree, toggleCard, toggleNestedNode, toggleRenderNode, toggleTreeNode, toggleDescriptions, toggleKind, toggleLibraries, togglePeek, togglePin, togglePublicOnly, useViewer } from "./store/viewerStore.ts";
 import { findCommit } from "./model/history.ts";
 import { CommitPanel } from "./panels/CommitPanel.tsx";
 import { Details } from "./panels/Details.tsx";
@@ -41,7 +43,7 @@ async function openRecent(path: string): Promise<void> {
 }
 
 function App() {
-  const { map, view, openCards, treeExpanded, treeIsolated, nestedExpanded, nestedIsolated, renderExpanded, depLevel, treemapRoot, treemapColour, kindFilter, focusedCard, includeLibraries, showDescriptions, publicOnly, peek, issuesOpen, tour, flowRoot, selection, mode, activeCommit, lens, loadingShards, repoPath, reveal, error } = useViewer();
+  const { map, view, openCards, treeExpanded, treeIsolated, nestedExpanded, nestedIsolated, renderExpanded, depLevel, treemapRoot, treemapColour, kindFilter, focusedCard, includeLibraries, showDescriptions, publicOnly, peek, issuesOpen, tour, flowRoot, selection, mode, activeCommit, lens, loadingShards, repoPath, reveal, dive, error } = useViewer();
   const notes = map?.manifest.notes;
   const pinnedId = selection.pinned?.id ?? null;
   const hide = useMemo(() => hideInternal(publicOnly, pinnedId), [publicOnly, pinnedId]);
@@ -204,6 +206,7 @@ function App() {
           lens={lens}
           reveal={reveal}
           onFocus={focusCard}
+          onDive={diveInto}
           onPin={togglePin}
           onClearAll={clearAll}
           onEscape={escape}
@@ -215,7 +218,14 @@ function App() {
     );
   };
 
-  const panel = map ? sidePanel(map, commit ?? null) : null;
+  const detail = map?.manifest.detail;
+  const diveId = dive?.trail[dive.trail.length - 1];
+  const diveModel = useMemo(
+    () => (detail === undefined || diveId === undefined ? null : buildDive(detail, diveId)),
+    [detail, diveId],
+  );
+  // The side panel describes the map, so it is hidden while diving.
+  const panel = map && diveModel === null ? sidePanel(map, commit ?? null) : null;
 
   return (
     <div className="app">
@@ -258,7 +268,21 @@ function App() {
         {error && <div className="error" role="alert">{error}</div>}
         {map ? (
           <div className="workspace">
-            {viewElement(map)}
+            <div className="view-stack">
+              <div className="view-base" inert={diveModel !== null}>{viewElement(map)}</div>
+              {dive !== null && diveModel !== null && (
+                <DiveView
+                  key={diveModel.componentId}
+                  map={map}
+                  model={diveModel}
+                  trail={dive.trail.map((id) => detail?.nodes.get(id)?.name ?? id)}
+                  pinned={dive.pinned}
+                  mode={mode}
+                  onPin={pinDiveRow}
+                  onBack={diveBack}
+                />
+              )}
+            </div>
             {panel}
           </div>
         ) : (

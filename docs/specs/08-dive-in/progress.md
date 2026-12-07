@@ -8,11 +8,11 @@ Spec: [spec.md](spec.md). Before each milestone run the whole suite (`npm test`,
 
 | M | Scope | Status |
 |---|---|---|
-| M39 | Dive model, layout and lines (pure) | Done (2026-12-07); tests pass |
-| M40 | Eye button and dive view | Not started |
+| M39 | Dive model, layout and lines (pure) | Done (2026-12-07); tests pass; commit `c50e0fa` |
+| M40 | Eye button and dive view | Done (2026-12-07); tests pass |
 | M41 | Dive further, look, docs, your check | Not started |
 
-Next: M40, T40.1.
+Next: M41, T41.1.
 
 ## M39: Dive model, layout and lines (pure)
 
@@ -28,13 +28,15 @@ Next: M40, T40.1.
 
 ## M40: Eye button and dive view
 
-* [ ] T40.1 (R1): failing test in `src/canvas/cards.test.ts` for `canDive`. Verify: `node --test src/canvas/cards.test.ts` fails as expected
-* [ ] M40.1 (R1): `canDive` in `src/canvas/cards.ts`. Verify: `node --test src/canvas/cards.test.ts`
-* [ ] T40.2 (R2, R4–R7): failing tests in `src/store/dive.test.ts`. Verify: `node --test src/store/dive.test.ts` fails as expected
-* [ ] M40.2 (R2, R4–R7): `src/store/dive.ts` and `viewerStore.ts`. Verify: `npm test && npx tsc --noEmit`
-* [ ] M40.3 (R1, R2): eye button and `D` key in `Row.tsx`, `Card.tsx`, `interaction.ts`, `canvas.css`. Verify: `npx tsc --noEmit && npm run build`
-* [ ] M40.4 (R3, R4, R10, R11, R16–R19): `src/dive/DiveView.tsx` over `Canvas` in `App.tsx`. Verify: `npx tsc --noEmit && npm run build`
-* [ ] M40.5: milestone review (tests, security) and commit. Verify: `npm test && npm run build && (cd src-tauri && cargo test)`
+* [x] T40.1 (R1): failing test in `src/canvas/cards.test.ts` for `canDive`. Verify: `node --test src/canvas/cards.test.ts` fails as expected
+* [x] M40.1 (R1): `canDive` in `src/canvas/cards.ts`. Verify: `node --test src/canvas/cards.test.ts`
+* [x] T40.2 (R2, R4–R7): failing tests in `src/store/dive.test.ts`. Verify: `node --test src/store/dive.test.ts` fails as expected
+* [x] M40.2 (R2, R4–R7): `src/store/dive.ts` and `viewerStore.ts`. Verify: `npm test && npx tsc --noEmit`
+* [x] M40.3 (R1, R2): eye button and `D` key in `Row.tsx`, `Card.tsx`, `interaction.ts`, `canvas.css`. Verify: `npx tsc --noEmit && npm run build`
+* [x] M40.4 (R3, R4, R10, R11, R16–R19): `src/dive/DiveView.tsx` over `Canvas` in `App.tsx`. Verify: `npx tsc --noEmit && npm run build`
+* [x] T40.3 (R8): failing test in `src/dive/diveModel.test.ts` for the indent cap. Verify: `node --test src/dive/diveModel.test.ts` fails as expected
+* [x] M40.6 (R8): cap the depth in `src/dive/diveModel.ts` at `MAX_ROW_DEPTH`. Verify: `node --test src/dive/diveModel.test.ts`
+* [x] M40.5: milestone review (tests, security) and commit. Verify: `npm test && npm run build && (cd src-tauri && cargo test)` (names rendered as text; no new command, storage or dependency; not yet seen on screen)
 
 ## M41: Dive further, look, docs, your check
 
@@ -50,3 +52,4 @@ Next: M40, T40.1.
 
 - M39: inner hooks are rows and inner classes are not (spec R8, R9 were silent).
 - M39: the R17 message is in the model; M40.4 draws it and gives the card room for it.
+- M40: the view is checked by type check, build and a markup render of the sample only; your on-screen check is M41.4.

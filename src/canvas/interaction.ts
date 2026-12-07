@@ -27,6 +27,8 @@ export interface Interaction {
   onPin: (sel: Sel) => void;
   onToggle: (id: NodeId) => void;
   onFocus: (id: NodeId) => void;
+  /** Looks inside a row's component; views without a dive leave it out. */
+  onDive?: (id: NodeId) => void;
 }
 
 /** Classes shared by every view's item: path side, selected, dimmed. */

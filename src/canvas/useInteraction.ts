@@ -30,7 +30,7 @@ export interface InteractionInput {
   mode: HighlightMode;
   commit: Commit | null;
   lens: Lens | null;
-  handlers: Pick<Interaction, "onPin" | "onToggle" | "onFocus">;
+  handlers: Pick<Interaction, "onPin" | "onToggle" | "onFocus" | "onDive">;
 }
 
 export interface InteractionResult {
