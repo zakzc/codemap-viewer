@@ -49,7 +49,7 @@ function ancestry(detail: V5Detail): { chains: Map<NodeId, NodeId[]>; detached: 
 }
 
 /** The app kind of a node, or null if it is folded. A package's symbols are folded into the package. */
-function shownKind(node: V5Node, root: NodeId): NodeKind | null {
+export function shownKind(node: V5Node, root: NodeId): NodeKind | null {
   if (node.id === root) return "project";
   if (!isOneOf(V5_NODE_KINDS, node.kind)) return null;
   if (node.kind === "external" && node.parent !== root) return null;
@@ -63,7 +63,7 @@ function repoPath(id: NodeId | undefined, root: NodeId): string | undefined {
 }
 
 /** The file a node is, or is in. */
-function fileOf(node: V5Node, chain: readonly NodeId[], detail: V5Detail): NodeId | undefined {
+export function fileOf(node: V5Node, chain: readonly NodeId[], detail: V5Detail): NodeId | undefined {
   if (node.kind === "file" || node.kind === "directory") return node.id;
   return node.file ?? chain.find((id) => detail.nodes.get(id)?.kind === "file");
 }
@@ -91,8 +91,13 @@ function toCodeNode(node: V5Node, kind: NodeKind, parent: NodeId | null, path: s
   });
 }
 
+/** Sort order of siblings: the map's `order`, nodes without one last. */
+export function byMapOrder(a: V5Node, b: V5Node): number {
+  return (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER);
+}
+
 function projectNodes(detail: V5Detail, chains: ReadonlyMap<NodeId, NodeId[]>, shown: ReadonlyMap<NodeId, NodeKind>): CodeNode[] {
-  const ordered = [...detail.nodes.values()].sort((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER));
+  const ordered = [...detail.nodes.values()].sort(byMapOrder);
   const nodes: CodeNode[] = [];
   for (const node of ordered) {
     const kind = shown.get(node.id);
@@ -143,7 +148,7 @@ function locationOf(edge: V5Edge, root: NodeId): CodeEdge["at"] {
 }
 
 /** Moves every edge to shown ends and merges those with the same ends and kind. */
-function projectEdges(detail: V5Detail, shownSelf: (id: NodeId) => NodeId | null): CodeEdge[] {
+export function projectEdges(detail: V5Detail, shownSelf: (id: NodeId) => NodeId | null): CodeEdge[] {
   const merged = new Map<string, CodeEdge>();
   for (const source of detail.edges) {
     const edge = toCodeEdge(source, shownSelf);

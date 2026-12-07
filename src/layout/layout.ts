@@ -3,7 +3,7 @@ import type { CardModel } from "../canvas/cards.ts";
 import { CARD_WIDTH, cardHeight, rowCenter } from "./geometry.ts";
 import type { Box, Layout } from "./geometry.ts";
 
-const PADDING = 24;
+export const PADDING = 24;
 const COLUMN_GAP = 90;
 const CARD_GAP = 24;
 
@@ -53,17 +53,17 @@ export function buildElkGraph(cards: readonly CardModel[]): ElkNode {
   return { id: "root", layoutOptions: ELK_OPTIONS, children, edges };
 }
 
-/** Library cards (no nesting line) stack in one column, to the left of everything else. */
-function placeTools(tools: readonly CardModel[], boxes: Map<string, Box>, x: number): void {
+/** Puts the cards in one column at `x`, top to bottom. */
+export function stackCards(cards: readonly CardModel[], boxes: Map<string, Box>, x: number): void {
   let y = PADDING;
-  for (const card of tools) {
+  for (const card of cards) {
     const height = cardHeight(card);
     boxes.set(card.id, { x, y, width: CARD_WIDTH, height });
     y += height + CARD_GAP;
   }
 }
 
-function boundsOf(boxes: ReadonlyMap<string, Box>): { width: number; height: number } {
+export function boundsOf(boxes: ReadonlyMap<string, Box>): { width: number; height: number } {
   let width = 0;
   let height = 0;
   for (const box of boxes.values()) {
@@ -88,6 +88,7 @@ export async function computeLayout(cards: readonly CardModel[], runElk: RunElk)
     }
   }
 
-  placeTools(tools, boxes, PADDING);
+  // Library cards (no nesting line) go in one column, to the left of everything else.
+  stackCards(tools, boxes, PADDING);
   return { boxes, ...boundsOf(boxes) };
 }

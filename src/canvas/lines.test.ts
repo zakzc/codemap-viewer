@@ -55,3 +55,20 @@ test("a line to a library is drawn from the library into the code", () => {
   assert.ok(shape?.d.startsWith("M300 "), "starts at the library's right edge");
   assert.ok(shape?.d.includes(" 400 "), "ends at the code card's left edge");
 });
+
+test("within a card, a line is drawn when asked for, looping out of the right edge", () => {
+  const [shape] = lineShapes([line("a1", "a2")], cards, boxes, { withinCard: true });
+  assert.ok(shape?.d.startsWith("M300 ") && shape.d.includes("C340 "), shape?.d);
+  assert.ok(shape?.d.endsWith(` 300 ${34 + 26 + 13}`), shape?.d);
+});
+
+test("a line to a library keeps its direction when asked to", () => {
+  const withLibrary = [card("A", ["a1"]), { ...card("L", ["lib"]), kind: "tools" as const }];
+  const placed = new Map([
+    ["A", { x: 0, y: 0, width: 300, height: 60 }],
+    ["L", { x: 400, y: 0, width: 300, height: 60 }],
+  ]);
+  const [shape] = lineShapes([line("a1", "lib")], withLibrary, placed, { keepDirection: true });
+  assert.ok(shape?.d.startsWith("M300 "), "starts at the code card");
+  assert.ok(shape?.d.endsWith(` 400 ${34 + 13}`), "ends at the library");
+});

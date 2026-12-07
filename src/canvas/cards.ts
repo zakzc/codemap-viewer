@@ -4,11 +4,13 @@ import { libraryCategories } from "../model/libraries.ts";
 import { partApproaches } from "../model/overview.ts";
 import { APPROACH_COLOURS, languageColour, languageOfPath } from "../model/palette.ts";
 import type { CodeNode, LoadedMap, NodeId, NodeKind } from "../model/types.ts";
+import type { V5NodeKind } from "../model/v5Types.ts";
 
 export interface RowModel {
   /** The node id. Also the id of the card this row opens. */
   id: NodeId;
-  kind: NodeKind;
+  /** A schema 5 kind for the rows of a dive that the map's views do not show. */
+  kind: NodeKind | V5NodeKind;
   name: string;
   badges: string[];
   hasNote: boolean;

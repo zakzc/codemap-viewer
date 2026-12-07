@@ -1,20 +1,25 @@
 import type { KeyboardEvent } from "react";
 import { CARD_WIDTH, ROW_HEIGHT } from "../layout/geometry.ts";
 import type { NodeKind } from "../model/types.ts";
+import type { V5NodeKind } from "../model/v5Types.ts";
 import type { RowModel } from "./cards.ts";
 import { isRowDimmed, isSelected, rowClasses } from "./interaction.ts";
 import type { Interaction, Side } from "./interaction.ts";
 
-const ICONS: Record<NodeKind, string> = {
+const ICONS: Record<NodeKind | V5NodeKind, string> = {
   project: "◆", package: "▣", directory: "▭", file: "▤", component: "◫", hook: "↺",
   function: "ƒ", class: "◈", type: "τ", store: "▥", route: "⇢", endpoint: "⇆",
   command: "⌘", external: "◌", asset: "▫",
+  // Schema 5 kinds, seen as rows inside a dive; those the views rename keep the look of their app kind.
+  repo: "◆", interface: "τ", slice: "▥", context: "▥", action: "ƒ", reducer: "ƒ", selector: "ƒ", endpointRef: "⇆",
+  parameter: "▷", variable: "𝑥", state: "◉", effect: "⚡︎", property: "·", field: "·", method: "ƒ", scope: "{}",
+  import: "↘", styleRule: "#", styleToken: "◇",
 };
 
 const MAX_NAME_CHARS = 22;
 const INDENT = 14;
 
-export function kindIcon(kind: NodeKind | "tools"): string {
+export function kindIcon(kind: NodeKind | V5NodeKind | "tools"): string {
   return kind === "tools" ? "◌" : ICONS[kind];
 }
 

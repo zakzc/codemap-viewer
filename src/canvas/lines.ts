@@ -43,25 +43,36 @@ function anchors(cards: readonly CardModel[], boxes: ReadonlyMap<string, Box>): 
   return found;
 }
 
+/** Where a dive differs from the map; both are off by default. */
+export interface LineOptions {
+  /** Draw lines between two rows of the same card. */
+  withinCard?: boolean;
+  /** Point lines to a library at the library instead of drawing them out of it. */
+  keepDirection?: boolean;
+}
+
 /**
  * Bezier from a row's edge to another row's edge, facing each other when the cards sit side by side,
  * otherwise looping out of the right edges. A line to a library is drawn from the library into the code.
  * Lines whose ends are not laid out (yet) are skipped, and so are lines between two rows of the same card:
  * their loops at the card's edge only distract (the indented composition rows and the row tints show them).
+ * `options` changes both of these.
  */
 export function lineShapes(
   lines: readonly VisibleLine[],
   cards: readonly CardModel[],
   boxes: ReadonlyMap<string, Box>,
+  options: LineOptions = {},
 ): LineShape[] {
   const at = anchors(cards, boxes);
   const shapes: LineShape[] = [];
   for (const line of lines) {
     const source = at.get(line.from);
     const target = at.get(line.to);
-    if (!source || !target || source.cardId === target.cardId) continue;
+    if (!source || !target || (source.cardId === target.cardId && !options.withinCard)) continue;
     // A library is drawn feeding into the code that imports it, so the line runs library → code.
-    const [from, to] = target.library && !source.library ? [target, source] : [source, target];
+    const reversed = !options.keepDirection && target.library && !source.library;
+    const [from, to] = reversed ? [target, source] : [source, target];
     const fromRight = from.box.x + from.box.width;
     const toRight = to.box.x + to.box.width;
 
