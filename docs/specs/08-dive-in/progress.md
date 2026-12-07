@@ -10,9 +10,9 @@ Spec: [spec.md](spec.md). Before each milestone run the whole suite (`npm test`,
 |---|---|---|
 | M39 | Dive model, layout and lines (pure) | Done (2026-12-07); tests pass; commit `c50e0fa` |
 | M40 | Eye button and dive view | Done (2026-12-07); tests pass; commit `e4d1042` |
-| M41 | Dive further, look, colour by type, docs, your check | In progress (M41.4); code in commit `88e09b7` |
+| M41 | Dive further, look, colour by type, docs, your check | In progress (M41.4); code in commits `88e09b7`, `7148a22`, `5a393bc` |
 
-Next: M41, M41.4: your on-screen check.
+Next: M41, M41.4: your on-screen check (spec Open Questions 1 and 3 await your decision).
 
 ## M39: Dive model, layout and lines (pure)
 
@@ -57,11 +57,10 @@ Next: M41, M41.4: your on-screen check.
 * [x] M41.11 (R25): reads of parameters in `src/dive/diveModel.ts`. Verify: `npm test`
 * [x] T41.7 (R11): left-loop tests in `lines.test.ts` (replacing the right-edge one) and `diveLayout.test.ts`. Verify: `npm test` fails as expected
 * [x] M41.12 (R11): left loops in `src/canvas/lines.ts`, room in `diveLayout.ts`. Verify: `npm test && npm run build`
-* [ ] M41.4 (R2–R6, R10, R11, R16, R19, R21–R25): you check the dive on the sample in the app. Verify: you check
-* [x] M41.5: milestone review (tests, security) and commit. Verify: `npm test && npm run build && (cd src-tauri && cargo test)` (366 TypeScript and 16 Rust tests; names rendered as text; no new command, storage or dependency)
+* [~] M41.4 (R2–R6, R10, R11, R16, R19, R21–R25): you check the dive on the sample in the app. Verify: you check (you tried it with `tauri dev` and asked for the arrow changes, M41.10–M41.12, not yet confirmed)
+* [x] M41.5: milestone review (tests, security) and commit. Verify: `npm test && npm run build && (cd src-tauri && cargo test)` (374 TypeScript and 16 Rust tests, M41.10–M41.12 included; map names rendered as text; no new command, storage or dependency)
 
 ## Deviations
 
-- M39, M40: design changes are in the spec's change log.
-- M40: the view is checked by type check, build and a markup render of the sample only; your on-screen check is M41.4.
-- M41: `docs/architecture.md` is updated but not committed: it also holds the M38 and M40 consolidation edits, which await your approval.
+- M39–M41: design changes are in the spec's change log.
+- The dive's drawing is checked by type check, build and a markup render of the sample; your on-screen check is M41.4.

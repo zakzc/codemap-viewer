@@ -80,9 +80,9 @@ Status: Approved · Last updated: 2026-12-07 · Milestones: M39–M41 ([progress
 
 | File | Change |
 |---|---|
-| `src/dive/diveModel.ts` (new) | `buildDive(detail, id)`: pure; cards and links, or null if not a component (R7–R9, R12–R17) |
-| `src/dive/diveLayout.ts` (new) | `layoutDive(cards)`: pure; three columns, no ELK (R12–R14) |
-| `src/dive/DiveView.tsx`, `dive.css` (new) | The layer: bar, cards, lines, viewport, highlight (R3, R10, R11, R18, R19, R21) |
+| `src/dive/diveModel.ts` (new) | `buildDive(detail, id)`: pure; cards and links, or null if not a component; hook and parameter links moved to the rows that use them (R7–R9, R12–R17, R20, R24, R25) |
+| `src/dive/diveLayout.ts` (new) | `layoutDive(cards)`: pure; three columns, no ELK; `LOOP_ROOM` kept free left of the component card (R11–R14) |
+| `src/dive/DiveView.tsx`, `dive.css` (new) | The layer: bar, cards, lines, viewport, highlight, legend (R3, R10, R11, R18–R23) |
 | `src/store/dive.ts` (new) | Pure state transitions (R2, R4–R7, R20) |
 | `src/store/viewerStore.ts` | `dive` field; `diveInto`, `diveBack`, `pinDiveRow`; `escape` and the leaving actions (R5, R6) |
 | `src/model/v5Project.ts` | Export `projectEdges` (reused with the dive's own end resolver), `shownKind`, `fileOf`, `byMapOrder` |
@@ -124,7 +124,7 @@ export interface DiveModel {
 ### Data flow
 
 ```
-manifest.detail + id → buildDive → cards ─→ layoutDive ─┐
+manifest.detail + id → buildDive (rows, links, then hook and parameter links) → cards ─→ layoutDive ─┐
                                └→ edges → useInteraction(edges, all kinds, dive.pinned) → lineShapes → Card / Row
 ```
 
@@ -172,7 +172,7 @@ Existing setup: `npm test` (Node's runner, pure modules), `src/model/fixtures.ts
 | I7 | UX | Links keep the map's kind names: `triggers`, `listens`, `dispatches` read as "calls" (`EDGE_KIND`) | `diveModel.ts`, `lines.ts`, R11 | Medium |
 | I9 | UX | The holding row's call to a hook stands for its effects and state of that hook; a use of the same hook with no such row would lose its link | `diveModel.ts`, R24 | Medium |
 | I10 | UX | A read of a property of the parameter's type is a read of that parameter, not of another value of the same type | `diveModel.ts`, R25 | Medium |
-| I8 | UX | The type groups above: state and effects count as React hooks, and so does any library symbol named `use…` (the map does not mark hooks on library symbols) | `diveTypes.ts`, R22, R23 | Medium |
+| I8 | UX | The type groups above: state and effects count as React hooks, and so does any library symbol named `use…` (the map does not mark hooks on library symbols) | `diveTypes.ts`, R22, R23 | Medium; Confirmed |
 | I4 | State | Anything that points at the map leaves the dive (the dive cannot show it) | `viewerStore.ts`, R6 | Low |
 | I5 | UX | Libraries and all link kinds always show: the map's default hides `calls`, the core of a component's logic | `DiveView.tsx`, R13, R16 | Low |
 | I6 | UX | `D` is the keyboard way to dive (rows use arrows for `+`) | `Row.tsx`, R2 | Low |
@@ -191,6 +191,7 @@ Existing setup: `npm test` (Node's runner, pure modules), `src/model/fixtures.ts
 ## Open Questions
 
 1. The dive follows the map's Path/Direct choice (R18) but has no switch of its own. Should the dive's bottom bar get one (recommended)? Does not block M41.
+3. R25: a component with two parameters of the same type gets a read arrow to both for one recorded read of a property, because the map does not say which was read. Draw neither in that case (recommended), or both?
 
 ## Change log
 
@@ -203,3 +204,4 @@ Existing setup: `npm test` (Node's runner, pure modules), `src/model/fixtures.ts
 - 2026-12-07: spec changes approved. (M41) the dive's function and library colours differ slightly from the Render tree's, which are below 3:1 on Solarized cards.
 - 2026-12-07 (M41): R24 and I9 added after your check: arrows to hooks start at the effect or state row.
 - 2026-12-07 (M41): after your check: links within the component move to the left edge (R11); reads of props are drawn (R25, I10).
+- 2026-12-07 (consolidation of M41): files and data flow matched to the code; I8 confirmed by your approval; Open Question 3 added.
