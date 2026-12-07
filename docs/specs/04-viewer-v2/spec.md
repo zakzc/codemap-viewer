@@ -36,7 +36,7 @@ A Tauri 2 + React + TypeScript desktop app that opens a codemap file and lets yo
 | Story, changes-together, Hotspots (Spec 6) | M29 | Built, checked by you in the app |
 | Neighbourhood view and semantic zoom (Spec 6) | M30 | Built, checked by you in the app |
 | Tests ↔ code (Spec 6) | M31 | Built, checked by you in the app |
-| Schema 5 maps (`docs/specs/07-codemap-v5-data/`) | M36–M38 | Built, your check pending |
+| Schema 5 maps (`docs/specs/07-codemap-v5-data/`) | M36–M38 | Built |
 
 ## Scope
 

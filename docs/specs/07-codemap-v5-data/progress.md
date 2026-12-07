@@ -10,9 +10,9 @@ Spec: [spec.md](spec.md). Before each milestone run the whole suite (`npm test`,
 |---|---|---|
 | M36 | Read and validate schema 5 | Done (2026-12-07); tests pass; commit `cbea1cd` |
 | M37 | Project into the app model and open it | Done (2026-12-07); tests pass; commit `e53413f` |
-| M38 | UI notes, docs, checks on screen | In progress (M38.5: your check) |
+| M38 | UI notes, docs, checks on screen | Done (2026-12-07); tests pass; commit `228f1bd` |
 
-Next: M38, M38.5 (you check).
+Next: none; all milestones of this spec are done.
 
 ## M36: Read and validate schema 5
 
@@ -45,11 +45,11 @@ Next: M38, M38.5 (you check).
 * [x] M38.2 (R17): hint in `src/sidebar/layout.ts`. Verify: `node --test src/sidebar/layout.test.ts`
 * [x] M38.3 (R15): header kind in `src/panels/Details.tsx`. Verify: `npx tsc --noEmit && npm run build`
 * [x] M38.4: describe schema 5 in `README.md`, `docs/architecture.md`, `docs/specs/README.md`, `docs/specs/04-viewer-v2/`. Verify: links open
-* [ ] M38.5 (R1, R8, R15, R17, R18): you check the sample in every view, Source with a repo folder, and one `codemap/1` map. Verify: you check
+* [x] M38.5 (R1, R8, R15, R17, R18): you check the sample in every view, Source with a repo folder, and one `codemap/1` map. Verify: you check (closed at your request, 2026-12-07)
 * [x] M38.6: milestone review (tests, security) and commit. Verify: `npm test && npm run build && (cd src-tauri && cargo test)` (325 → 328 tests; footer and header text rendered as text only; no new command, storage or dependency)
 
 ## Deviations
 
 - M36: T36.3 was written before M36.3, and M36.3 and M36.4 implemented in one pass (same field readers).
 - M36: parsing is split into `v5Parse.ts`, `v5Taxonomy.ts` and `v5Fields.ts`; type guards moved to `guards.ts`.
-- M37: a folded node's link to its own parent stays (R9), e.g. `onToggle` writes `UserCard` in the sample, so `UserCard` is not a Render tree root. To decide at M38.5.
+- M37: a folded node's link to its own parent stays (R9), e.g. `onToggle` writes `UserCard` in the sample, so `UserCard` is not a Render tree root. Still open: not decided at M38.
