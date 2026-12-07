@@ -18,13 +18,15 @@ Folders 01–03 are history. You only need them to see why something was decided
 | 4 | [04-viewer-v2](04-viewer-v2/spec.md) · [progress](04-viewer-v2/progress.md) | `spec.md`, `progress.md` at the root | 2026-12-01 | The whole product; log of all milestones | Current |
 | 5 | [05-understanding-improvements](05-understanding-improvements/spec.md) · [progress](05-understanding-improvements/progress.md) | Spec 6 | 2026-12-02 | M24–M35 | In progress |
 | 6 | [06-repo-history](06-repo-history/spec.md) · [progress](06-repo-history/progress.md) | Spec 7 | 2026-12-04 | Its own M0–M5 | Draft, not started |
+| 7 | [07-codemap-v5-data](07-codemap-v5-data/spec.md) · [progress](07-codemap-v5-data/progress.md) | Version 2.0, step 1 | 2026-12-07 | Schema 5 maps, M36–M38 | Built, your check pending |
 
 Commit messages and older text use the older names ("Spec 6" is folder 05). "Spec 5" (M22) never had a file of its own: it is part of 04. Folders 01–03 have no progress file: their milestones are logged in 04.
 
-## Open work (2026-12-04)
+## Open work (2026-12-07)
 
 | Where | Item |
 |---|---|
+| 07 | M38.5: your check of schema 5 maps in the app |
 | 05 | M32 navigation and query bar (next, T52), M33 architecture draft and README |
 | 05 | M34 blocked on its open questions; final check T69 |
 | 04 | M10 stays open for UI items from your use tests |
@@ -32,4 +34,4 @@ Commit messages and older text use the older names ("Spec 6" is folder 05). "Spe
 
 Also: [architecture](../architecture.md) · [codemap format](../codemap.schema.json) · reference images in [Refs](../Refs/)
 
-A new spec gets the next number: `docs/specs/07-<feature-slug>/`.
+A new spec gets the next number: `docs/specs/08-<feature-slug>/`.

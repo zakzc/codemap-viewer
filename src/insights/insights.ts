@@ -1,3 +1,4 @@
+import { plural } from "../model/plural.ts";
 import { commitsTouching } from "../model/history.ts";
 import { languageLabel, languageOfPath } from "../model/palette.ts";
 import { hasUnloadedShards } from "../model/sharding.ts";
@@ -210,7 +211,6 @@ export function insightsFor(id: NodeId, map: LoadedMap): Insights | undefined {
   };
 }
 
-const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 
 function groupText(groups: readonly GroupCount[]): string {
   return groups.map((group) => `${group.name} (${plural(group.edges, "link")}, ${plural(group.files, "file")})`).join(", ");

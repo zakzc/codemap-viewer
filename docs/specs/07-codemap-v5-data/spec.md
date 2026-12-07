@@ -92,6 +92,7 @@ A `renders` edge with `meta.condition` is marked conditional. `meta.count` is th
 | `src/model/loader.ts` | `parseDocument` picks the path by `format` / `schemaVersion` (R1, R2) |
 | `src/model/types.ts` | `CodemapDocument.detail?: V5Detail`; `CodeNode.sourceKind?: string` |
 | `src/model/shards.ts` | A shard file that is schema 5 is an error (R18) |
+| `src/model/plural.ts` (new) | One `plural` for `insights.ts`, `issues.ts` and the footer notes |
 | `src/sidebar/Sidebar.tsx`, `src/sidebar/layout.ts` | Footer counts (R16), Overview hint (R17) |
 | `src/panels/Details.tsx` | Header kind (R15) |
 | `README.md`, `docs/architecture.md`, `docs/specs/README.md` | Describe the second format |

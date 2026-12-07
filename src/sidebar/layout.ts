@@ -45,6 +45,12 @@ function needs(ok: boolean, hint: string): ControlState {
   return ok ? ENABLED : { enabled: false, hint };
 }
 
+/** Why a map without `notes` has no overview. */
+function overviewHint(map: LoadedMap): string {
+  if (map.manifest.detail !== undefined) return "Schema 5 maps have no overview";
+  return "This map has no overview (regenerate it with a newer generator)";
+}
+
 /** Which map-dependent controls can be used, and the hint to show when one cannot. */
 export function controlStates(map: LoadedMap | null): ControlStates {
   if (map === null) {
@@ -53,7 +59,7 @@ export function controlStates(map: LoadedMap | null): ControlStates {
   }
   const hasLibraries = libraryCategories(map).size > 0;
   return {
-    overview: needs(map.manifest.notes !== undefined, "This map has no overview (regenerate it with a newer generator)"),
+    overview: needs(map.manifest.notes !== undefined, overviewHint(map)),
     features: needs(map.manifest.features.length > 0, "This map has no features"),
     tools: needs(hasLibraries, "This map has no libraries"),
     libraries: needs(hasLibraries, "This map has no libraries"),

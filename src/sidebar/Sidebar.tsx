@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { VIEWS } from "../model/views.ts";
 import type { ViewMode } from "../model/views.ts";
 import type { LoadedMap, NodeId } from "../model/types.ts";
+import { warningNotes } from "../model/v5Project.ts";
 import { FeatureItems, ToolItems } from "../panels/LensMenus.tsx";
 import { RecentItems } from "../panels/RecentMaps.tsx";
 import { Search } from "../panels/Search.tsx";
@@ -46,6 +47,7 @@ interface SidebarProps {
 function mapInfo(map: LoadedMap, loading: ReadonlySet<string>): string {
   const parts = [`${map.nodes.size} nodes`, `${map.edges.length} edges`];
   if (map.skipped > 0) parts.push(`${map.skipped} entries skipped`);
+  parts.push(...warningNotes(map.manifest.detail));
   if (loading.size > 0) parts.push(`loading ${[...loading].join(", ")}…`);
   return parts.join(" · ");
 }

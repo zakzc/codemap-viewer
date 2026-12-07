@@ -1,6 +1,7 @@
 import { int, isOneOf, str } from "./guards.ts";
 import { ancestorsOf, createIndexes } from "./indexes.ts";
 import type { ParsedDocument } from "./loader.ts";
+import { plural } from "./plural.ts";
 import { lineKey, mergeConfidence, nearestVisible } from "./resolve.ts";
 import { CONFIDENCES } from "./types.ts";
 import type { CodeEdge, CodeNode, Confidence, EdgeKind, Feature, FeatureRole, NodeId, NodeKind } from "./types.ts";
@@ -216,4 +217,15 @@ export function projectV5({ detail, skipped }: ParsedV5): ParsedDocument {
       detail: { ...detail, warnings },
     },
   };
+}
+
+/** The sidebar footer's notes about what a schema 5 map holds that was dropped or is not shown. */
+export function warningNotes(detail: V5Detail | undefined): string[] {
+  if (detail === undefined) return [];
+  const { invalidFields, unknownKinds, unknownEdges } = detail.warnings;
+  const notes: string[] = [];
+  if (invalidFields > 0) notes.push(`${plural(invalidFields, "invalid field")} dropped`);
+  if (unknownKinds > 0) notes.push(`${plural(unknownKinds, "item")} of unknown kind not shown`);
+  if (unknownEdges > 0) notes.push(`${plural(unknownEdges, "link")} of unknown type not shown`);
+  return notes;
 }

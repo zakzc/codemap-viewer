@@ -1,6 +1,6 @@
 # Codemap Viewer — spec (v2, consolidated 2026-12-01)
 
-The current spec: everything built in M0–M22 in one place. Progress is tracked in [progress.md](progress.md). Format: `codemap/1` ([schema](../../codemap.schema.json)), unchanged.
+The current spec: everything built in M0–M22 in one place. Progress is tracked in [progress.md](progress.md). Formats: `codemap/1` ([schema](../../codemap.schema.json)) and, since M36, `schemaVersion: 5` ([spec](../07-codemap-v5-data/spec.md)).
 
 **Archive** (kept as written, not updated any more):
 - [docs/specs/01-visualiser/spec.md](../01-visualiser/spec.md): the original visualiser spec (Spec 3 v0.2, from the generator project).
@@ -36,6 +36,7 @@ A Tauri 2 + React + TypeScript desktop app that opens a codemap file and lets yo
 | Story, changes-together, Hotspots (Spec 6) | M29 | Built, checked by you in the app |
 | Neighbourhood view and semantic zoom (Spec 6) | M30 | Built, checked by you in the app |
 | Tests ↔ code (Spec 6) | M31 | Built, checked by you in the app |
+| Schema 5 maps (`docs/specs/07-codemap-v5-data/`) | M36–M38 | Built, your check pending |
 
 ## Scope
 
@@ -105,7 +106,7 @@ Two new sections in Details, below the connection lists, for the pinned item in 
 
 ```
 src/
-  model/      types, loader (guards, pruning), indexes, resolve (nearest visible, merged lines), shards, sharding,
+  model/      types, loader (guards, pruning), v5Types/v5Parse/v5Project (schema 5), indexes, resolve (nearest visible, merged lines), shards, sharding,
               history, search, features, libraries, overview, palette, describe, syntax, recent, views (pure TS, no UI imports)
   highlight/  selection (pinned only), traverse (Path/Direct, before/after, ancestors), lens, loadPath    (pure)
   layout/     elk.worker, elkClient, layout, geometry (the Render tree has its own ELK graph in `render/`)

@@ -1,6 +1,6 @@
 # Codemap Viewer — architecture
 
-A desktop app (Tauri 2 + React 19 + TypeScript 6, Vite 8) that opens a `codemap/1` JSON file (produced by the separate codemap generator) and lets you understand a codebase without reading code. The same map is shown in several views; clicking an item lights everything before and after it.
+A desktop app (Tauri 2 + React 19 + TypeScript 6, Vite 8) that opens a codemap JSON file (`codemap/1`, produced by the separate codemap generator, or `schemaVersion: 5`) and lets you understand a codebase without reading code. The same map is shown in several views; clicking an item lights everything before and after it.
 
 Repo: `github.com/zakzc/codemap-viewer`, branch `main`. macOS is the target (the launcher script is macOS-only; Tauri itself builds elsewhere).
 
@@ -12,6 +12,9 @@ Repo: `github.com/zakzc/codemap-viewer`, branch `main`. macOS is the target (the
 | `docs/specs/04-viewer-v2/` | The product spec (v2) and the project log (`spec.md`, `progress.md`) |
 | `docs/specs/05-understanding-improvements/` | Spec 6: M24–M35 |
 | `docs/specs/06-repo-history/` | Spec 7: reading git history (draft) |
+| `docs/specs/07-codemap-v5-data/` | Version 2.0, step 1: schema 5 maps (M36–M38) |
+| `docs/NewCodemapJson/` | Schema 5 sample map and React profile (reference only) |
+| `docs/MEMORY.md` | Project decisions and gotchas |
 | `README.md` | How to run, test and build; what each view does |
 | `docs/codemap.schema.json` | The `codemap/1` format |
 | `docs/specs/01-visualiser/`, `02-viewer-v1/`, `03-views-and-sidebar/` | Archived earlier specs (kept as written) |
@@ -50,6 +53,7 @@ Principle: **logic is pure and tested** (builders, layouts, highlight, insights)
 
 - `types.ts`: `CodeNode`, `CodeEdge`, `NodeKind`/`EdgeKind` (const arrays), `CodemapDocument`, `LoadedMap` (`manifest`, `nodes`, `edges`, `indexes`, `loadedShards`, `skipped`), `Result<T>`.
 - `loader.ts`: hand-written guards (`parseDocument`, `parseCodemapText`). Malformed entries are skipped and counted, never thrown. Only data a shipped feature uses is kept (the rest is dropped at load); `changes-with` edges are dropped. History keeps each commit's `bulk` mark and, if truncated, `scannedCommits`.
+- Schema 5: `parseDocument` picks the format. `v5Parse.ts` (with `v5Fields.ts`, `v5Taxonomy.ts`, types in `v5Types.ts`) validates the whole map; `v5Project.ts` (`projectV5`) turns it into the model below at declaration level, lifting links from folded items, so views read `LoadedMap` only. The full data is kept in `manifest.detail` (all of it, for later visualizations); `warningNotes` feeds the sidebar footer. `guards.ts` and `plural.ts` are shared helpers.
 - `indexes.ts`: `childrenByParent`, `outgoing`, `incoming`, `ancestors` (stops at a missing parent or a cycle).
 - `shards.ts`, `sharding.ts`: a map can be a manifest plus `shards/`. `loadCodemap(readFile)`, `readShard`, `mergeShard` (immutable), `needsShard`, `unloadedShardOf`, `hasUnloadedShards` (any shard missing: Outline, Details and Insights then say incoming counts may be incomplete), `linkEdges` (loaded edges plus rollup stand-ins for unloaded shards).
 - `resolve.ts`: `nearestVisible`, `resolveLines` (merge edges to the nearest visible item, sum counts, drop self-loops), `lineKey`.
@@ -119,6 +123,6 @@ Common building blocks: `canvas/useViewport.ts` + `viewport.ts` (pan, wheel, pin
 | Change | Touch |
 |---|---|
 | New view | pure builder + test, component, `model/views.ts`, `VIEW_ICONS`, `App.tsx` `viewElement`, `ColourCode.tsx`, store fields if it has state, `setView` reveal |
-| New edge/node kind | `model/types.ts` arrays, loader guard, palette/legend, any exhaustive record (`layerOf`, `VIEW_ICONS`) |
+| New edge/node kind | `model/types.ts` arrays, loader guard, palette/legend, any exhaustive record (`layerOf`, `VIEW_ICONS`); for schema 5, `model/v5Types.ts` arrays and the two tables in `model/v5Project.ts` |
 | New command | Rust fn + `generate_handler!`, wrapper in `src/tauri/commands.ts`, confinement via `safe_path` |
 | Colour or theme | CSS variables in `src/canvas/canvas.css` (light `:root`, one `:root[data-theme="…"]` block per other theme) |

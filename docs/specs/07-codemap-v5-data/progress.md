@@ -9,10 +9,10 @@ Spec: [spec.md](spec.md). Before each milestone run the whole suite (`npm test`,
 | M | Scope | Status |
 |---|---|---|
 | M36 | Read and validate schema 5 | Done (2026-12-07); tests pass; commit `cbea1cd` |
-| M37 | Project into the app model and open it | Done (2026-12-07); tests pass |
-| M38 | UI notes, docs, checks on screen | Not started |
+| M37 | Project into the app model and open it | Done (2026-12-07); tests pass; commit `e53413f` |
+| M38 | UI notes, docs, checks on screen | In progress (M38.5: your check) |
 
-Next: M38, T38.1.
+Next: M38, M38.5 (you check).
 
 ## M36: Read and validate schema 5
 
@@ -39,14 +39,14 @@ Next: M38, T38.1.
 
 ## M38: UI notes, docs, checks on screen
 
-* [ ] T38.1 (R16): failing test in `src/model/v5Project.test.ts` for the footer note text. Verify: `node --test src/model/v5Project.test.ts` fails as expected
-* [ ] M38.1 (R16): note function and `src/sidebar/Sidebar.tsx` footer. Verify: `npm test && npx tsc --noEmit`
-* [ ] T38.2 (R17): failing test in `src/sidebar/layout.test.ts` for the Overview hint. Verify: `node --test src/sidebar/layout.test.ts` fails as expected
-* [ ] M38.2 (R17): hint in `src/sidebar/layout.ts`. Verify: `node --test src/sidebar/layout.test.ts`
-* [ ] M38.3 (R15): header kind in `src/panels/Details.tsx`. Verify: `npx tsc --noEmit && npm run build`
-* [ ] M38.4: describe schema 5 in `README.md`, `docs/architecture.md`, `docs/specs/README.md`, `docs/specs/04-viewer-v2/`. Verify: links open
+* [x] T38.1 (R16): failing test in `src/model/v5Project.test.ts` for the footer note text. Verify: `node --test src/model/v5Project.test.ts` fails as expected
+* [x] M38.1 (R16): note function and `src/sidebar/Sidebar.tsx` footer. Verify: `npm test && npx tsc --noEmit`
+* [x] T38.2 (R17): failing test in `src/sidebar/layout.test.ts` for the Overview hint. Verify: `node --test src/sidebar/layout.test.ts` fails as expected
+* [x] M38.2 (R17): hint in `src/sidebar/layout.ts`. Verify: `node --test src/sidebar/layout.test.ts`
+* [x] M38.3 (R15): header kind in `src/panels/Details.tsx`. Verify: `npx tsc --noEmit && npm run build`
+* [x] M38.4: describe schema 5 in `README.md`, `docs/architecture.md`, `docs/specs/README.md`, `docs/specs/04-viewer-v2/`. Verify: links open
 * [ ] M38.5 (R1, R8, R15, R17, R18): you check the sample in every view, Source with a repo folder, and one `codemap/1` map. Verify: you check
-* [ ] M38.6: milestone review (tests, security) and commit. Verify: `npm test && npm run build && (cd src-tauri && cargo test)`
+* [x] M38.6: milestone review (tests, security) and commit. Verify: `npm test && npm run build && (cd src-tauri && cargo test)` (325 → 328 tests; footer and header text rendered as text only; no new command, storage or dependency)
 
 ## Deviations
 

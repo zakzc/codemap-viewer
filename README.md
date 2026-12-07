@@ -34,8 +34,12 @@ This starts Vite on `http://localhost:1420` and opens the app window. Do not use
 ## Open a map
 
 1. Click **Open codemap…**.
-2. Pick a codemap `.json` file (format `codemap/1`, produced by the codemap generator). Any file name works.
+2. Pick a codemap `.json` file: format `codemap/1` (produced by the codemap generator) or `schemaVersion: 5` ([sample](docs/NewCodemapJson/sample-react-app.json)). Any file name works.
 3. If the map is split into shards, keep the `shards/` folder next to the file you pick; a shard is read when you open a card inside it.
+
+### Schema 5 maps
+
+The views show folders, files and declarations. Finer items (imports, parameters, variables, scopes, methods, state, effects, style rules) are folded into the item that contains them, together with their links. Details shows the map's own kind (e.g. `context`), and the foot of the sidebar counts anything dropped or not understood. These maps have no Overview, history or shards, and no package level in Dependencies. To read the source, pick the repo folder that the map's `root` stands for.
 
 ## Launcher (macOS)
 

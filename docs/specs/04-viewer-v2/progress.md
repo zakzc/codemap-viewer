@@ -1,6 +1,6 @@
 # Codemap Viewer — progress
 
-Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](../02-viewer-v1/spec.md), [Spec 4 draft](../03-views-and-sidebar/spec.md)) · Source: [docs/specs/01-visualiser/spec.md](../01-visualiser/spec.md) · Format: `codemap/1` (see [docs/codemap.schema.json](../../codemap.schema.json))
+Spec: [spec.md](spec.md) (v2, consolidated; archives: [v1 viewer](../02-viewer-v1/spec.md), [Spec 4 draft](../03-views-and-sidebar/spec.md)) · Source: [docs/specs/01-visualiser/spec.md](../01-visualiser/spec.md) · Formats: `codemap/1` (see [docs/codemap.schema.json](../../codemap.schema.json)) and `schemaVersion: 5` (M36–M38, tracked in [07-codemap-v5-data](../07-codemap-v5-data/progress.md))
 
 ## Milestones
 

@@ -107,7 +107,7 @@ export function Details({ map, node, repoPath, onSelect, onPeek, onCommit, onLoa
     <aside className="side-panel" aria-label={`Details of ${node.name}`}>
       <header className="panel-header">
         <div>
-          <strong>{node.name}</strong> <span className="muted">{node.kind}</span>
+          <strong>{node.name}</strong> <span className="muted">{node.sourceKind ?? node.kind}</span>
         </div>
         <button type="button" className="link" aria-label="Close details" onClick={onClose}>✕</button>
       </header>

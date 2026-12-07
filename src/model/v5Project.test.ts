@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { v5Doc, v5Sample } from "./fixtures.ts";
 import { parseV5 } from "./v5Parse.ts";
-import { projectV5 } from "./v5Project.ts";
+import { projectV5, warningNotes } from "./v5Project.ts";
 import type { CodeNode } from "./types.ts";
 
 function projected(raw: unknown) {
@@ -204,4 +204,18 @@ test("the sample gives five libraries, its route targets and its features", () =
   const ids = new Set(doc.nodes.map((node) => node.id));
   assert.ok(doc.features.length > 0);
   assert.ok(doc.features.every((feature) => feature.members.length > 0 && feature.members.every((member) => ids.has(member.node))));
+});
+
+test("the footer notes give each count of what was dropped or not shown", () => {
+  const detail = projected(v5Doc()).doc.detail;
+  assert.ok(detail);
+  assert.deepEqual(warningNotes({ ...detail, warnings: { invalidFields: 1, unknownKinds: 2, unknownEdges: 1 } }), [
+    "1 invalid field dropped", "2 items of unknown kind not shown", "1 link of unknown type not shown",
+  ]);
+  assert.deepEqual(warningNotes({ ...detail, warnings: { invalidFields: 0, unknownKinds: 0, unknownEdges: 3 } }), ["3 links of unknown type not shown"]);
+});
+
+test("there are no footer notes when nothing was dropped, or for a codemap/1 map", () => {
+  assert.deepEqual(warningNotes(projected(v5Doc()).doc.detail), []);
+  assert.deepEqual(warningNotes(undefined), []);
 });

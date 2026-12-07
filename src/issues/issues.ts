@@ -3,6 +3,7 @@ import { stronglyConnected } from "../graph/scc.ts";
 import { hasTests } from "../insights/coverage.ts";
 import { LAYERS, fileLayers } from "../layers/layers.ts";
 import type { LayerId } from "../layers/layers.ts";
+import { plural } from "../model/plural.ts";
 import { mergeConfidence, nearestVisible, resolveLines } from "../model/resolve.ts";
 import type { VisibleLine } from "../model/resolve.ts";
 import { linkEdges } from "../model/sharding.ts";
@@ -73,7 +74,6 @@ export function noLinksNote(map: LoadedMap): string | undefined {
   return linked ? undefined : "This map records no links between files, so there is nothing to check.";
 }
 
-const plural = (count: number, one: string) => `${count} ${count === 1 ? one : `${one}s`}`;
 const nameOf = (map: LoadedMap, id: NodeId) => map.nodes.get(id)?.name ?? id;
 const byName = (map: LoadedMap) => (a: NodeId, b: NodeId) => nameOf(map, a).localeCompare(nameOf(map, b)) || a.localeCompare(b);
 

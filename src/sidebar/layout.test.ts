@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadFixture } from "../model/fixtures.ts";
+import { loadFixture, v5Doc } from "../model/fixtures.ts";
+import { loadCodemap } from "../model/shards.ts";
 import { COLLAPSED_KEY, controlStates, readCollapsed, writeCollapsed } from "./layout.ts";
 
 function storage(initial: Record<string, string> = {}) {
@@ -64,4 +65,13 @@ test("notes, features and libraries enable their controls", async () => {
   assert.equal(states.features.enabled, true);
   assert.equal(states.tools.enabled, true);
   assert.equal(states.libraries.enabled, true);
+});
+
+test("the overview hint of a schema 5 map does not ask to regenerate it", async () => {
+  const loaded = await loadCodemap(async () => JSON.stringify(v5Doc()));
+  assert.ok(loaded.ok);
+  const { overview } = controlStates(loaded.value);
+  assert.equal(overview.enabled, false);
+  assert.match(overview.hint ?? "", /schema 5/i);
+  assert.doesNotMatch(overview.hint ?? "", /regenerate/i);
 });
