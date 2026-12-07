@@ -1,6 +1,7 @@
 import {
   CONFIDENCES, EDGE_KINDS, FEATURE_ORIGINS, FEATURE_ROLES, NODE_KINDS, PART_ROLES,
 } from "./types.ts";
+import { int, isOneOf, isRecord, list, str } from "./guards.ts";
 import type {
   CodeEdge, CodemapDocument, CodeNode, Commit, Feature, FeatureMember, LanguageShare, NodeMetrics,
   Notes, Part, ProjectInfo, Result, Rollup, ShardRef, Tool,
@@ -14,31 +15,9 @@ export interface ParsedDocument {
   skipped: number;
 }
 
-type Raw = Record<string, unknown>;
-
-function isRecord(value: unknown): value is Raw {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isOneOf<T extends string>(values: readonly T[], value: unknown): value is T {
-  return typeof value === "string" && (values as readonly string[]).includes(value);
-}
-
-function str(value: unknown): string | undefined {
-  return typeof value === "string" ? value : undefined;
-}
-
-function int(value: unknown, min: number): number | undefined {
-  return typeof value === "number" && Number.isInteger(value) && value >= min ? value : undefined;
-}
-
 function strings(value: unknown): string[] | undefined {
   if (!Array.isArray(value)) return undefined;
   return value.filter((item): item is string => typeof item === "string");
-}
-
-function list(value: unknown): unknown[] {
-  return Array.isArray(value) ? value : [];
 }
 
 function toMetrics(value: unknown): NodeMetrics | undefined {

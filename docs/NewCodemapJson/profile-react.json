@@ -1,0 +1,299 @@
+{
+  "profileVersion": 1,
+  "id": "react-frontend",
+  "label": "React frontend (TypeScript / JavaScript)",
+  "extends": { "coreSchema": 5 },
+  "languages": ["ts", "tsx", "js", "jsx", "css", "scss"],
+  "detect": {
+    "files": ["package.json"],
+    "requiredDependencies": ["react"],
+    "anyDependencies": ["react-dom", "react-router", "react-router-dom", "next", "@tanstack/react-router", "@remix-run/react"]
+  },
+
+  "fieldNotation": {
+    "string": "required string",
+    "string?": "optional string",
+    "string[]": "array of strings (add ? for optional)",
+    "number / boolean": "same, add ? for optional",
+    "NodeId": "must be an id present in nodes (add ? for optional)",
+    "trigger": "an id from taxonomy.triggers (core + this profile)",
+    "{enum:[...], optional?}": "one of the listed values"
+  },
+
+  "idGrammar": {
+    "state": "file#Component/state:name",
+    "effect": "file#Component/effect@line",
+    "hook": "file#useName",
+    "context": "file@context:Name",
+    "route": "file@route:/full/path",
+    "endpointRef": "file@request:METHOD /url/template",
+    "crossGraph": "<graphName>::<nodeId>"
+  },
+
+  "kinds": {
+    "component": {
+      "status": "refined", "callable": true,
+      "description": "A React component. Function, class, memo/forwardRef wrapper, lazy, or HOC result.",
+      "fields": {
+        "componentType": { "enum": ["function", "class", "memo", "forwardRef", "lazy", "hoc"] },
+        "framework": { "enum": ["react"], "optional": true },
+        "exported": "boolean?",
+        "displayName": "string?",
+        "propsType": "NodeId?",
+        "isPage": "boolean?",
+        "isLayout": "boolean?"
+      }
+    },
+    "hook": {
+      "status": "new", "callable": true,
+      "description": "A custom hook: a function named useX that calls other hooks. Built-in hooks stay external symbols (ext:react#useEffect).",
+      "fields": { "custom": "boolean", "exported": "boolean?", "hooksUsed": "string[]?" }
+    },
+    "effect": {
+      "status": "new", "callable": true,
+      "description": "The callback passed to useEffect / useLayoutEffect. Child of the component or hook that declares it. Replaces the anonymous-function convention.",
+      "fields": {
+        "hook": { "enum": ["useEffect", "useLayoutEffect", "useInsertionEffect"] },
+        "depsKind": { "enum": ["none", "empty", "list"] },
+        "deps": "string[]?",
+        "cleanup": "boolean"
+      }
+    },
+    "state": {
+      "status": "new", "callable": false,
+      "description": "Local component state from useState / useReducer. Redux and other global state use slice nodes.",
+      "fields": {
+        "hook": { "enum": ["useState", "useReducer", "useSyncExternalStore"] },
+        "setter": "string?",
+        "initialText": "string?",
+        "typeText": "string?"
+      }
+    },
+    "context": {
+      "status": "new", "callable": false,
+      "description": "A React context created with createContext.",
+      "fields": { "defaultText": "string?", "exported": "boolean?" }
+    },
+    "route": {
+      "status": "refined", "callable": false,
+      "description": "A URL pattern handled by the client router. Entry point for URL flows.",
+      "fields": {
+        "routeKind": { "enum": ["page", "layout", "index", "error", "not-found", "api"] },
+        "path": "string",
+        "fullPath": "string",
+        "framework": { "enum": ["react-router", "next-app", "next-pages", "tanstack-router", "remix"] },
+        "params": "string[]",
+        "source": { "enum": ["config", "jsx", "file-based"], "optional": true }
+      }
+    },
+    "endpointRef": {
+      "status": "new", "callable": false,
+      "description": "An outbound HTTP call target as seen from the frontend. Placeholder that a backend profile can resolve to a real endpoint.",
+      "fields": {
+        "method": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS", "ANY"] },
+        "urlTemplate": "string",
+        "client": { "enum": ["fetch", "axios", "react-query", "rtk-query", "swr", "other"] },
+        "dynamic": "boolean",
+        "resolved": "boolean",
+        "resolvedTo": "string?"
+      }
+    }
+  },
+
+  "edgeTypes": {
+    "renders": {
+      "status": "refined", "from": ["component"], "to": ["component", "external"],
+      "description": "Parent renders child in JSX. Records props passed, conditions and list rendering.",
+      "fields": {
+        "trigger": "trigger?", "seq": "number?", "condition": "string?", "via": "NodeId?", "list": "boolean?",
+        "slot": { "enum": ["children", "outlet", "render-prop"], "optional": true },
+        "props": "object[]?"
+      },
+      "propsItemShape": { "name": "string", "source": ["prop", "state", "const", "expr", "spread"], "ref": "NodeId?" }
+    },
+    "usesHook": {
+      "status": "new", "from": ["component", "hook"], "to": ["hook"],
+      "description": "Calls a custom hook. Built-in hooks are plain calls edges to external symbols.",
+      "fields": { "order": "number", "conditional": "boolean" }
+    },
+    "triggers": {
+      "status": "refined", "from": ["component", "hook"], "to": ["effect"],
+      "description": "Component or hook schedules an effect.",
+      "fields": { "trigger": "trigger", "deps": "string[]?" }
+    },
+    "listens": {
+      "status": "refined", "from": ["component", "hook"], "to": ["function", "method"],
+      "description": "A JSX event prop (onClick, onSubmit...) wires a handler.",
+      "fields": { "event": "string", "element": "string?", "trigger": "trigger" }
+    },
+    "provides": {
+      "status": "new", "from": ["component"], "to": ["context"],
+      "description": "Renders <Context.Provider> (or <Context>) around its subtree.",
+      "fields": { "value": "string?" }
+    },
+    "consumes": {
+      "status": "new", "from": ["component", "hook"], "to": ["context"],
+      "description": "Reads a context via useContext / use.",
+      "fields": { "hook": { "enum": ["useContext", "use"] } }
+    },
+    "requests": {
+      "status": "new", "from": ["function", "method", "effect", "component", "hook", "scope"], "to": ["endpointRef"],
+      "description": "Makes an HTTP request to an endpoint reference.",
+      "fields": { "trigger": "trigger?", "via": "NodeId?", "count": "number?" }
+    },
+    "loads": {
+      "status": "new", "from": ["route"], "to": ["function"],
+      "description": "Route loader / action / metadata function (React Router, Remix, Next).",
+      "fields": { "phase": { "enum": ["loader", "action", "metadata"] }, "trigger": "trigger" }
+    },
+    "lazyLoads": {
+      "status": "new", "from": ["component", "route"], "to": ["component"],
+      "description": "Code-split boundary: React.lazy(() => import(...)) or lazy route.",
+      "fields": { "chunk": "string?" }
+    },
+    "matchesEndpoint": {
+      "status": "new", "crossGraph": true, "from": ["endpointRef"], "to": ["endpoint"],
+      "description": "Links a frontend request to a backend endpoint in another graph. See linking.",
+      "fields": { "graph": "string", "match": { "enum": ["exact", "pattern", "heuristic"] } }
+    },
+    "calls": {
+      "status": "refined",
+      "fields": { "count": "number?", "via": "NodeId?", "trigger": "trigger?", "seq": "number?" }
+    },
+    "reads": { "status": "refined", "fields": { "via": "NodeId?" } },
+    "writes": { "status": "refined", "fields": { "via": "NodeId?", "setter": "string?" } }
+  },
+
+  "taxonomyAdditions": {
+    "triggers": [
+      { "id": "navigate", "label": "On navigation" },
+      { "id": "unmount", "label": "On unmount" }
+    ],
+    "effects": [
+      { "id": "clipboard", "label": "Clipboard" },
+      { "id": "timer", "label": "Timers" },
+      { "id": "navigation", "label": "Browser navigation / history" },
+      { "id": "file-read", "label": "Read user-selected file" }
+    ],
+    "features": [
+      { "id": "navigation", "label": "Navigate between pages", "aliases": ["go to page", "redirect", "navigate", "open page"], "detect": { "anyEffects": ["navigation"] } },
+      { "id": "clipboard", "label": "Copy to clipboard", "aliases": ["copy text", "copy to clipboard"], "detect": { "anyEffects": ["clipboard"] } },
+      { "id": "form-submit", "label": "Submit a form", "aliases": ["submit form", "send form", "save form"], "detect": { "listensEvent": ["submit"] } }
+    ]
+  },
+
+  "capabilityRegistry": [
+    { "match": { "global": "fetch" }, "capabilities": ["network"] },
+    { "match": { "global": "XMLHttpRequest" }, "capabilities": ["network"] },
+    { "match": { "global": "WebSocket" }, "capabilities": ["network"] },
+    { "match": { "package": "axios" }, "capabilities": ["network"] },
+    { "match": { "package": "@tanstack/react-query", "symbols": ["useQuery", "useMutation", "useInfiniteQuery"] }, "capabilities": ["network"], "confidence": 0.8 },
+    { "match": { "package": "swr" }, "capabilities": ["network"], "confidence": 0.8 },
+    { "match": { "global": "localStorage" }, "capabilities": ["local-storage"] },
+    { "match": { "global": "sessionStorage" }, "capabilities": ["local-storage"] },
+    { "match": { "global": "indexedDB" }, "capabilities": ["local-storage"] },
+    { "match": { "package": "file-saver", "symbols": ["saveAs"] }, "capabilities": ["download"] },
+    { "match": { "global": "showSaveFilePicker" }, "capabilities": ["download"] },
+    { "match": { "global": "URL", "symbols": ["createObjectURL"] }, "capabilities": ["download"], "confidence": 0.6 },
+    { "match": { "global": "FileReader" }, "capabilities": ["file-read"] },
+    { "match": { "global": "showOpenFilePicker" }, "capabilities": ["file-read"] },
+    { "match": { "global": "navigator", "path": "clipboard" }, "capabilities": ["clipboard"] },
+    { "match": { "global": "document" }, "capabilities": ["dom"] },
+    { "match": { "global": "setTimeout" }, "capabilities": ["timer"] },
+    { "match": { "global": "setInterval" }, "capabilities": ["timer"] },
+    { "match": { "global": "console" }, "capabilities": ["console"] },
+    { "match": { "global": "history" }, "capabilities": ["navigation"] },
+    { "match": { "package": "react-router-dom", "symbols": ["useNavigate", "redirect"] }, "capabilities": ["navigation"] },
+    { "match": { "package": "next/navigation", "symbols": ["useRouter", "redirect"] }, "capabilities": ["navigation"] }
+  ],
+
+  "entryPoints": [
+    { "type": "route", "kind": "route", "description": "A URL typed or navigated to. Matched against route.fullPath." },
+    { "type": "appRoot", "kind": "component", "detect": "createRoot(...).render(<X />) or ReactDOM.render", "description": "The component mounted into the DOM." },
+    { "type": "userEvent", "edge": "listens", "description": "A click, submit or input change wired to a handler." }
+  ],
+
+  "flow": {
+    "routeMatching": {
+      "source": "route.fullPath",
+      "paramPrefix": ":",
+      "splat": "*",
+      "ranking": ["static", "dynamic", "splat"],
+      "chainEdge": "nestedIn",
+      "targetEdge": "routesTo",
+      "outlet": "A layout route renders its matched child where it renders the Outlet (renders edge with slot 'outlet')."
+    },
+    "followEdges": ["routesTo", "renders", "triggers", "listens", "calls", "usesHook", "requests", "loads", "lazyLoads", "dispatches"],
+    "phases": ["navigate", "render", "mount", "update", "click", "submit", "change", "timer", "state-change", "unmount"],
+    "providerScope": "A consumes edge resolves to the nearest ancestor provides edge along the renders chain; otherwise to the context default.",
+    "conditionalRendering": "Edges with meta.condition are followed but flagged conditional.",
+    "localStateFlow": [
+      { "edge": "writes", "direction": "forward", "to": "state" },
+      { "edge": "reads", "direction": "reverse", "to": "component", "trigger": "state-change" }
+    ]
+  },
+
+  "roleRules": [
+    { "when": { "kind": "component" }, "primary": "ui", "secondaryFrom": "transitive-effects", "note": "style secondary if usesStyle edges exist" },
+    { "when": { "kind": "hook" }, "derive": "effects" },
+    { "when": { "kind": "effect" }, "derive": "effects", "inheritFrom": "parent" },
+    { "when": { "kind": "state" }, "primary": "state", "confidence": 0.9 },
+    { "when": { "kind": "context" }, "primary": "state", "confidence": 0.8 },
+    { "when": { "kind": "endpointRef" }, "primary": "api", "confidence": 1.0 }
+  ],
+
+  "styling": [
+    { "id": "css-modules", "detect": { "filePattern": "*.module.(css|scss)" }, "produces": { "styleRule.origin": "css-module", "edge": "usesStyle", "resolveBy": "styles.className member access" } },
+    { "id": "plain-css", "detect": { "filePattern": "*.(css|scss)" }, "produces": { "styleRule.origin": "stylesheet", "edge": "usesStyle", "resolveBy": "className string matched to selector" } },
+    { "id": "tailwind", "detect": { "dependency": "tailwindcss" }, "produces": { "styleRule.origin": "utility-classes", "edge": "usesStyle", "meta": "classes: string[] on the edge; one styleRule per component per distinct class set" } },
+    { "id": "css-in-js", "detect": { "anyDependencies": ["styled-components", "@emotion/styled", "@emotion/react"] }, "produces": { "styleRule.origin": "css-in-js", "edge": "usesStyle", "resolveBy": "styled.x`...` declaration used as JSX tag" } },
+    { "id": "inline", "detect": { "jsxAttribute": "style" }, "produces": { "styleRule.origin": "inline", "edge": "usesStyle" } }
+  ],
+
+  "views": [
+    { "id": "component-tree", "label": "Component tree", "nodeKinds": ["route", "component"], "edgeTypes": ["routesTo", "nestedIn", "renders"], "layout": "tree-top-down", "colorBy": "role", "groupBy": "route", "options": ["show props on edges", "mark conditional renders", "mark lazy boundaries"] },
+    { "id": "route-flow", "label": "URL flow", "entry": "route", "edgeTypes": "flow.followEdges", "layout": "layered-by-phase", "colorBy": "role", "options": ["collapse repeated calls", "show triggers on edges"] },
+    { "id": "inside-component", "label": "Inside a component", "root": "component", "nodeKinds": ["state", "effect", "function", "context", "endpointRef", "styleRule"], "edgeTypes": ["reads", "writes", "triggers", "listens", "calls", "consumes", "requests", "usesStyle"], "layout": "radial-around-root", "colorBy": "role" },
+    { "id": "data-flow", "label": "Data flow", "nodeKinds": ["endpointRef", "effect", "function", "slice", "state", "component"], "edgeTypes": ["requests", "dispatches", "handles", "writes", "reads", "selects", "renders"], "layout": "left-to-right-sources-to-sinks", "colorBy": "kind" },
+    { "id": "state-map", "label": "State holders and consumers", "nodeKinds": ["state", "slice", "context", "selector", "reducer", "action", "component"], "edgeTypes": ["reads", "writes", "selects", "provides", "consumes", "dispatches", "handles"], "layout": "bipartite-holders-vs-consumers", "colorBy": "kind" },
+    { "id": "file-dependencies", "label": "File dependencies", "nodeKinds": ["file", "external"], "edgeTypes": ["imports"], "layout": "force", "colorBy": "import.origin", "options": ["hide type-only imports"] },
+    { "id": "style-map", "label": "Style map", "nodeKinds": ["component", "styleRule", "styleToken"], "edgeTypes": ["usesStyle", "usesToken"], "layout": "layered", "colorBy": "role" },
+    { "id": "api-surface", "label": "Backend calls", "nodeKinds": ["endpointRef", "component", "function"], "edgeTypes": ["requests", "matchesEndpoint"], "layout": "grouped-by-endpoint", "colorBy": "resolved" },
+    { "id": "feature-map", "label": "Feature search", "query": "taxonomy.features", "nodeKinds": ["component", "function", "hook", "effect"], "edgeTypes": "flow.followEdges", "layout": "layered-by-phase", "colorBy": "role" }
+  ],
+
+  "linking": {
+    "exports": [{ "kind": "endpointRef", "key": ["method", "urlTemplate"] }],
+    "expects": [
+      {
+        "profile": "csharp-api",
+        "kind": "endpoint",
+        "edge": "matchesEndpoint",
+        "match": "same HTTP method and urlTemplate matches the endpoint routeTemplate (route params and :id / {id} treated as equal; base URL prefixes stripped)",
+        "onMatch": "set endpointRef.resolved = true and resolvedTo = '<graph>::<endpoint id>'"
+      }
+    ]
+  },
+
+  "extraction": [
+    { "produces": "component", "syntaxHints": ["function_declaration", "variable_declarator > arrow_function"], "rule": "PascalCase name AND returns JSX (jsx_element, jsx_self_closing_element, jsx_fragment) or null; class extends React.Component; wrapped by memo/forwardRef/lazy" },
+    { "produces": "hook", "syntaxHints": ["function_declaration", "variable_declarator > arrow_function"], "rule": "name matches ^use[A-Z] AND calls at least one other hook" },
+    { "produces": "effect", "syntaxHints": ["call_expression"], "rule": "callee in useEffect/useLayoutEffect/useInsertionEffect; first argument is the effect body; second argument gives depsKind (missing=none, [] = empty, else list)" },
+    { "produces": "state", "syntaxHints": ["variable_declarator with array_pattern"], "rule": "const [x, setX] = useState/useReducer(...)" },
+    { "produces": "context", "syntaxHints": ["call_expression"], "rule": "createContext(...) assigned to a variable" },
+    { "produces": "renders", "syntaxHints": ["jsx_opening_element", "jsx_self_closing_element"], "rule": "capitalised tag resolved through imports to a component node; record jsx_attribute names as props; ancestors that are conditionals (&&, ?:) or .map callbacks set condition / list" },
+    { "produces": "listens", "syntaxHints": ["jsx_attribute"], "rule": "attribute name matches ^on[A-Z]; value is an identifier or arrow function resolved to a function node" },
+    { "produces": "provides / consumes", "syntaxHints": ["jsx_element", "call_expression"], "rule": "<X.Provider> or <X> where X is a context; useContext(X) or use(X)" },
+    { "produces": "route", "syntaxHints": ["jsx_element Route", "object with path + element/Component", "file path under app/ or pages/"], "rule": "React Router JSX or object config, Next app/pages directories, TanStack Router createRoute; nestedIn from nesting or directory" },
+    { "produces": "endpointRef + requests", "syntaxHints": ["call_expression", "template_string"], "rule": "fetch(url) / axios.<method>(url) / client call whose first argument is a string or template; template holes become :param; dynamic = true when the URL is not fully static" },
+    { "produces": "import origin", "rule": "relative or tsconfig-path import = internal; package in package.json = external; node:* = builtin; otherwise unresolved" }
+  ],
+
+  "knownLimits": [
+    "Props spread ({...props}) and render props hide which props reach a child: edge is marked inferred.",
+    "HOCs and wrappers (connect, withRouter) may hide the real component: record componentType hoc and link both ids.",
+    "URLs built at runtime cannot be matched statically: endpointRef.dynamic = true, resolved stays false.",
+    "Which branch of a conditional renders is unknown statically: edge keeps meta.condition.",
+    "String-based lazy imports and plugin-based routing need framework-specific adapters."
+  ]
+}

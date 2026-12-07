@@ -1,0 +1,565 @@
+{
+  "schemaVersion": 5,
+  "profiles": [{"id": "react-frontend", "version": 1}],
+  "meta": {"name": "demo-app", "generatedAt": "2026-12-06T15:00:00Z", "generator": "hand-written-sample", "languages": ["ts", "tsx", "css"]},
+  "root": "demo",
+  "taxonomy": {
+    "roles": [
+      {
+        "id": "api",
+        "label": "API / network calls",
+        "colorHint": "#E4572E",
+        "detect": {
+          "directEffects": [
+            "network"
+          ]
+        }
+      },
+      {
+        "id": "storage",
+        "label": "Storage / files / database",
+        "colorHint": "#3B8B5A",
+        "detect": {
+          "directEffects": [
+            "storage",
+            "local-storage",
+            "fs",
+            "download"
+          ]
+        }
+      },
+      {
+        "id": "style",
+        "label": "Styling",
+        "colorHint": "#A23B72",
+        "detect": {
+          "kinds": [
+            "styleRule",
+            "styleToken"
+          ],
+          "edgeTypes": [
+            "usesStyle",
+            "usesToken"
+          ]
+        }
+      },
+      {
+        "id": "state",
+        "label": "State management",
+        "colorHint": "#6C5B7B",
+        "detect": {
+          "kinds": [
+            "slice",
+            "action",
+            "reducer",
+            "selector"
+          ]
+        }
+      },
+      {
+        "id": "ui",
+        "label": "UI / rendering",
+        "colorHint": "#F2C14E",
+        "detect": {
+          "kinds": [
+            "component"
+          ],
+          "directEffects": [
+            "dom"
+          ]
+        }
+      },
+      {
+        "id": "data",
+        "label": "Data processing",
+        "colorHint": "#2E86AB",
+        "detect": {
+          "pureCallable": true
+        }
+      },
+      {
+        "id": "util",
+        "label": "Other / utility",
+        "colorHint": "#8D99AE",
+        "detect": {
+          "fallback": true
+        }
+      }
+    ],
+    "rolePrecedence": [
+      "api",
+      "storage",
+      "style",
+      "state",
+      "ui",
+      "data",
+      "util"
+    ],
+    "roleInheritance": {
+      "enabled": true,
+      "confidencePenalty": 0.35,
+      "note": "callable with no direct effects whose calls all target one role inherits it, as heuristic"
+    },
+    "effects": [
+      {
+        "id": "network",
+        "label": "Network request"
+      },
+      {
+        "id": "storage",
+        "label": "Database"
+      },
+      {
+        "id": "local-storage",
+        "label": "Browser local storage"
+      },
+      {
+        "id": "fs",
+        "label": "Filesystem"
+      },
+      {
+        "id": "download",
+        "label": "Save/download file to device"
+      },
+      {
+        "id": "dom",
+        "label": "DOM / rendering"
+      },
+      {
+        "id": "console",
+        "label": "Logging"
+      },
+      {
+        "id": "clipboard",
+        "label": "Clipboard"
+      },
+      {
+        "id": "timer",
+        "label": "Timers"
+      },
+      {
+        "id": "navigation",
+        "label": "Browser navigation / history"
+      },
+      {
+        "id": "file-read",
+        "label": "Read user-selected file"
+      }
+    ],
+    "importanceReasons": [
+      "exported",
+      "shared-state",
+      "high-fan-in",
+      "config",
+      "design-token"
+    ],
+    "triggers": [
+      {
+        "id": "render",
+        "label": "When rendered"
+      },
+      {
+        "id": "mount",
+        "label": "On mount"
+      },
+      {
+        "id": "update",
+        "label": "On update"
+      },
+      {
+        "id": "click",
+        "label": "On click"
+      },
+      {
+        "id": "submit",
+        "label": "On submit"
+      },
+      {
+        "id": "change",
+        "label": "On input change"
+      },
+      {
+        "id": "timer",
+        "label": "On timer"
+      },
+      {
+        "id": "request",
+        "label": "On incoming request"
+      },
+      {
+        "id": "dispatch",
+        "label": "On dispatch"
+      },
+      {
+        "id": "state-change",
+        "label": "On state change"
+      },
+      {
+        "id": "navigate",
+        "label": "On navigation"
+      },
+      {
+        "id": "unmount",
+        "label": "On unmount"
+      }
+    ],
+    "flow": {
+      "entryKinds": [
+        "route"
+      ],
+      "routeChainEdge": "nestedIn",
+      "routeTargetEdge": "routesTo",
+      "followEdges": [
+        "renders",
+        "triggers",
+        "listens",
+        "calls",
+        "dispatches"
+      ],
+      "edgeOrderField": "seq",
+      "note": "Match URL to route.fullPath, walk nestedIn to collect layouts, start at routesTo targets, then follow followEdges; label each step with meta.trigger (default: sync call).",
+      "stateFlow": {
+        "steps": [
+          {
+            "edge": "dispatches",
+            "direction": "forward",
+            "to": "action"
+          },
+          {
+            "edge": "handles",
+            "direction": "reverse",
+            "to": "reducer"
+          },
+          {
+            "edge": "writes",
+            "direction": "forward",
+            "to": "slice"
+          },
+          {
+            "edge": "reads",
+            "direction": "reverse",
+            "to": "selector"
+          },
+          {
+            "edge": "selects",
+            "direction": "reverse",
+            "to": "callable",
+            "trigger": "state-change"
+          }
+        ]
+      }
+    },
+    "features": [
+      {
+        "id": "save-local",
+        "label": "Save to local device",
+        "aliases": [
+          "save document",
+          "save to local",
+          "export to file",
+          "download file",
+          "save as",
+          "save to disk",
+          "write file"
+        ],
+        "detect": {
+          "anyEffects": [
+            "download",
+            "fs",
+            "local-storage"
+          ]
+        }
+      },
+      {
+        "id": "load-remote",
+        "label": "Load data from server",
+        "aliases": [
+          "fetch data",
+          "load from server",
+          "api request",
+          "get user"
+        ],
+        "detect": {
+          "anyEffects": [
+            "network"
+          ]
+        }
+      },
+      {
+        "id": "query-db",
+        "label": "Query database",
+        "aliases": [
+          "database query",
+          "read from database",
+          "store record"
+        ],
+        "detect": {
+          "anyEffects": [
+            "storage"
+          ]
+        }
+      },
+      {
+        "id": "format-data",
+        "label": "Format / transform data",
+        "aliases": [
+          "format",
+          "transform data",
+          "convert",
+          "map fields",
+          "prepare for display"
+        ],
+        "detect": {
+          "roles": [
+            "data"
+          ]
+        }
+      },
+      {
+        "id": "manage-state",
+        "label": "Update / read app state",
+        "aliases": [
+          "update state",
+          "global state",
+          "store user",
+          "redux",
+          "read state"
+        ],
+        "detect": {
+          "roles": [
+            "state"
+          ]
+        }
+      },
+      {
+        "id": "navigation",
+        "label": "Navigate between pages",
+        "aliases": [
+          "go to page",
+          "redirect",
+          "navigate",
+          "open page"
+        ],
+        "detect": {
+          "anyEffects": [
+            "navigation"
+          ]
+        }
+      },
+      {
+        "id": "clipboard",
+        "label": "Copy to clipboard",
+        "aliases": [
+          "copy text",
+          "copy to clipboard"
+        ],
+        "detect": {
+          "anyEffects": [
+            "clipboard"
+          ]
+        }
+      },
+      {
+        "id": "form-submit",
+        "label": "Submit a form",
+        "aliases": [
+          "submit form",
+          "send form",
+          "save form"
+        ],
+        "detect": {
+          "listensEvent": [
+            "submit"
+          ]
+        }
+      }
+    ],
+    "featureSearch": {
+      "strategy": "match query to feature label/aliases (text, or embeddings via embeddingRef); implementers = nodes with feature; users = featuresTransitive; trigger paths = reverse flow to routes"
+    }
+  },
+  "nodes": {
+    "demo": {"id": "demo", "kind": "repo", "name": "demo", "meta": {"vcs": "git"}},
+    "demo/src": {"id": "demo/src", "kind": "directory", "name": "src", "parent": "demo", "order": 0, "meta": {}},
+    "ext:react": {"id": "ext:react", "kind": "external", "name": "react", "parent": "demo", "order": 1, "meta": {"packageName": "react", "version": "19.0.0", "category": "ui-framework"}},
+    "demo/src/db.ts": {"id": "demo/src/db.ts", "kind": "file", "name": "db.ts", "parent": "demo/src", "order": 0, "meta": {"language": "ts", "loc": 62}},
+    "demo/src/db.ts#Database": {"id": "demo/src/db.ts#Database", "kind": "class", "name": "Database", "parent": "demo/src/db.ts", "file": "demo/src/db.ts", "order": 0, "range": {"startLine": 5, "startCol": 1, "endLine": 60, "endCol": 2}, "meta": {"exported": true}},
+    "demo/src/db.ts#Database.connection": {"id": "demo/src/db.ts#Database.connection", "kind": "field", "name": "connection", "parent": "demo/src/db.ts#Database", "file": "demo/src/db.ts", "order": 0, "range": {"startLine": 6, "startCol": 3, "endLine": 6, "endCol": 40}, "meta": {"visibility": "private", "static": false, "readonly": true, "typeText": "Pool"}},
+    "demo/src/db.ts#Database.query": {"id": "demo/src/db.ts#Database.query", "kind": "method", "name": "query", "parent": "demo/src/db.ts#Database", "file": "demo/src/db.ts", "order": 1, "range": {"startLine": 20, "startCol": 3, "endLine": 35, "endCol": 4}, "meta": {"async": true, "visibility": "public", "paramCount": 1}, "effects": ["storage"], "effectsTransitive": ["storage"], "metrics": {"callers": 1, "callees": 0}, "role": {"primary": "storage", "secondary": [], "confidence": 0.8, "source": "heuristic", "signals": [{"type": "type-capability", "detail": "reads field of type pg.Pool", "ref": "ext:pg#Pool"}]}, "features": [{"id": "query-db", "confidence": 0.9, "source": "rule", "evidence": "ext:pg#Pool"}], "featuresTransitive": ["query-db"]},
+    "demo/src/db.ts#Database.query(sql)": {"id": "demo/src/db.ts#Database.query(sql)", "kind": "parameter", "name": "sql", "parent": "demo/src/db.ts#Database.query", "file": "demo/src/db.ts", "order": 0, "range": {"startLine": 20, "startCol": 15, "endLine": 20, "endCol": 26}, "meta": {"index": 0, "optional": false, "typeText": "string"}},
+    "demo/src/db.ts#Database.query/rows": {"id": "demo/src/db.ts#Database.query/rows", "kind": "variable", "name": "rows", "parent": "demo/src/db.ts#Database.query", "file": "demo/src/db.ts", "order": 1, "range": {"startLine": 22, "startCol": 5, "endLine": 22, "endCol": 50}, "meta": {"mutable": false}},
+    "demo/src/db.ts#Database.query/if@24": {"id": "demo/src/db.ts#Database.query/if@24", "kind": "scope", "name": "if@24", "parent": "demo/src/db.ts#Database.query", "file": "demo/src/db.ts", "order": 2, "range": {"startLine": 24, "startCol": 5, "endLine": 30, "endCol": 6}, "meta": {"scopeKind": "block"}},
+    "demo/src/db.ts#Database.query/if@24/retries": {"id": "demo/src/db.ts#Database.query/if@24/retries", "kind": "variable", "name": "retries", "parent": "demo/src/db.ts#Database.query/if@24", "file": "demo/src/db.ts", "order": 0, "range": {"startLine": 25, "startCol": 7, "endLine": 25, "endCol": 24}, "meta": {"mutable": true}},
+    "demo/src/db.ts#db": {"id": "demo/src/db.ts#db", "kind": "variable", "name": "db", "parent": "demo/src/db.ts", "file": "demo/src/db.ts", "order": 1, "range": {"startLine": 62, "startCol": 1, "endLine": 62, "endCol": 30}, "meta": {"mutable": false, "exported": true}, "importance": {"key": true, "reasons": ["exported", "shared-state"]}},
+    "demo/src/api.ts": {"id": "demo/src/api.ts", "kind": "file", "name": "api.ts", "parent": "demo/src", "order": 1, "meta": {"language": "ts", "loc": 48}},
+    "demo/src/api.ts@import:db": {"id": "demo/src/api.ts@import:db", "kind": "import", "name": "db", "parent": "demo/src/api.ts", "file": "demo/src/api.ts", "order": 0, "range": {"startLine": 1, "startCol": 1, "endLine": 1, "endCol": 30}, "meta": {"source": "./db", "importedName": "db", "localName": "db", "importKind": "named", "typeOnly": false, "origin": "internal"}},
+    "demo/src/api.ts#User": {"id": "demo/src/api.ts#User", "kind": "interface", "name": "User", "parent": "demo/src/api.ts", "file": "demo/src/api.ts", "order": 2, "range": {"startLine": 3, "startCol": 1, "endLine": 7, "endCol": 2}, "meta": {"exported": true}},
+    "demo/src/api.ts#User.id": {"id": "demo/src/api.ts#User.id", "kind": "property", "name": "id", "parent": "demo/src/api.ts#User", "file": "demo/src/api.ts", "order": 0, "range": {"startLine": 4, "startCol": 3, "endLine": 4, "endCol": 14}, "meta": {"optional": false, "readonly": false, "typeText": "string"}},
+    "demo/src/api.ts#User.name": {"id": "demo/src/api.ts#User.name", "kind": "property", "name": "name", "parent": "demo/src/api.ts#User", "file": "demo/src/api.ts", "order": 1, "range": {"startLine": 5, "startCol": 3, "endLine": 5, "endCol": 16}, "meta": {"optional": false, "readonly": false, "typeText": "string"}},
+    "demo/src/api.ts#fetchUser": {"id": "demo/src/api.ts#fetchUser", "kind": "function", "name": "fetchUser", "parent": "demo/src/api.ts", "file": "demo/src/api.ts", "order": 3, "range": {"startLine": 12, "startCol": 1, "endLine": 30, "endCol": 2}, "meta": {"async": true, "exported": true, "paramCount": 1}, "effects": ["network"], "effectsTransitive": ["network", "storage"], "metrics": {"callers": 1, "callees": 2}, "role": {"primary": "api", "secondary": ["storage"], "confidence": 0.95, "source": "rule", "signals": [{"type": "calls-capability", "detail": "axios.get -> network", "ref": "ext:axios#get"}, {"type": "calls-role", "detail": "calls Database.query (storage)", "ref": "demo/src/db.ts#Database.query"}]}, "features": [{"id": "load-remote", "confidence": 0.9, "source": "rule", "evidence": "ext:axios#get"}], "featuresTransitive": ["load-remote", "query-db"]},
+    "demo/src/api.ts#fetchUser(id)": {"id": "demo/src/api.ts#fetchUser(id)", "kind": "parameter", "name": "id", "parent": "demo/src/api.ts#fetchUser", "file": "demo/src/api.ts", "order": 0, "range": {"startLine": 12, "startCol": 23, "endLine": 12, "endCol": 34}, "meta": {"index": 0, "optional": false, "typeText": "string"}},
+    "demo/src/api.ts#fetchUser/result": {"id": "demo/src/api.ts#fetchUser/result", "kind": "variable", "name": "result", "parent": "demo/src/api.ts#fetchUser", "file": "demo/src/api.ts", "order": 1, "range": {"startLine": 13, "startCol": 3, "endLine": 13, "endCol": 28}, "meta": {"mutable": true}},
+    "demo/src/api.ts#fetchUser/try@14": {"id": "demo/src/api.ts#fetchUser/try@14", "kind": "scope", "name": "try@14", "parent": "demo/src/api.ts#fetchUser", "file": "demo/src/api.ts", "order": 2, "range": {"startLine": 14, "startCol": 3, "endLine": 24, "endCol": 4}, "meta": {"scopeKind": "try"}},
+    "demo/src/api.ts#fetchUser/try@14/rows": {"id": "demo/src/api.ts#fetchUser/try@14/rows", "kind": "variable", "name": "rows", "parent": "demo/src/api.ts#fetchUser/try@14", "file": "demo/src/api.ts", "order": 0, "range": {"startLine": 18, "startCol": 5, "endLine": 18, "endCol": 45}, "meta": {"mutable": false}},
+    "demo/src/UserCard.tsx": {"id": "demo/src/UserCard.tsx", "kind": "file", "name": "UserCard.tsx", "parent": "demo/src", "order": 2, "meta": {"language": "tsx", "loc": 30}},
+    "demo/src/UserCard.tsx@import:useEffect": {"id": "demo/src/UserCard.tsx@import:useEffect", "kind": "import", "name": "useEffect", "parent": "demo/src/UserCard.tsx", "file": "demo/src/UserCard.tsx", "order": 0, "range": {"startLine": 1, "startCol": 1, "endLine": 1, "endCol": 36}, "meta": {"source": "react", "importedName": "useEffect", "localName": "useEffect", "importKind": "named", "typeOnly": false, "origin": "external", "package": "react"}},
+    "demo/src/UserCard.tsx@import:fetchUser": {"id": "demo/src/UserCard.tsx@import:fetchUser", "kind": "import", "name": "fetchUser", "parent": "demo/src/UserCard.tsx", "file": "demo/src/UserCard.tsx", "order": 1, "range": {"startLine": 2, "startCol": 1, "endLine": 2, "endCol": 38}, "meta": {"source": "./api", "importedName": "fetchUser", "localName": "fetchUser", "importKind": "named", "typeOnly": false, "origin": "internal"}},
+    "demo/src/UserCard.tsx#UserCardProps": {"id": "demo/src/UserCard.tsx#UserCardProps", "kind": "interface", "name": "UserCardProps", "parent": "demo/src/UserCard.tsx", "file": "demo/src/UserCard.tsx", "order": 9, "range": {"startLine": 4, "startCol": 1, "endLine": 6, "endCol": 2}, "meta": {"exported": false}},
+    "demo/src/UserCard.tsx#UserCardProps.userId": {"id": "demo/src/UserCard.tsx#UserCardProps.userId", "kind": "property", "name": "userId", "parent": "demo/src/UserCard.tsx#UserCardProps", "file": "demo/src/UserCard.tsx", "order": 0, "range": {"startLine": 5, "startCol": 3, "endLine": 5, "endCol": 18}, "meta": {"optional": false, "readonly": false, "typeText": "string"}},
+    "demo/src/UserCard.tsx#UserCard": {"id": "demo/src/UserCard.tsx#UserCard", "kind": "component", "name": "UserCard", "parent": "demo/src/UserCard.tsx", "file": "demo/src/UserCard.tsx", "order": 10, "range": {"startLine": 8, "startCol": 1, "endLine": 28, "endCol": 2}, "meta": {"framework": "react", "exported": true, "componentType": "function", "isPage": true}, "effects": [], "effectsTransitive": ["download", "network", "storage"], "metrics": {"callers": 0, "callees": 5}, "role": {"primary": "ui", "secondary": ["style"], "confidence": 0.95, "source": "rule", "signals": [{"type": "kind", "detail": "react component"}, {"type": "uses-style", "detail": "uses .user-card", "ref": "demo/src/UserCard.css#.user-card"}]}, "features": [], "featuresTransitive": ["format-data", "load-remote", "manage-state", "query-db", "save-local"]},
+    "demo/src/UserCard.tsx#UserCard(props)": {"id": "demo/src/UserCard.tsx#UserCard(props)", "kind": "parameter", "name": "props", "parent": "demo/src/UserCard.tsx#UserCard", "file": "demo/src/UserCard.tsx", "order": 0, "range": {"startLine": 8, "startCol": 25, "endLine": 8, "endCol": 47}, "meta": {"index": 0, "optional": false, "typeText": "UserCardProps"}},
+    "demo/src/UserCard.tsx#UserCard/effect@10": {"id": "demo/src/UserCard.tsx#UserCard/effect@10", "kind": "effect", "name": "effect@10", "parent": "demo/src/UserCard.tsx#UserCard", "file": "demo/src/UserCard.tsx", "order": 1, "range": {"startLine": 10, "startCol": 13, "endLine": 14, "endCol": 4}, "meta": {"hook": "useEffect", "depsKind": "list", "deps": ["props.userId"], "cleanup": false}, "effects": [], "effectsTransitive": ["network", "storage"], "metrics": {"callers": 0, "callees": 1}, "role": {"primary": "api", "secondary": [], "confidence": 0.6, "source": "heuristic", "signals": [{"type": "inherits-role", "detail": "only calls fetchUser (api)", "ref": "demo/src/api.ts#fetchUser"}]}, "features": [], "featuresTransitive": ["load-remote", "manage-state", "query-db"]},
+    "ext:react#useEffect": {"id": "ext:react#useEffect", "kind": "external", "name": "useEffect", "parent": "ext:react", "order": 0, "meta": {"packageName": "react", "symbol": "useEffect", "capabilities": []}},
+    "ext:axios": {"id": "ext:axios", "kind": "external", "name": "axios", "parent": "demo", "order": 2, "meta": {"packageName": "axios", "version": "1.7.0", "category": "http-client"}},
+    "ext:axios#get": {"id": "ext:axios#get", "kind": "external", "name": "get", "parent": "ext:axios", "order": 0, "meta": {"packageName": "axios", "symbol": "get", "capabilities": ["network"]}},
+    "ext:pg": {"id": "ext:pg", "kind": "external", "name": "pg", "parent": "demo", "order": 3, "meta": {"packageName": "pg", "version": "8.12.0", "category": "database"}},
+    "ext:pg#Pool": {"id": "ext:pg#Pool", "kind": "external", "name": "Pool", "parent": "ext:pg", "order": 0, "meta": {"packageName": "pg", "symbol": "Pool", "capabilities": ["storage"]}},
+    "demo/src/api.ts@import:axios": {"id": "demo/src/api.ts@import:axios", "kind": "import", "name": "axios", "parent": "demo/src/api.ts", "file": "demo/src/api.ts", "order": 1, "range": {"startLine": 2, "startCol": 1, "endLine": 2, "endCol": 26}, "meta": {"source": "axios", "importedName": "default", "localName": "axios", "importKind": "default", "typeOnly": false, "origin": "external", "package": "axios"}},
+    "demo/src/format.ts": {"id": "demo/src/format.ts", "kind": "file", "name": "format.ts", "parent": "demo/src", "order": 3, "meta": {"language": "ts", "loc": 14}},
+    "demo/src/format.ts@import:User": {"id": "demo/src/format.ts@import:User", "kind": "import", "name": "User", "parent": "demo/src/format.ts", "file": "demo/src/format.ts", "order": 0, "range": {"startLine": 1, "startCol": 1, "endLine": 1, "endCol": 35}, "meta": {"source": "./api", "importedName": "User", "localName": "User", "importKind": "named", "typeOnly": true, "origin": "internal"}},
+    "demo/src/format.ts#formatUser": {"id": "demo/src/format.ts#formatUser", "kind": "function", "name": "formatUser", "parent": "demo/src/format.ts", "file": "demo/src/format.ts", "order": 1, "range": {"startLine": 3, "startCol": 1, "endLine": 12, "endCol": 2}, "meta": {"exported": true, "paramCount": 1}, "effects": [], "effectsTransitive": [], "metrics": {"callers": 2, "callees": 0}, "role": {"primary": "data", "secondary": [], "confidence": 0.9, "source": "rule", "signals": [{"type": "purity", "detail": "no external capabilities; writes only its own locals"}, {"type": "reads-type", "detail": "maps fields of User", "ref": "demo/src/api.ts#User"}]}, "features": [{"id": "format-data", "confidence": 0.8, "source": "rule"}], "featuresTransitive": ["format-data"]},
+    "demo/src/format.ts#formatUser(user)": {"id": "demo/src/format.ts#formatUser(user)", "kind": "parameter", "name": "user", "parent": "demo/src/format.ts#formatUser", "file": "demo/src/format.ts", "order": 0, "range": {"startLine": 3, "startCol": 26, "endLine": 3, "endCol": 36}, "meta": {"index": 0, "optional": false, "typeText": "User"}},
+    "demo/src/format.ts#formatUser/label": {"id": "demo/src/format.ts#formatUser/label", "kind": "variable", "name": "label", "parent": "demo/src/format.ts#formatUser", "file": "demo/src/format.ts", "order": 1, "range": {"startLine": 4, "startCol": 3, "endLine": 4, "endCol": 40}, "meta": {"mutable": false}},
+    "demo/src/theme.css": {"id": "demo/src/theme.css", "kind": "file", "name": "theme.css", "parent": "demo/src", "order": 5, "meta": {"language": "css", "loc": 10}},
+    "demo/src/theme.css#--card-bg": {"id": "demo/src/theme.css#--card-bg", "kind": "styleToken", "name": "--card-bg", "parent": "demo/src/theme.css", "file": "demo/src/theme.css", "order": 0, "range": {"startLine": 2, "startCol": 3, "endLine": 2, "endCol": 24}, "meta": {"tokenKind": "css-var", "value": "#ffffff"}, "role": {"primary": "style", "secondary": [], "confidence": 1.0, "source": "rule", "signals": [{"type": "kind", "detail": "styleToken"}]}, "importance": {"key": true, "reasons": ["design-token"]}},
+    "demo/src/UserCard.css": {"id": "demo/src/UserCard.css", "kind": "file", "name": "UserCard.css", "parent": "demo/src", "order": 4, "meta": {"language": "css", "loc": 24}},
+    "demo/src/UserCard.css#.user-card": {"id": "demo/src/UserCard.css#.user-card", "kind": "styleRule", "name": ".user-card", "parent": "demo/src/UserCard.css", "file": "demo/src/UserCard.css", "order": 0, "range": {"startLine": 3, "startCol": 1, "endLine": 8, "endCol": 2}, "meta": {"selector": ".user-card", "origin": "stylesheet", "declarationCount": 4}, "role": {"primary": "style", "secondary": [], "confidence": 1.0, "source": "rule", "signals": [{"type": "kind", "detail": "styleRule"}]}},
+    "demo/src/UserCard.tsx@import:formatUser": {"id": "demo/src/UserCard.tsx@import:formatUser", "kind": "import", "name": "formatUser", "parent": "demo/src/UserCard.tsx", "file": "demo/src/UserCard.tsx", "order": 2, "range": {"startLine": 3, "startCol": 1, "endLine": 3, "endCol": 42}, "meta": {"source": "./format", "importedName": "formatUser", "localName": "formatUser", "importKind": "named", "typeOnly": false, "origin": "internal"}},
+    "demo/src/UserCard.tsx@import:UserCard.css": {"id": "demo/src/UserCard.tsx@import:UserCard.css", "kind": "import", "name": "UserCard.css", "parent": "demo/src/UserCard.tsx", "file": "demo/src/UserCard.tsx", "order": 3, "range": {"startLine": 4, "startCol": 1, "endLine": 4, "endCol": 28}, "meta": {"source": "./UserCard.css", "importedName": "*", "localName": "UserCard.css", "importKind": "side-effect", "typeOnly": false, "origin": "internal"}},
+    "ext:file-saver": {"id": "ext:file-saver", "kind": "external", "name": "file-saver", "parent": "demo", "order": 4, "meta": {"packageName": "file-saver", "version": "2.0.5", "category": "file-io"}},
+    "ext:file-saver#saveAs": {"id": "ext:file-saver#saveAs", "kind": "external", "name": "saveAs", "parent": "ext:file-saver", "order": 0, "meta": {"packageName": "file-saver", "symbol": "saveAs", "capabilities": ["download"]}},
+    "demo/src/export.ts": {"id": "demo/src/export.ts", "kind": "file", "name": "export.ts", "parent": "demo/src", "order": 6, "meta": {"language": "ts", "loc": 20}},
+    "demo/src/export.ts@import:saveAs": {"id": "demo/src/export.ts@import:saveAs", "kind": "import", "name": "saveAs", "parent": "demo/src/export.ts", "file": "demo/src/export.ts", "order": 0, "range": {"startLine": 1, "startCol": 1, "endLine": 1, "endCol": 40}, "meta": {"source": "file-saver", "importedName": "saveAs", "localName": "saveAs", "importKind": "named", "typeOnly": false, "origin": "external", "package": "file-saver"}},
+    "demo/src/export.ts@import:formatUser": {"id": "demo/src/export.ts@import:formatUser", "kind": "import", "name": "formatUser", "parent": "demo/src/export.ts", "file": "demo/src/export.ts", "order": 1, "range": {"startLine": 2, "startCol": 1, "endLine": 2, "endCol": 40}, "meta": {"source": "./format", "importedName": "formatUser", "localName": "formatUser", "importKind": "named", "typeOnly": false, "origin": "internal"}},
+    "demo/src/export.ts#saveUserToFile": {"id": "demo/src/export.ts#saveUserToFile", "kind": "function", "name": "saveUserToFile", "parent": "demo/src/export.ts", "file": "demo/src/export.ts", "order": 2, "range": {"startLine": 4, "startCol": 1, "endLine": 12, "endCol": 2}, "meta": {"exported": true, "paramCount": 1}, "effects": ["download"], "effectsTransitive": ["download"], "metrics": {"callers": 1, "callees": 2}, "role": {"primary": "storage", "secondary": [], "confidence": 0.9, "source": "rule", "signals": [{"type": "calls-capability", "detail": "file-saver.saveAs -> download", "ref": "ext:file-saver#saveAs"}, {"type": "calls-role", "detail": "calls formatUser (data)", "ref": "demo/src/format.ts#formatUser"}]}, "features": [{"id": "save-local", "confidence": 0.9, "source": "rule", "evidence": "ext:file-saver#saveAs"}], "featuresTransitive": ["format-data", "save-local"]},
+    "demo/src/export.ts#saveUserToFile(user)": {"id": "demo/src/export.ts#saveUserToFile(user)", "kind": "parameter", "name": "user", "parent": "demo/src/export.ts#saveUserToFile", "file": "demo/src/export.ts", "order": 0, "range": {"startLine": 4, "startCol": 29, "endLine": 4, "endCol": 40}, "meta": {"index": 0, "optional": false, "typeText": "User"}},
+    "demo/src/export.ts#saveUserToFile/blob": {"id": "demo/src/export.ts#saveUserToFile/blob", "kind": "variable", "name": "blob", "parent": "demo/src/export.ts#saveUserToFile", "file": "demo/src/export.ts", "order": 1, "range": {"startLine": 6, "startCol": 3, "endLine": 6, "endCol": 60}, "meta": {"mutable": false}},
+    "demo/src/SaveButton.tsx": {"id": "demo/src/SaveButton.tsx", "kind": "file", "name": "SaveButton.tsx", "parent": "demo/src", "order": 7, "meta": {"language": "tsx", "loc": 18}},
+    "demo/src/SaveButton.tsx@import:saveUserToFile": {"id": "demo/src/SaveButton.tsx@import:saveUserToFile", "kind": "import", "name": "saveUserToFile", "parent": "demo/src/SaveButton.tsx", "file": "demo/src/SaveButton.tsx", "order": 0, "range": {"startLine": 1, "startCol": 1, "endLine": 1, "endCol": 40}, "meta": {"source": "./export", "importedName": "saveUserToFile", "localName": "saveUserToFile", "importKind": "named", "typeOnly": false, "origin": "internal"}},
+    "demo/src/SaveButton.tsx#SaveButton": {"id": "demo/src/SaveButton.tsx#SaveButton", "kind": "component", "name": "SaveButton", "parent": "demo/src/SaveButton.tsx", "file": "demo/src/SaveButton.tsx", "order": 3, "range": {"startLine": 3, "startCol": 1, "endLine": 16, "endCol": 2}, "meta": {"framework": "react", "exported": true, "componentType": "function"}, "effects": [], "effectsTransitive": ["download"], "metrics": {"callers": 1, "callees": 1}, "role": {"primary": "ui", "secondary": ["storage"], "confidence": 0.9, "source": "rule", "signals": [{"type": "kind", "detail": "react component"}, {"type": "calls-role", "detail": "click handler reaches saveUserToFile (storage)", "ref": "demo/src/export.ts#saveUserToFile"}]}, "features": [], "featuresTransitive": ["format-data", "save-local"]},
+    "demo/src/SaveButton.tsx#SaveButton(props)": {"id": "demo/src/SaveButton.tsx#SaveButton(props)", "kind": "parameter", "name": "props", "parent": "demo/src/SaveButton.tsx#SaveButton", "file": "demo/src/SaveButton.tsx", "order": 0, "range": {"startLine": 3, "startCol": 25, "endLine": 3, "endCol": 50}, "meta": {"index": 0, "optional": false, "typeText": "{ user: User }"}},
+    "demo/src/SaveButton.tsx#SaveButton/onSave": {"id": "demo/src/SaveButton.tsx#SaveButton/onSave", "kind": "function", "name": "onSave", "parent": "demo/src/SaveButton.tsx#SaveButton", "file": "demo/src/SaveButton.tsx", "order": 1, "range": {"startLine": 5, "startCol": 3, "endLine": 7, "endCol": 4}, "meta": {"anonymous": false, "paramCount": 0}, "effects": [], "effectsTransitive": ["download"], "metrics": {"callers": 0, "callees": 1}, "role": {"primary": "storage", "secondary": [], "confidence": 0.6, "source": "heuristic", "signals": [{"type": "inherits-role", "detail": "only calls saveUserToFile (storage)", "ref": "demo/src/export.ts#saveUserToFile"}]}, "features": [], "featuresTransitive": ["format-data", "save-local"]},
+    "demo/src/UserCard.tsx@import:SaveButton": {"id": "demo/src/UserCard.tsx@import:SaveButton", "kind": "import", "name": "SaveButton", "parent": "demo/src/UserCard.tsx", "file": "demo/src/UserCard.tsx", "order": 4, "range": {"startLine": 5, "startCol": 1, "endLine": 5, "endCol": 40}, "meta": {"source": "./SaveButton", "importedName": "SaveButton", "localName": "SaveButton", "importKind": "named", "typeOnly": false, "origin": "internal"}},
+    "demo/src/App.tsx": {"id": "demo/src/App.tsx", "kind": "file", "name": "App.tsx", "parent": "demo/src", "order": 8, "meta": {"language": "tsx", "loc": 25}},
+    "demo/src/App.tsx@import:UserCard": {"id": "demo/src/App.tsx@import:UserCard", "kind": "import", "name": "UserCard", "parent": "demo/src/App.tsx", "file": "demo/src/App.tsx", "order": 0, "range": {"startLine": 1, "startCol": 1, "endLine": 1, "endCol": 40}, "meta": {"source": "./UserCard", "importedName": "UserCard", "localName": "UserCard", "importKind": "named", "typeOnly": false, "origin": "internal"}},
+    "demo/src/App.tsx#AppLayout": {"id": "demo/src/App.tsx#AppLayout", "kind": "component", "name": "AppLayout", "parent": "demo/src/App.tsx", "file": "demo/src/App.tsx", "order": 2, "range": {"startLine": 4, "startCol": 1, "endLine": 10, "endCol": 2}, "meta": {"framework": "react", "exported": true, "componentType": "function", "isLayout": true}, "effects": [], "effectsTransitive": [], "metrics": {"callers": 0, "callees": 0}, "role": {"primary": "ui", "secondary": [], "confidence": 0.9, "source": "rule", "signals": [{"type": "kind", "detail": "react component (layout)"}]}, "features": [], "featuresTransitive": []},
+    "demo/src/App.tsx@route:/": {"id": "demo/src/App.tsx@route:/", "kind": "route", "name": "/", "parent": "demo/src/App.tsx", "file": "demo/src/App.tsx", "order": 3, "range": {"startLine": 12, "startCol": 3, "endLine": 18, "endCol": 4}, "meta": {"routeKind": "page", "path": "/", "fullPath": "/", "framework": "react-router", "params": []}},
+    "demo/src/App.tsx@route:/users/:id": {"id": "demo/src/App.tsx@route:/users/:id", "kind": "route", "name": "/users/:id", "parent": "demo/src/App.tsx", "file": "demo/src/App.tsx", "order": 4, "range": {"startLine": 14, "startCol": 5, "endLine": 14, "endCol": 45}, "meta": {"routeKind": "page", "path": "users/:id", "fullPath": "/users/:id", "framework": "react-router", "params": ["id"]}},
+    "ext:react-redux": {"id": "ext:react-redux", "kind": "external", "name": "react-redux", "parent": "demo", "order": 5, "meta": {"packageName": "react-redux", "version": "9.1.0", "category": "state-management"}},
+    "ext:react-redux#useSelector": {"id": "ext:react-redux#useSelector", "kind": "external", "name": "useSelector", "parent": "ext:react-redux", "order": 0, "meta": {"packageName": "react-redux", "symbol": "useSelector", "capabilities": []}},
+    "demo/src/store": {"id": "demo/src/store", "kind": "directory", "name": "store", "parent": "demo/src", "order": 9, "meta": {}},
+    "demo/src/store/userSlice.ts": {"id": "demo/src/store/userSlice.ts", "kind": "file", "name": "userSlice.ts", "parent": "demo/src/store", "order": 0, "meta": {"language": "ts", "loc": 30}},
+    "demo/src/store/userSlice.ts@import:User": {"id": "demo/src/store/userSlice.ts@import:User", "kind": "import", "name": "User", "parent": "demo/src/store/userSlice.ts", "file": "demo/src/store/userSlice.ts", "order": 0, "range": {"startLine": 1, "startCol": 1, "endLine": 1, "endCol": 40}, "meta": {"source": "../api", "importedName": "User", "localName": "User", "importKind": "named", "typeOnly": true, "origin": "internal"}},
+    "demo/src/store/userSlice.ts#userSlice": {"id": "demo/src/store/userSlice.ts#userSlice", "kind": "slice", "name": "userSlice", "parent": "demo/src/store/userSlice.ts", "file": "demo/src/store/userSlice.ts", "order": 1, "range": {"startLine": 4, "startCol": 1, "endLine": 16, "endCol": 3}, "meta": {"library": "redux-toolkit", "stateKey": "user", "stateTypeText": "{ current: User | null }", "exported": true}, "role": {"primary": "state", "secondary": [], "confidence": 1.0, "source": "rule", "signals": [{"type": "kind", "detail": "slice"}]}},
+    "demo/src/store/userSlice.ts#userSlice.userLoaded": {"id": "demo/src/store/userSlice.ts#userSlice.userLoaded", "kind": "action", "name": "user/loaded", "parent": "demo/src/store/userSlice.ts#userSlice", "file": "demo/src/store/userSlice.ts", "order": 0, "range": {"startLine": 8, "startCol": 5, "endLine": 8, "endCol": 40}, "meta": {"type": "user/loaded", "payloadTypeText": "User"}, "role": {"primary": "state", "secondary": [], "confidence": 1.0, "source": "rule", "signals": [{"type": "kind", "detail": "action"}]}},
+    "demo/src/store/userSlice.ts#userSlice/userLoadedReducer": {"id": "demo/src/store/userSlice.ts#userSlice/userLoadedReducer", "kind": "reducer", "name": "userLoaded", "parent": "demo/src/store/userSlice.ts#userSlice", "file": "demo/src/store/userSlice.ts", "order": 1, "range": {"startLine": 8, "startCol": 5, "endLine": 10, "endCol": 6}, "meta": {"paramCount": 2, "mutatesState": true}, "role": {"primary": "state", "secondary": [], "confidence": 1.0, "source": "rule", "signals": [{"type": "kind", "detail": "reducer"}]}, "effects": [], "effectsTransitive": [], "metrics": {"callers": 0, "callees": 0}, "features": [{"id": "manage-state", "confidence": 0.8, "source": "rule"}], "featuresTransitive": ["manage-state"]},
+    "demo/src/store/userSlice.ts#selectUser": {"id": "demo/src/store/userSlice.ts#selectUser", "kind": "selector", "name": "selectUser", "parent": "demo/src/store/userSlice.ts", "file": "demo/src/store/userSlice.ts", "order": 2, "range": {"startLine": 18, "startCol": 1, "endLine": 18, "endCol": 50}, "meta": {"stateKey": "user", "exported": true}, "role": {"primary": "state", "secondary": [], "confidence": 1.0, "source": "rule", "signals": [{"type": "kind", "detail": "selector"}]}, "effects": [], "effectsTransitive": [], "metrics": {"callers": 0, "callees": 0}, "features": [{"id": "manage-state", "confidence": 0.8, "source": "rule"}], "featuresTransitive": ["manage-state"]},
+    "demo/src/UserCard.tsx@import:selectUser": {"id": "demo/src/UserCard.tsx@import:selectUser", "kind": "import", "name": "selectUser", "parent": "demo/src/UserCard.tsx", "file": "demo/src/UserCard.tsx", "order": 5, "range": {"startLine": 6, "startCol": 1, "endLine": 6, "endCol": 40}, "meta": {"source": "./store/userSlice", "importedName": "selectUser", "localName": "selectUser", "importKind": "named", "typeOnly": false, "origin": "internal"}},
+    "demo/src/UserCard.tsx@import:userLoaded": {"id": "demo/src/UserCard.tsx@import:userLoaded", "kind": "import", "name": "userLoaded", "parent": "demo/src/UserCard.tsx", "file": "demo/src/UserCard.tsx", "order": 6, "range": {"startLine": 7, "startCol": 1, "endLine": 7, "endCol": 40}, "meta": {"source": "./store/userSlice", "importedName": "userLoaded", "localName": "userLoaded", "importKind": "named", "typeOnly": false, "origin": "internal"}},
+    "demo/src/UserCard.tsx@import:useSelector": {"id": "demo/src/UserCard.tsx@import:useSelector", "kind": "import", "name": "useSelector", "parent": "demo/src/UserCard.tsx", "file": "demo/src/UserCard.tsx", "order": 7, "range": {"startLine": 8, "startCol": 1, "endLine": 8, "endCol": 40}, "meta": {"source": "react-redux", "importedName": "useSelector", "localName": "useSelector", "importKind": "named", "typeOnly": false, "origin": "external", "package": "react-redux"}},
+    "ext:react#useState": {"id": "ext:react#useState", "kind": "external", "name": "useState", "parent": "ext:react", "order": 1, "meta": {"packageName": "react", "symbol": "useState", "capabilities": []}},
+    "ext:react#useContext": {"id": "ext:react#useContext", "kind": "external", "name": "useContext", "parent": "ext:react", "order": 2, "meta": {"packageName": "react", "symbol": "useContext", "capabilities": []}},
+    "demo/src/UserCard.tsx@import:useState": {"id": "demo/src/UserCard.tsx@import:useState", "kind": "import", "name": "useState", "parent": "demo/src/UserCard.tsx", "file": "demo/src/UserCard.tsx", "order": 8, "range": {"startLine": 9, "startCol": 1, "endLine": 9, "endCol": 40}, "meta": {"source": "react", "importedName": "useState", "localName": "useState", "importKind": "named", "typeOnly": false, "origin": "external", "package": "react"}},
+    "demo/src/UserCard.tsx#UserCard/state:expanded": {"id": "demo/src/UserCard.tsx#UserCard/state:expanded", "kind": "state", "name": "expanded", "parent": "demo/src/UserCard.tsx#UserCard", "file": "demo/src/UserCard.tsx", "order": 2, "range": {"startLine": 11, "startCol": 3, "endLine": 11, "endCol": 48}, "meta": {"hook": "useState", "setter": "setExpanded", "initialText": "false", "typeText": "boolean"}, "role": {"primary": "state", "secondary": [], "confidence": 0.9, "source": "rule", "signals": [{"type": "kind", "detail": "state"}]}},
+    "demo/src/UserCard.tsx#UserCard/onToggle": {"id": "demo/src/UserCard.tsx#UserCard/onToggle", "kind": "function", "name": "onToggle", "parent": "demo/src/UserCard.tsx#UserCard", "file": "demo/src/UserCard.tsx", "order": 3, "range": {"startLine": 15, "startCol": 3, "endLine": 17, "endCol": 4}, "meta": {"anonymous": false, "paramCount": 0}, "role": {"primary": "ui", "secondary": [], "confidence": 0.6, "source": "heuristic", "signals": [{"type": "writes-state", "detail": "only updates local state", "ref": "demo/src/UserCard.tsx#UserCard/state:expanded"}]}, "effects": [], "effectsTransitive": [], "metrics": {"callers": 0, "callees": 0}, "features": [], "featuresTransitive": []},
+    "demo/src/ThemeContext.ts": {"id": "demo/src/ThemeContext.ts", "kind": "file", "name": "ThemeContext.ts", "parent": "demo/src", "order": 10, "meta": {"language": "ts", "loc": 6}},
+    "demo/src/ThemeContext.ts@context:ThemeContext": {"id": "demo/src/ThemeContext.ts@context:ThemeContext", "kind": "context", "name": "ThemeContext", "parent": "demo/src/ThemeContext.ts", "file": "demo/src/ThemeContext.ts", "order": 0, "range": {"startLine": 3, "startCol": 1, "endLine": 3, "endCol": 45}, "meta": {"defaultText": "\"light\"", "exported": true}, "role": {"primary": "state", "secondary": [], "confidence": 0.8, "source": "rule", "signals": [{"type": "kind", "detail": "context"}]}},
+    "demo/src/App.tsx@import:ThemeContext": {"id": "demo/src/App.tsx@import:ThemeContext", "kind": "import", "name": "ThemeContext", "parent": "demo/src/App.tsx", "file": "demo/src/App.tsx", "order": 1, "range": {"startLine": 2, "startCol": 1, "endLine": 2, "endCol": 40}, "meta": {"source": "./ThemeContext", "importedName": "ThemeContext", "localName": "ThemeContext", "importKind": "named", "typeOnly": false, "origin": "internal"}},
+    "demo/src/SaveButton.tsx@import:ThemeContext": {"id": "demo/src/SaveButton.tsx@import:ThemeContext", "kind": "import", "name": "ThemeContext", "parent": "demo/src/SaveButton.tsx", "file": "demo/src/SaveButton.tsx", "order": 1, "range": {"startLine": 2, "startCol": 1, "endLine": 2, "endCol": 40}, "meta": {"source": "./ThemeContext", "importedName": "ThemeContext", "localName": "ThemeContext", "importKind": "named", "typeOnly": false, "origin": "internal"}},
+    "demo/src/SaveButton.tsx@import:useContext": {"id": "demo/src/SaveButton.tsx@import:useContext", "kind": "import", "name": "useContext", "parent": "demo/src/SaveButton.tsx", "file": "demo/src/SaveButton.tsx", "order": 2, "range": {"startLine": 3, "startCol": 1, "endLine": 3, "endCol": 40}, "meta": {"source": "react", "importedName": "useContext", "localName": "useContext", "importKind": "named", "typeOnly": false, "origin": "external", "package": "react"}},
+    "demo/src/api.ts@request:GET /api/users/:id": {"id": "demo/src/api.ts@request:GET /api/users/:id", "kind": "endpointRef", "name": "GET /api/users/:id", "parent": "demo/src/api.ts", "file": "demo/src/api.ts", "order": 5, "range": {"startLine": 16, "startCol": 18, "endLine": 16, "endCol": 40}, "meta": {"method": "GET", "urlTemplate": "/api/users/:id", "client": "axios", "dynamic": true, "resolved": false}, "role": {"primary": "api", "secondary": [], "confidence": 1.0, "source": "rule", "signals": [{"type": "kind", "detail": "endpointRef"}]}}
+  },
+  "edges": {
+    "demo/src/api.ts>imports>demo/src/db.ts": {"id": "demo/src/api.ts>imports>demo/src/db.ts", "type": "imports", "from": "demo/src/api.ts", "to": "demo/src/db.ts", "confidence": "exact", "meta": {"specifiers": ["db"]}},
+    "demo/src/api.ts@import:db>resolvesTo>demo/src/db.ts#db": {"id": "demo/src/api.ts@import:db>resolvesTo>demo/src/db.ts#db", "type": "resolvesTo", "from": "demo/src/api.ts@import:db", "to": "demo/src/db.ts#db", "confidence": "exact", "meta": {}},
+    "demo/src/api.ts#fetchUser/try@14>reads>demo/src/db.ts#db": {"id": "demo/src/api.ts#fetchUser/try@14>reads>demo/src/db.ts#db", "type": "reads", "from": "demo/src/api.ts#fetchUser/try@14", "to": "demo/src/db.ts#db", "confidence": "exact", "loc": {"file": "demo/src/api.ts", "range": {"startLine": 18, "startCol": 18, "endLine": 18, "endCol": 20}}, "meta": {"via": "demo/src/api.ts@import:db"}},
+    "demo/src/api.ts#fetchUser/try@14>calls>demo/src/db.ts#Database.query": {"id": "demo/src/api.ts#fetchUser/try@14>calls>demo/src/db.ts#Database.query", "type": "calls", "from": "demo/src/api.ts#fetchUser/try@14", "to": "demo/src/db.ts#Database.query", "confidence": "inferred", "loc": {"file": "demo/src/api.ts", "range": {"startLine": 18, "startCol": 18, "endLine": 18, "endCol": 40}}, "meta": {"count": 1, "via": "demo/src/api.ts@import:db"}},
+    "demo/src/api.ts#fetchUser/try@14>reads>demo/src/api.ts#fetchUser(id)": {"id": "demo/src/api.ts#fetchUser/try@14>reads>demo/src/api.ts#fetchUser(id)", "type": "reads", "from": "demo/src/api.ts#fetchUser/try@14", "to": "demo/src/api.ts#fetchUser(id)", "confidence": "exact", "meta": {}},
+    "demo/src/api.ts#fetchUser/try@14>writes>demo/src/api.ts#fetchUser/try@14/rows": {"id": "demo/src/api.ts#fetchUser/try@14>writes>demo/src/api.ts#fetchUser/try@14/rows", "type": "writes", "from": "demo/src/api.ts#fetchUser/try@14", "to": "demo/src/api.ts#fetchUser/try@14/rows", "confidence": "exact", "meta": {}},
+    "demo/src/api.ts#fetchUser/try@14>writes>demo/src/api.ts#fetchUser/result": {"id": "demo/src/api.ts#fetchUser/try@14>writes>demo/src/api.ts#fetchUser/result", "type": "writes", "from": "demo/src/api.ts#fetchUser/try@14", "to": "demo/src/api.ts#fetchUser/result", "confidence": "exact", "meta": {}},
+    "demo/src/api.ts#fetchUser>returns>demo/src/api.ts#User": {"id": "demo/src/api.ts#fetchUser>returns>demo/src/api.ts#User", "type": "returns", "from": "demo/src/api.ts#fetchUser", "to": "demo/src/api.ts#User", "confidence": "exact", "meta": {}},
+    "demo/src/db.ts#db>instantiates>demo/src/db.ts#Database": {"id": "demo/src/db.ts#db>instantiates>demo/src/db.ts#Database", "type": "instantiates", "from": "demo/src/db.ts#db", "to": "demo/src/db.ts#Database", "confidence": "exact", "meta": {}},
+    "demo/src/db.ts#Database.query>reads>demo/src/db.ts#Database.connection": {"id": "demo/src/db.ts#Database.query>reads>demo/src/db.ts#Database.connection", "type": "reads", "from": "demo/src/db.ts#Database.query", "to": "demo/src/db.ts#Database.connection", "confidence": "exact", "meta": {}},
+    "demo/src/db.ts#Database.query>reads>demo/src/db.ts#Database.query(sql)": {"id": "demo/src/db.ts#Database.query>reads>demo/src/db.ts#Database.query(sql)", "type": "reads", "from": "demo/src/db.ts#Database.query", "to": "demo/src/db.ts#Database.query(sql)", "confidence": "exact", "meta": {}},
+    "demo/src/db.ts#Database.query>writes>demo/src/db.ts#Database.query/rows": {"id": "demo/src/db.ts#Database.query>writes>demo/src/db.ts#Database.query/rows", "type": "writes", "from": "demo/src/db.ts#Database.query", "to": "demo/src/db.ts#Database.query/rows", "confidence": "exact", "meta": {}},
+    "demo/src/db.ts#Database.query/if@24>writes>demo/src/db.ts#Database.query/if@24/retries": {"id": "demo/src/db.ts#Database.query/if@24>writes>demo/src/db.ts#Database.query/if@24/retries", "type": "writes", "from": "demo/src/db.ts#Database.query/if@24", "to": "demo/src/db.ts#Database.query/if@24/retries", "confidence": "exact", "meta": {}},
+    "demo/src/UserCard.tsx>imports>demo/src/api.ts": {"id": "demo/src/UserCard.tsx>imports>demo/src/api.ts", "type": "imports", "from": "demo/src/UserCard.tsx", "to": "demo/src/api.ts", "confidence": "exact", "meta": {"specifiers": ["fetchUser"]}},
+    "demo/src/UserCard.tsx>imports>ext:react": {"id": "demo/src/UserCard.tsx>imports>ext:react", "type": "imports", "from": "demo/src/UserCard.tsx", "to": "ext:react", "confidence": "exact", "meta": {"specifiers": ["useEffect"]}},
+    "demo/src/UserCard.tsx@import:fetchUser>resolvesTo>demo/src/api.ts#fetchUser": {"id": "demo/src/UserCard.tsx@import:fetchUser>resolvesTo>demo/src/api.ts#fetchUser", "type": "resolvesTo", "from": "demo/src/UserCard.tsx@import:fetchUser", "to": "demo/src/api.ts#fetchUser", "confidence": "exact", "meta": {}},
+    "demo/src/UserCard.tsx#UserCard/effect@10>calls>demo/src/api.ts#fetchUser": {"id": "demo/src/UserCard.tsx#UserCard/effect@10>calls>demo/src/api.ts#fetchUser", "type": "calls", "from": "demo/src/UserCard.tsx#UserCard/effect@10", "to": "demo/src/api.ts#fetchUser", "confidence": "exact", "meta": {"count": 1, "via": "demo/src/UserCard.tsx@import:fetchUser", "trigger": "mount", "seq": 0}},
+    "demo/src/UserCard.tsx#UserCard/effect@10>reads>demo/src/UserCard.tsx#UserCardProps.userId": {"id": "demo/src/UserCard.tsx#UserCard/effect@10>reads>demo/src/UserCard.tsx#UserCardProps.userId", "type": "reads", "from": "demo/src/UserCard.tsx#UserCard/effect@10", "to": "demo/src/UserCard.tsx#UserCardProps.userId", "confidence": "inferred", "meta": {}},
+    "demo/src/UserCard.tsx#UserCard(props)>typeOf>demo/src/UserCard.tsx#UserCardProps": {"id": "demo/src/UserCard.tsx#UserCard(props)>typeOf>demo/src/UserCard.tsx#UserCardProps", "type": "typeOf", "from": "demo/src/UserCard.tsx#UserCard(props)", "to": "demo/src/UserCard.tsx#UserCardProps", "confidence": "exact", "meta": {}},
+    "demo/src/api.ts>imports>ext:axios": {"id": "demo/src/api.ts>imports>ext:axios", "type": "imports", "from": "demo/src/api.ts", "to": "ext:axios", "confidence": "exact", "meta": {"specifiers": ["default"]}},
+    "demo/src/api.ts@import:axios>resolvesTo>ext:axios": {"id": "demo/src/api.ts@import:axios>resolvesTo>ext:axios", "type": "resolvesTo", "from": "demo/src/api.ts@import:axios", "to": "ext:axios", "confidence": "exact", "meta": {}},
+    "demo/src/api.ts#fetchUser/try@14>calls>ext:axios#get": {"id": "demo/src/api.ts#fetchUser/try@14>calls>ext:axios#get", "type": "calls", "from": "demo/src/api.ts#fetchUser/try@14", "to": "ext:axios#get", "confidence": "exact", "loc": {"file": "demo/src/api.ts", "range": {"startLine": 16, "startCol": 18, "endLine": 16, "endCol": 40}}, "meta": {"count": 1, "via": "demo/src/api.ts@import:axios"}},
+    "demo/src/db.ts#Database.connection>typeOf>ext:pg#Pool": {"id": "demo/src/db.ts#Database.connection>typeOf>ext:pg#Pool", "type": "typeOf", "from": "demo/src/db.ts#Database.connection", "to": "ext:pg#Pool", "confidence": "exact", "meta": {}},
+    "demo/src/format.ts>imports>demo/src/api.ts": {"id": "demo/src/format.ts>imports>demo/src/api.ts", "type": "imports", "from": "demo/src/format.ts", "to": "demo/src/api.ts", "confidence": "exact", "meta": {"typeOnly": true, "specifiers": ["User"]}},
+    "demo/src/format.ts@import:User>resolvesTo>demo/src/api.ts#User": {"id": "demo/src/format.ts@import:User>resolvesTo>demo/src/api.ts#User", "type": "resolvesTo", "from": "demo/src/format.ts@import:User", "to": "demo/src/api.ts#User", "confidence": "exact", "meta": {}},
+    "demo/src/format.ts#formatUser(user)>typeOf>demo/src/api.ts#User": {"id": "demo/src/format.ts#formatUser(user)>typeOf>demo/src/api.ts#User", "type": "typeOf", "from": "demo/src/format.ts#formatUser(user)", "to": "demo/src/api.ts#User", "confidence": "exact", "meta": {}},
+    "demo/src/format.ts#formatUser>reads>demo/src/format.ts#formatUser(user)": {"id": "demo/src/format.ts#formatUser>reads>demo/src/format.ts#formatUser(user)", "type": "reads", "from": "demo/src/format.ts#formatUser", "to": "demo/src/format.ts#formatUser(user)", "confidence": "exact", "meta": {}},
+    "demo/src/format.ts#formatUser>reads>demo/src/api.ts#User.name": {"id": "demo/src/format.ts#formatUser>reads>demo/src/api.ts#User.name", "type": "reads", "from": "demo/src/format.ts#formatUser", "to": "demo/src/api.ts#User.name", "confidence": "exact", "meta": {"via": "demo/src/format.ts@import:User"}},
+    "demo/src/format.ts#formatUser>reads>demo/src/api.ts#User.id": {"id": "demo/src/format.ts#formatUser>reads>demo/src/api.ts#User.id", "type": "reads", "from": "demo/src/format.ts#formatUser", "to": "demo/src/api.ts#User.id", "confidence": "exact", "meta": {"via": "demo/src/format.ts@import:User"}},
+    "demo/src/format.ts#formatUser>writes>demo/src/format.ts#formatUser/label": {"id": "demo/src/format.ts#formatUser>writes>demo/src/format.ts#formatUser/label", "type": "writes", "from": "demo/src/format.ts#formatUser", "to": "demo/src/format.ts#formatUser/label", "confidence": "exact", "meta": {}},
+    "demo/src/UserCard.css>imports>demo/src/theme.css": {"id": "demo/src/UserCard.css>imports>demo/src/theme.css", "type": "imports", "from": "demo/src/UserCard.css", "to": "demo/src/theme.css", "confidence": "exact", "meta": {"specifiers": []}},
+    "demo/src/UserCard.css#.user-card>usesToken>demo/src/theme.css#--card-bg": {"id": "demo/src/UserCard.css#.user-card>usesToken>demo/src/theme.css#--card-bg", "type": "usesToken", "from": "demo/src/UserCard.css#.user-card", "to": "demo/src/theme.css#--card-bg", "confidence": "exact", "loc": {"file": "demo/src/UserCard.css", "range": {"startLine": 5, "startCol": 3, "endLine": 5, "endCol": 32}}, "meta": {}},
+    "demo/src/UserCard.tsx>imports>demo/src/format.ts": {"id": "demo/src/UserCard.tsx>imports>demo/src/format.ts", "type": "imports", "from": "demo/src/UserCard.tsx", "to": "demo/src/format.ts", "confidence": "exact", "meta": {"specifiers": ["formatUser"]}},
+    "demo/src/UserCard.tsx>imports>demo/src/UserCard.css": {"id": "demo/src/UserCard.tsx>imports>demo/src/UserCard.css", "type": "imports", "from": "demo/src/UserCard.tsx", "to": "demo/src/UserCard.css", "confidence": "exact", "meta": {"specifiers": []}},
+    "demo/src/UserCard.tsx@import:formatUser>resolvesTo>demo/src/format.ts#formatUser": {"id": "demo/src/UserCard.tsx@import:formatUser>resolvesTo>demo/src/format.ts#formatUser", "type": "resolvesTo", "from": "demo/src/UserCard.tsx@import:formatUser", "to": "demo/src/format.ts#formatUser", "confidence": "exact", "meta": {}},
+    "demo/src/UserCard.tsx@import:UserCard.css>resolvesTo>demo/src/UserCard.css": {"id": "demo/src/UserCard.tsx@import:UserCard.css>resolvesTo>demo/src/UserCard.css", "type": "resolvesTo", "from": "demo/src/UserCard.tsx@import:UserCard.css", "to": "demo/src/UserCard.css", "confidence": "exact", "meta": {}},
+    "demo/src/UserCard.tsx#UserCard>calls>demo/src/format.ts#formatUser": {"id": "demo/src/UserCard.tsx#UserCard>calls>demo/src/format.ts#formatUser", "type": "calls", "from": "demo/src/UserCard.tsx#UserCard", "to": "demo/src/format.ts#formatUser", "confidence": "exact", "loc": {"file": "demo/src/UserCard.tsx", "range": {"startLine": 20, "startCol": 12, "endLine": 20, "endCol": 30}}, "meta": {"count": 1, "via": "demo/src/UserCard.tsx@import:formatUser", "trigger": "render", "seq": 0}},
+    "demo/src/UserCard.tsx#UserCard>usesStyle>demo/src/UserCard.css#.user-card": {"id": "demo/src/UserCard.tsx#UserCard>usesStyle>demo/src/UserCard.css#.user-card", "type": "usesStyle", "from": "demo/src/UserCard.tsx#UserCard", "to": "demo/src/UserCard.css#.user-card", "confidence": "exact", "loc": {"file": "demo/src/UserCard.tsx", "range": {"startLine": 22, "startCol": 10, "endLine": 22, "endCol": 38}}, "meta": {"via": "demo/src/UserCard.tsx@import:UserCard.css"}},
+    "demo/src/UserCard.tsx#UserCard>calls>ext:react#useEffect": {"id": "demo/src/UserCard.tsx#UserCard>calls>ext:react#useEffect", "type": "calls", "from": "demo/src/UserCard.tsx#UserCard", "to": "ext:react#useEffect", "confidence": "exact", "meta": {"count": 1, "via": "demo/src/UserCard.tsx@import:useEffect", "trigger": "render", "seq": 2}},
+    "demo/src/UserCard.tsx@import:useEffect>resolvesTo>ext:react#useEffect": {"id": "demo/src/UserCard.tsx@import:useEffect>resolvesTo>ext:react#useEffect", "type": "resolvesTo", "from": "demo/src/UserCard.tsx@import:useEffect", "to": "ext:react#useEffect", "confidence": "exact", "meta": {}},
+    "demo/src/export.ts>imports>ext:file-saver": {"id": "demo/src/export.ts>imports>ext:file-saver", "type": "imports", "from": "demo/src/export.ts", "to": "ext:file-saver", "confidence": "exact", "meta": {"specifiers": ["saveAs"]}},
+    "demo/src/export.ts>imports>demo/src/format.ts": {"id": "demo/src/export.ts>imports>demo/src/format.ts", "type": "imports", "from": "demo/src/export.ts", "to": "demo/src/format.ts", "confidence": "exact", "meta": {"specifiers": ["formatUser"]}},
+    "demo/src/export.ts@import:saveAs>resolvesTo>ext:file-saver#saveAs": {"id": "demo/src/export.ts@import:saveAs>resolvesTo>ext:file-saver#saveAs", "type": "resolvesTo", "from": "demo/src/export.ts@import:saveAs", "to": "ext:file-saver#saveAs", "confidence": "exact", "meta": {}},
+    "demo/src/export.ts@import:formatUser>resolvesTo>demo/src/format.ts#formatUser": {"id": "demo/src/export.ts@import:formatUser>resolvesTo>demo/src/format.ts#formatUser", "type": "resolvesTo", "from": "demo/src/export.ts@import:formatUser", "to": "demo/src/format.ts#formatUser", "confidence": "exact", "meta": {}},
+    "demo/src/export.ts#saveUserToFile(user)>typeOf>demo/src/api.ts#User": {"id": "demo/src/export.ts#saveUserToFile(user)>typeOf>demo/src/api.ts#User", "type": "typeOf", "from": "demo/src/export.ts#saveUserToFile(user)", "to": "demo/src/api.ts#User", "confidence": "exact", "meta": {}},
+    "demo/src/export.ts#saveUserToFile>reads>demo/src/export.ts#saveUserToFile(user)": {"id": "demo/src/export.ts#saveUserToFile>reads>demo/src/export.ts#saveUserToFile(user)", "type": "reads", "from": "demo/src/export.ts#saveUserToFile", "to": "demo/src/export.ts#saveUserToFile(user)", "confidence": "exact", "meta": {}},
+    "demo/src/export.ts#saveUserToFile>writes>demo/src/export.ts#saveUserToFile/blob": {"id": "demo/src/export.ts#saveUserToFile>writes>demo/src/export.ts#saveUserToFile/blob", "type": "writes", "from": "demo/src/export.ts#saveUserToFile", "to": "demo/src/export.ts#saveUserToFile/blob", "confidence": "exact", "meta": {}},
+    "demo/src/export.ts#saveUserToFile>calls>demo/src/format.ts#formatUser": {"id": "demo/src/export.ts#saveUserToFile>calls>demo/src/format.ts#formatUser", "type": "calls", "from": "demo/src/export.ts#saveUserToFile", "to": "demo/src/format.ts#formatUser", "confidence": "exact", "meta": {"count": 1, "via": "demo/src/export.ts@import:formatUser", "seq": 0}},
+    "demo/src/export.ts#saveUserToFile>calls>ext:file-saver#saveAs": {"id": "demo/src/export.ts#saveUserToFile>calls>ext:file-saver#saveAs", "type": "calls", "from": "demo/src/export.ts#saveUserToFile", "to": "ext:file-saver#saveAs", "confidence": "exact", "loc": {"file": "demo/src/export.ts", "range": {"startLine": 10, "startCol": 3, "endLine": 10, "endCol": 30}}, "meta": {"count": 1, "via": "demo/src/export.ts@import:saveAs", "seq": 1}},
+    "demo/src/SaveButton.tsx>imports>demo/src/export.ts": {"id": "demo/src/SaveButton.tsx>imports>demo/src/export.ts", "type": "imports", "from": "demo/src/SaveButton.tsx", "to": "demo/src/export.ts", "confidence": "exact", "meta": {"specifiers": ["saveUserToFile"]}},
+    "demo/src/SaveButton.tsx@import:saveUserToFile>resolvesTo>demo/src/export.ts#saveUserToFile": {"id": "demo/src/SaveButton.tsx@import:saveUserToFile>resolvesTo>demo/src/export.ts#saveUserToFile", "type": "resolvesTo", "from": "demo/src/SaveButton.tsx@import:saveUserToFile", "to": "demo/src/export.ts#saveUserToFile", "confidence": "exact", "meta": {}},
+    "demo/src/SaveButton.tsx#SaveButton>listens>demo/src/SaveButton.tsx#SaveButton/onSave": {"id": "demo/src/SaveButton.tsx#SaveButton>listens>demo/src/SaveButton.tsx#SaveButton/onSave", "type": "listens", "from": "demo/src/SaveButton.tsx#SaveButton", "to": "demo/src/SaveButton.tsx#SaveButton/onSave", "confidence": "exact", "loc": {"file": "demo/src/SaveButton.tsx", "range": {"startLine": 10, "startCol": 22, "endLine": 10, "endCol": 42}}, "meta": {"trigger": "click", "event": "onClick", "element": "button"}},
+    "demo/src/SaveButton.tsx#SaveButton/onSave>calls>demo/src/export.ts#saveUserToFile": {"id": "demo/src/SaveButton.tsx#SaveButton/onSave>calls>demo/src/export.ts#saveUserToFile", "type": "calls", "from": "demo/src/SaveButton.tsx#SaveButton/onSave", "to": "demo/src/export.ts#saveUserToFile", "confidence": "exact", "loc": {"file": "demo/src/SaveButton.tsx", "range": {"startLine": 6, "startCol": 5, "endLine": 6, "endCol": 30}}, "meta": {"count": 1, "via": "demo/src/SaveButton.tsx@import:saveUserToFile"}},
+    "demo/src/UserCard.tsx>imports>demo/src/SaveButton.tsx": {"id": "demo/src/UserCard.tsx>imports>demo/src/SaveButton.tsx", "type": "imports", "from": "demo/src/UserCard.tsx", "to": "demo/src/SaveButton.tsx", "confidence": "exact", "meta": {"specifiers": ["SaveButton"]}},
+    "demo/src/UserCard.tsx@import:SaveButton>resolvesTo>demo/src/SaveButton.tsx#SaveButton": {"id": "demo/src/UserCard.tsx@import:SaveButton>resolvesTo>demo/src/SaveButton.tsx#SaveButton", "type": "resolvesTo", "from": "demo/src/UserCard.tsx@import:SaveButton", "to": "demo/src/SaveButton.tsx#SaveButton", "confidence": "exact", "meta": {}},
+    "demo/src/UserCard.tsx#UserCard>renders>demo/src/SaveButton.tsx#SaveButton": {"id": "demo/src/UserCard.tsx#UserCard>renders>demo/src/SaveButton.tsx#SaveButton", "type": "renders", "from": "demo/src/UserCard.tsx#UserCard", "to": "demo/src/SaveButton.tsx#SaveButton", "confidence": "exact", "loc": {"file": "demo/src/UserCard.tsx", "range": {"startLine": 24, "startCol": 9, "endLine": 24, "endCol": 40}}, "meta": {"trigger": "render", "seq": 1, "condition": "user loaded", "via": "demo/src/UserCard.tsx@import:SaveButton"}},
+    "demo/src/UserCard.tsx#UserCard>triggers>demo/src/UserCard.tsx#UserCard/effect@10": {"id": "demo/src/UserCard.tsx#UserCard>triggers>demo/src/UserCard.tsx#UserCard/effect@10", "type": "triggers", "from": "demo/src/UserCard.tsx#UserCard", "to": "demo/src/UserCard.tsx#UserCard/effect@10", "confidence": "exact", "meta": {"trigger": "mount", "deps": ["props.userId"]}},
+    "demo/src/App.tsx>imports>demo/src/UserCard.tsx": {"id": "demo/src/App.tsx>imports>demo/src/UserCard.tsx", "type": "imports", "from": "demo/src/App.tsx", "to": "demo/src/UserCard.tsx", "confidence": "exact", "meta": {"specifiers": ["UserCard"]}},
+    "demo/src/App.tsx@import:UserCard>resolvesTo>demo/src/UserCard.tsx#UserCard": {"id": "demo/src/App.tsx@import:UserCard>resolvesTo>demo/src/UserCard.tsx#UserCard", "type": "resolvesTo", "from": "demo/src/App.tsx@import:UserCard", "to": "demo/src/UserCard.tsx#UserCard", "confidence": "exact", "meta": {}},
+    "demo/src/App.tsx@route:/>routesTo>demo/src/App.tsx#AppLayout": {"id": "demo/src/App.tsx@route:/>routesTo>demo/src/App.tsx#AppLayout", "type": "routesTo", "from": "demo/src/App.tsx@route:/", "to": "demo/src/App.tsx#AppLayout", "confidence": "exact", "meta": {}},
+    "demo/src/App.tsx@route:/users/:id>nestedIn>demo/src/App.tsx@route:/": {"id": "demo/src/App.tsx@route:/users/:id>nestedIn>demo/src/App.tsx@route:/", "type": "nestedIn", "from": "demo/src/App.tsx@route:/users/:id", "to": "demo/src/App.tsx@route:/", "confidence": "exact", "meta": {}},
+    "demo/src/App.tsx@route:/users/:id>routesTo>demo/src/UserCard.tsx#UserCard": {"id": "demo/src/App.tsx@route:/users/:id>routesTo>demo/src/UserCard.tsx#UserCard", "type": "routesTo", "from": "demo/src/App.tsx@route:/users/:id", "to": "demo/src/UserCard.tsx#UserCard", "confidence": "exact", "meta": {"via": "demo/src/App.tsx@import:UserCard"}},
+    "demo/src/store/userSlice.ts>imports>demo/src/api.ts": {"id": "demo/src/store/userSlice.ts>imports>demo/src/api.ts", "type": "imports", "from": "demo/src/store/userSlice.ts", "to": "demo/src/api.ts", "confidence": "exact", "meta": {"typeOnly": true, "specifiers": ["User"]}},
+    "demo/src/store/userSlice.ts@import:User>resolvesTo>demo/src/api.ts#User": {"id": "demo/src/store/userSlice.ts@import:User>resolvesTo>demo/src/api.ts#User", "type": "resolvesTo", "from": "demo/src/store/userSlice.ts@import:User", "to": "demo/src/api.ts#User", "confidence": "exact", "meta": {}},
+    "demo/src/store/userSlice.ts#userSlice.userLoaded>typeOf>demo/src/api.ts#User": {"id": "demo/src/store/userSlice.ts#userSlice.userLoaded>typeOf>demo/src/api.ts#User", "type": "typeOf", "from": "demo/src/store/userSlice.ts#userSlice.userLoaded", "to": "demo/src/api.ts#User", "confidence": "exact", "meta": {"as": "payload"}},
+    "demo/src/store/userSlice.ts#userSlice/userLoadedReducer>handles>demo/src/store/userSlice.ts#userSlice.userLoaded": {"id": "demo/src/store/userSlice.ts#userSlice/userLoadedReducer>handles>demo/src/store/userSlice.ts#userSlice.userLoaded", "type": "handles", "from": "demo/src/store/userSlice.ts#userSlice/userLoadedReducer", "to": "demo/src/store/userSlice.ts#userSlice.userLoaded", "confidence": "exact", "meta": {}},
+    "demo/src/store/userSlice.ts#userSlice/userLoadedReducer>writes>demo/src/store/userSlice.ts#userSlice": {"id": "demo/src/store/userSlice.ts#userSlice/userLoadedReducer>writes>demo/src/store/userSlice.ts#userSlice", "type": "writes", "from": "demo/src/store/userSlice.ts#userSlice/userLoadedReducer", "to": "demo/src/store/userSlice.ts#userSlice", "confidence": "exact", "meta": {}},
+    "demo/src/store/userSlice.ts#selectUser>reads>demo/src/store/userSlice.ts#userSlice": {"id": "demo/src/store/userSlice.ts#selectUser>reads>demo/src/store/userSlice.ts#userSlice", "type": "reads", "from": "demo/src/store/userSlice.ts#selectUser", "to": "demo/src/store/userSlice.ts#userSlice", "confidence": "exact", "meta": {}},
+    "demo/src/UserCard.tsx>imports>demo/src/store/userSlice.ts": {"id": "demo/src/UserCard.tsx>imports>demo/src/store/userSlice.ts", "type": "imports", "from": "demo/src/UserCard.tsx", "to": "demo/src/store/userSlice.ts", "confidence": "exact", "meta": {"specifiers": ["selectUser", "userLoaded"]}},
+    "demo/src/UserCard.tsx>imports>ext:react-redux": {"id": "demo/src/UserCard.tsx>imports>ext:react-redux", "type": "imports", "from": "demo/src/UserCard.tsx", "to": "ext:react-redux", "confidence": "exact", "meta": {"specifiers": ["useSelector"]}},
+    "demo/src/UserCard.tsx@import:selectUser>resolvesTo>demo/src/store/userSlice.ts#selectUser": {"id": "demo/src/UserCard.tsx@import:selectUser>resolvesTo>demo/src/store/userSlice.ts#selectUser", "type": "resolvesTo", "from": "demo/src/UserCard.tsx@import:selectUser", "to": "demo/src/store/userSlice.ts#selectUser", "confidence": "exact", "meta": {}},
+    "demo/src/UserCard.tsx@import:userLoaded>resolvesTo>demo/src/store/userSlice.ts#userSlice.userLoaded": {"id": "demo/src/UserCard.tsx@import:userLoaded>resolvesTo>demo/src/store/userSlice.ts#userSlice.userLoaded", "type": "resolvesTo", "from": "demo/src/UserCard.tsx@import:userLoaded", "to": "demo/src/store/userSlice.ts#userSlice.userLoaded", "confidence": "exact", "meta": {}},
+    "demo/src/UserCard.tsx@import:useSelector>resolvesTo>ext:react-redux#useSelector": {"id": "demo/src/UserCard.tsx@import:useSelector>resolvesTo>ext:react-redux#useSelector", "type": "resolvesTo", "from": "demo/src/UserCard.tsx@import:useSelector", "to": "ext:react-redux#useSelector", "confidence": "exact", "meta": {}},
+    "demo/src/UserCard.tsx#UserCard>calls>ext:react-redux#useSelector": {"id": "demo/src/UserCard.tsx#UserCard>calls>ext:react-redux#useSelector", "type": "calls", "from": "demo/src/UserCard.tsx#UserCard", "to": "ext:react-redux#useSelector", "confidence": "exact", "meta": {"count": 1, "via": "demo/src/UserCard.tsx@import:useSelector", "trigger": "render", "seq": 3}},
+    "demo/src/UserCard.tsx#UserCard>selects>demo/src/store/userSlice.ts#selectUser": {"id": "demo/src/UserCard.tsx#UserCard>selects>demo/src/store/userSlice.ts#selectUser", "type": "selects", "from": "demo/src/UserCard.tsx#UserCard", "to": "demo/src/store/userSlice.ts#selectUser", "confidence": "exact", "loc": {"file": "demo/src/UserCard.tsx", "range": {"startLine": 12, "startCol": 16, "endLine": 12, "endCol": 40}}, "meta": {"hook": "useSelector", "trigger": "render", "via": "demo/src/UserCard.tsx@import:selectUser"}},
+    "demo/src/UserCard.tsx#UserCard/effect@10>dispatches>demo/src/store/userSlice.ts#userSlice.userLoaded": {"id": "demo/src/UserCard.tsx#UserCard/effect@10>dispatches>demo/src/store/userSlice.ts#userSlice.userLoaded", "type": "dispatches", "from": "demo/src/UserCard.tsx#UserCard/effect@10", "to": "demo/src/store/userSlice.ts#userSlice.userLoaded", "confidence": "exact", "loc": {"file": "demo/src/UserCard.tsx", "range": {"startLine": 13, "startCol": 7, "endLine": 13, "endCol": 30}}, "meta": {"trigger": "mount", "seq": 1, "via": "demo/src/UserCard.tsx@import:userLoaded"}},
+    "demo/src/UserCard.tsx@import:useState>resolvesTo>ext:react#useState": {"id": "demo/src/UserCard.tsx@import:useState>resolvesTo>ext:react#useState", "type": "resolvesTo", "from": "demo/src/UserCard.tsx@import:useState", "to": "ext:react#useState", "confidence": "exact", "meta": {}},
+    "demo/src/UserCard.tsx#UserCard>calls>ext:react#useState": {"id": "demo/src/UserCard.tsx#UserCard>calls>ext:react#useState", "type": "calls", "from": "demo/src/UserCard.tsx#UserCard", "to": "ext:react#useState", "confidence": "exact", "meta": {"count": 1, "via": "demo/src/UserCard.tsx@import:useState", "trigger": "render", "seq": 4}},
+    "demo/src/UserCard.tsx#UserCard>reads>demo/src/UserCard.tsx#UserCard/state:expanded": {"id": "demo/src/UserCard.tsx#UserCard>reads>demo/src/UserCard.tsx#UserCard/state:expanded", "type": "reads", "from": "demo/src/UserCard.tsx#UserCard", "to": "demo/src/UserCard.tsx#UserCard/state:expanded", "confidence": "exact", "meta": {}},
+    "demo/src/UserCard.tsx#UserCard>listens>demo/src/UserCard.tsx#UserCard/onToggle": {"id": "demo/src/UserCard.tsx#UserCard>listens>demo/src/UserCard.tsx#UserCard/onToggle", "type": "listens", "from": "demo/src/UserCard.tsx#UserCard", "to": "demo/src/UserCard.tsx#UserCard/onToggle", "confidence": "exact", "loc": {"file": "demo/src/UserCard.tsx", "range": {"startLine": 26, "startCol": 15, "endLine": 26, "endCol": 40}}, "meta": {"trigger": "click", "event": "onClick", "element": "button"}},
+    "demo/src/UserCard.tsx#UserCard/onToggle>writes>demo/src/UserCard.tsx#UserCard/state:expanded": {"id": "demo/src/UserCard.tsx#UserCard/onToggle>writes>demo/src/UserCard.tsx#UserCard/state:expanded", "type": "writes", "from": "demo/src/UserCard.tsx#UserCard/onToggle", "to": "demo/src/UserCard.tsx#UserCard/state:expanded", "confidence": "exact", "meta": {"setter": "setExpanded"}},
+    "demo/src/App.tsx>imports>demo/src/ThemeContext.ts": {"id": "demo/src/App.tsx>imports>demo/src/ThemeContext.ts", "type": "imports", "from": "demo/src/App.tsx", "to": "demo/src/ThemeContext.ts", "confidence": "exact", "meta": {"specifiers": ["ThemeContext"]}},
+    "demo/src/SaveButton.tsx>imports>demo/src/ThemeContext.ts": {"id": "demo/src/SaveButton.tsx>imports>demo/src/ThemeContext.ts", "type": "imports", "from": "demo/src/SaveButton.tsx", "to": "demo/src/ThemeContext.ts", "confidence": "exact", "meta": {"specifiers": ["ThemeContext"]}},
+    "demo/src/SaveButton.tsx>imports>ext:react": {"id": "demo/src/SaveButton.tsx>imports>ext:react", "type": "imports", "from": "demo/src/SaveButton.tsx", "to": "ext:react", "confidence": "exact", "meta": {"specifiers": ["useContext"]}},
+    "demo/src/App.tsx@import:ThemeContext>resolvesTo>demo/src/ThemeContext.ts@context:ThemeContext": {"id": "demo/src/App.tsx@import:ThemeContext>resolvesTo>demo/src/ThemeContext.ts@context:ThemeContext", "type": "resolvesTo", "from": "demo/src/App.tsx@import:ThemeContext", "to": "demo/src/ThemeContext.ts@context:ThemeContext", "confidence": "exact", "meta": {}},
+    "demo/src/SaveButton.tsx@import:ThemeContext>resolvesTo>demo/src/ThemeContext.ts@context:ThemeContext": {"id": "demo/src/SaveButton.tsx@import:ThemeContext>resolvesTo>demo/src/ThemeContext.ts@context:ThemeContext", "type": "resolvesTo", "from": "demo/src/SaveButton.tsx@import:ThemeContext", "to": "demo/src/ThemeContext.ts@context:ThemeContext", "confidence": "exact", "meta": {}},
+    "demo/src/SaveButton.tsx@import:useContext>resolvesTo>ext:react#useContext": {"id": "demo/src/SaveButton.tsx@import:useContext>resolvesTo>ext:react#useContext", "type": "resolvesTo", "from": "demo/src/SaveButton.tsx@import:useContext", "to": "ext:react#useContext", "confidence": "exact", "meta": {}},
+    "demo/src/App.tsx#AppLayout>provides>demo/src/ThemeContext.ts@context:ThemeContext": {"id": "demo/src/App.tsx#AppLayout>provides>demo/src/ThemeContext.ts@context:ThemeContext", "type": "provides", "from": "demo/src/App.tsx#AppLayout", "to": "demo/src/ThemeContext.ts@context:ThemeContext", "confidence": "exact", "meta": {"value": "\"dark\""}},
+    "demo/src/SaveButton.tsx#SaveButton>consumes>demo/src/ThemeContext.ts@context:ThemeContext": {"id": "demo/src/SaveButton.tsx#SaveButton>consumes>demo/src/ThemeContext.ts@context:ThemeContext", "type": "consumes", "from": "demo/src/SaveButton.tsx#SaveButton", "to": "demo/src/ThemeContext.ts@context:ThemeContext", "confidence": "exact", "meta": {"hook": "useContext"}},
+    "demo/src/SaveButton.tsx#SaveButton>calls>ext:react#useContext": {"id": "demo/src/SaveButton.tsx#SaveButton>calls>ext:react#useContext", "type": "calls", "from": "demo/src/SaveButton.tsx#SaveButton", "to": "ext:react#useContext", "confidence": "exact", "meta": {"count": 1, "via": "demo/src/SaveButton.tsx@import:useContext", "trigger": "render", "seq": 0}},
+    "demo/src/api.ts#fetchUser/try@14>requests>demo/src/api.ts@request:GET /api/users/:id": {"id": "demo/src/api.ts#fetchUser/try@14>requests>demo/src/api.ts@request:GET /api/users/:id", "type": "requests", "from": "demo/src/api.ts#fetchUser/try@14", "to": "demo/src/api.ts@request:GET /api/users/:id", "confidence": "exact", "loc": {"file": "demo/src/api.ts", "range": {"startLine": 16, "startCol": 18, "endLine": 16, "endCol": 40}}, "meta": {"count": 1, "via": "demo/src/api.ts@import:axios"}}
+  }
+}
